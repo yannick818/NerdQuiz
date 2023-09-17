@@ -6,11 +6,12 @@ use yew_router::prelude::*;
 mod link;
 use crate::link::Link;
 mod pages;
-use crate::pages::home::*;
+use crate::pages::{home::*, buzzer::*};
 
 fn switch(routes: Link) -> Html {
     match routes {
-        _ => html! { <h1>{ "Hello Frontend" }</h1> },
+        Link::Buzzer => html! { <BuzzerComp/> },
+        _ => html! { <HomeComp /> },
         
     }
 }
@@ -18,7 +19,9 @@ fn switch(routes: Link) -> Html {
 #[function_component]
 fn App() -> Html {
     html! {
-        <HomeComp/>
+        <BrowserRouter>
+            <Switch<Link> render={switch} /> // <- must be child of <BrowserRouter>
+        </BrowserRouter>
     }
 }
 
