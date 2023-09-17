@@ -1,4 +1,4 @@
-run: run-server
+run: run-local
 
 thread_count := "8"
 
