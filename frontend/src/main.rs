@@ -10,8 +10,8 @@ use crate::pages::{home::*, buzzer::*};
 
 fn switch(routes: Link) -> Html {
     match routes {
-        Link::Buzzer => html! { <BuzzerComp/> },
-        _ => html! { <HomeComp /> },
+        Link::Buzzer => html! { <BuzzerComp name="Yannick" color="green"/> },
+        _ => html! { <HomeComp/> },
         
     }
 }
