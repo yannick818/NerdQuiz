@@ -1,8 +1,8 @@
 use yew::prelude::*;
 use yew_router::Routable;
 
-pub use link;
 use crate::link::Link;
+pub use link;
 
 struct Selection {
     path: Link,
@@ -11,15 +11,22 @@ struct Selection {
 
 #[function_component]
 pub fn HomeComp() -> Html {
-
-    let links : [Selection; 2] = [
-        Selection{path: Link::Buzzer, name:"Buzzer"},
-        Selection{path: Link::Timings, name:"Timings"},
+    let links: [Selection; 2] = [
+        Selection {
+            path: Link::Buzzer,
+            name: "Buzzer",
+        },
+        Selection {
+            path: Link::Timings,
+            name: "Timings",
+        },
     ];
 
     html! {
+        <body>
+        <h1>{"Nerdquiz App"}</h1>
         <ul>
-            { 
+            {
                 links.iter().map(|link| {
                     html! {
                         <li>
@@ -27,7 +34,8 @@ pub fn HomeComp() -> Html {
                         </li>
                     }
                 } ).collect::<Html>()
-            }
+                }
         </ul>
+        </body>
     }
 }
