@@ -23,19 +23,28 @@ pub fn HomeComp() -> Html {
     ];
 
     html! {
-        <body>
-        <h1>{"Nerdquiz App"}</h1>
-        <ul>
-            {
-                links.iter().map(|link| {
-                    html! {
-                        <li>
-                            <a href={link.path.to_path()}>{link.name}</a>
-                        </li>
-                    }
-                } ).collect::<Html>()
-                }
-        </ul>
-        </body>
+
+
+        <section class="hero is-fullheight" style="background:url('/images/NqBackground.png') center / cover">
+        <p>{"Hallo?"}</p>
+        </section>
+            // <div class="background-image simage" >
+            // <img src="/images/NqBackground.png" alt="?"/>
+            // // <body>
+            // <h1>{"Nerdquiz App"}</h1>
+            // <ul>
+            //     {
+                //         links.iter().map(|link| {
+                    //             html! {
+                        //                 <li>
+                            //                     <a href={link.path.to_path()}>{link.name}</a>
+                            //                 </li>
+                            //             }
+                            //         } ).collect::<Html>()
+                                //         }
+                                // </ul>
+                                // // </body>
+                                // </div>
+
     }
 }
