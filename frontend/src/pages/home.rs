@@ -25,13 +25,17 @@ pub fn HomeComp() -> Html {
     html! {
 
 
-        <section class="hero is-fullheight" style="background:url('/images/NqBackground.png') center / cover">
-        <p>{"Hallo?"}</p>
+        <section class="hero is-fullheight nqBackground">
+        <figure class="container image">
+            <img src="/images/NqLogo.png" alt=""/>
+        </figure>
+        <div class="container buttons">
+            <button class="button is-large">{"Hallo"}</button>
+
+
+        </div>
         </section>
-            // <div class="background-image simage" >
-            // <img src="/images/NqBackground.png" alt="?"/>
-            // // <body>
-            // <h1>{"Nerdquiz App"}</h1>
+
             // <ul>
             //     {
                 //         links.iter().map(|link| {
@@ -43,8 +47,7 @@ pub fn HomeComp() -> Html {
                             //         } ).collect::<Html>()
                                 //         }
                                 // </ul>
-                                // // </body>
-                                // </div>
+
 
     }
 }
