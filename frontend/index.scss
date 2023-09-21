@@ -1,15 +1,33 @@
 // index.scss
 
-// Set your brand colors
-$purple: #8A4D76;
-$pink: #FA7C91;
-$brown: #757763;
-$beige-light: #D0D1CD;
-$beige-lighter: #EFF0EB;
+// background
+$yellow1: #fffed6;
+$yellow2: #fffd8a;
+$darkyellow: #ffe100;
+$lightback: #66dafe;
+$darkback: #1cbefe;
+// logo
+$orangetext: #ee6e00;
+$orangetextlight: #f27c01;
+$blackback: #060701;
+$whitetext: #ffffff;
+
 
 // Import the rest of Bulma
 @import "bulma/bulma.sass";
 
 .nqBackground {
     background: url('/images/NqBackground.png') center / cover; 
+    padding-bottom: 50px
 }
+
+.button {
+    background-color: $orangetextlight;
+    border-color: $blackback;
+    color: $whitetext;
+    border-radius: 15px;
+    border-width: 4px;
+}
+
+
+

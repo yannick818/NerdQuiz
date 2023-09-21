@@ -26,27 +26,24 @@ pub fn HomeComp() -> Html {
 
 
         <section class="hero is-fullheight nqBackground">
-        <figure class="container image">
-            <img src="/images/NqLogo.png" alt=""/>
-        </figure>
-        <div class="container buttons">
-            <button class="button is-large">{"Hallo"}</button>
+            <figure class="container image">
+                <img src="/images/NqLogo.png" alt=""/>
+            </figure>
+            <div class="hero container buttons">
+                {
+                    links.iter().map(|link| {
+                        html! {
+                            <a class="button is-large is-fullwidth is-bold has-text-weight-bold"
+                                href={link.path.to_path()}>{link.name}</a>
+                        }
+                    } ).collect::<Html>()
+                }
 
+            </div>
+            // <div></div>
 
-        </div>
+            // <div class="footer"></div>
         </section>
-
-            // <ul>
-            //     {
-                //         links.iter().map(|link| {
-                    //             html! {
-                        //                 <li>
-                            //                     <a href={link.path.to_path()}>{link.name}</a>
-                            //                 </li>
-                            //             }
-                            //         } ).collect::<Html>()
-                                //         }
-                                // </ul>
 
 
     }
