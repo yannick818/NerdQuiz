@@ -6,13 +6,13 @@ use yew_router::prelude::*;
 mod link;
 use crate::link::Link;
 mod pages;
-use crate::pages::{home::*, buzzer::*};
+use crate::pages::{buzzer::*, home::*, playerForm::*};
 
 fn switch(routes: Link) -> Html {
     match routes {
         Link::Buzzer => html! { <BuzzerComp name="Yannick" color="green"/> },
+        Link::PlayerForm => html! { <PlayerForm/> },
         _ => html! { <HomeComp/> },
-        
     }
 }
 

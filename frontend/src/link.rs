@@ -1,6 +1,5 @@
 use yew_router::prelude::*;
 
-
 #[derive(Clone, Routable, PartialEq)]
 pub enum Link {
     #[at("/")]
@@ -9,6 +8,8 @@ pub enum Link {
     Nerdquiz,
     #[at("/nerdquiz/buzzer")]
     Buzzer,
+    #[at("/nerdquiz/playerForm")]
+    PlayerForm,
     #[at("/nerdquiz/timings")]
     Timings,
 }

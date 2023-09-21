@@ -4,6 +4,8 @@ use yew_router::Routable;
 use crate::link::Link;
 pub use link;
 
+use crate::pages::background::*;
+
 struct Selection {
     path: Link,
     name: &'static str,
@@ -13,7 +15,7 @@ struct Selection {
 pub fn HomeComp() -> Html {
     let links: [Selection; 2] = [
         Selection {
-            path: Link::Buzzer,
+            path: Link::PlayerForm,
             name: "Buzzer",
         },
         Selection {
@@ -22,29 +24,17 @@ pub fn HomeComp() -> Html {
         },
     ];
 
-    html! {
-
-
-        <section class="hero is-fullheight nqBackground">
-            <figure class="container image">
-                <img src="/images/NqLogo.png" alt=""/>
-            </figure>
-            <div class="hero container buttons">
-                {
-                    links.iter().map(|link| {
-                        html! {
-                            <a class="button is-large is-fullwidth is-bold has-text-weight-bold"
-                                href={link.path.to_path()}>{link.name}</a>
-                        }
-                    } ).collect::<Html>()
-                }
-
-            </div>
-            // <div></div>
-
-            // <div class="footer"></div>
-        </section>
-
-
-    }
+    let chooser = html! {
+        <div class="hero container buttons">
+            {
+                links.iter().map(|link| {
+                    html! {
+                        <a class="button is-large is-fullwidth is-bold has-text-weight-bold"
+                            href={link.path.to_path()}>{link.name}</a>
+                    }
+                } ).collect::<Html>()
+            }
+        </div>
+    };
+    add_background(chooser)
 }
