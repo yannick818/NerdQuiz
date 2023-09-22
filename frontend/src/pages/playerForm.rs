@@ -1,30 +1,36 @@
 use yew::prelude::*;
 
+use crate::link::Link;
 use crate::pages::background::*;
+use enum_iterator::*;
+use nq_logic::*;
+
+// use random_color::{Color, Luminosity, RandomColor};
 
 #[function_component]
 pub fn PlayerForm() -> Html {
+    // let color = RandomColor::new().to_hex();
+
     let form = html! {
+        <div class="hero container buttons">
 
-    //     <section class="hero is-fullheight nqBackground">
-    //         <figure class="container image">
-    //             <img src="/images/NqLogo.png" alt=""/>
-    //         </figure>
-    //         <div class="hero container buttons">
-    //             {
-    //                 links.iter().map(|link| {
-    //                     html! {
-    //                         <a class="button is-large is-fullwidth is-bold has-text-weight-bold"
-    //                             href={link.path.to_path()}>{link.name}</a>
-    //                     }
-    //                 } ).collect::<Html>()
-    //             }
+        { all::<Player>().map(|player| {
+                html! {
+                    <a class="button is-large is-fullwidth is-bold has-text-weight-bold"
+                        href={build_link(&player)}>{player.name()}
+                    </a>
+                }
+            } ).collect::<Html>()
+        }
+        </div>
 
-    //         </div>
-    //         // <div></div>
-
-    //         // <div class="footer"></div>
-    //     </section>
     };
     add_background(form)
+}
+
+fn build_link(player: &Player) -> String {
+    Link::Buzzer {
+        name: player.name().to_string(),
+    }
+    .route()
 }

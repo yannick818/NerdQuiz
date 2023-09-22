@@ -2,12 +2,13 @@ use yew_router::prelude::*;
 
 #[derive(Clone, Routable, PartialEq)]
 pub enum Link {
+    #[not_found]
     #[at("/")]
     Home,
     #[at("/nerdquiz")]
     Nerdquiz,
-    #[at("/nerdquiz/buzzer")]
-    Buzzer,
+    #[at("/nerdquiz/buzzer/:name")]
+    Buzzer { name: String },
     #[at("/nerdquiz/playerForm")]
     PlayerForm,
     #[at("/nerdquiz/timings")]
@@ -18,8 +19,8 @@ pub enum Link {
 //     use yew_router::Routable;
 // }
 
-// impl Link {
-//     pub fn route(&self) -> String {
-//         self.to_path()
-//     }
-// }
+impl Link {
+    pub fn route(&self) -> String {
+        self.to_path()
+    }
+}

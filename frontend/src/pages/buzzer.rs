@@ -6,7 +6,6 @@ use yew::prelude::*;
 #[derive(Properties, PartialEq, Clone)]
 pub struct Props {
     pub name: String,
-    pub color: String,
 }
 
 #[function_component]

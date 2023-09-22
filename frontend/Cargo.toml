@@ -17,3 +17,6 @@ js-sys = "0.3.64"
 web-sys = "0.3.64"
 # ybc = "0.4.0"
 wasm-bindgen = "0.2.87"
+# random_color = "0.6.1"
+nq-logic = { path = "../nq-logic" }
+enum-iterator = "1.4.1"
