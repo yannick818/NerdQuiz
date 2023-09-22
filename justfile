@@ -17,6 +17,10 @@ run-local:
     trunk build && \
     trunk serve
 
+run-website:
+    cd frontend/ && \
+    trunk serve --address 192.168.42.117
+
 #opens website
 open-website:
     @open "http://localhost:8080/"

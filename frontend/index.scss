@@ -16,6 +16,11 @@ $whitetext: #ffffff;
 // Import the rest of Bulma
 @import "bulma/bulma.sass";
 
+body {
+    background-color: black;
+    // overflow: hidden;
+  }
+
 .nqBackground {
     background: url('/images/NqBackground.png') center / cover; 
     padding-bottom: 50px
