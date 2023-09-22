@@ -1,7 +1,7 @@
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
 use axum::response::Html;
-use axum::{response::IntoResponse, routing::get, Router};
+use axum::{response::IntoResponse, routing::get, Router, routing::post, Json};
 use clap::Parser;
 use std::net::{IpAddr, Ipv6Addr, SocketAddr};
 use std::path::PathBuf;
@@ -45,6 +45,7 @@ async fn main() {
 
     let app = Router::new()
         .route("/api/hello", get(hello))
+        .route("/api/timestamp", post(timestamp))
         .fallback_service(get(|req: Request<Body>| async move {
             let res = ServeDir::new(&opt.static_dir).oneshot(req).await.unwrap(); // serve dir is infallible
             let status = res.status();
@@ -84,4 +85,11 @@ async fn main() {
 
 async fn hello() -> impl IntoResponse {
     "hello from server!"
+}
+
+async fn timestamp(Json(payload): Json<String>) ->  StatusCode {
+    
+    println!("{payload}");
+    StatusCode::OK
+
 }
