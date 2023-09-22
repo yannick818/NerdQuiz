@@ -6,7 +6,7 @@ use yew_router::prelude::*;
 mod link;
 use crate::link::Link;
 mod pages;
-use crate::pages::{buzzer::*, home::*, playerForm::*};
+use crate::pages::{buzzer::*, home::*, player_form::*};
 
 fn switch(routes: Link) -> Html {
     match routes {
