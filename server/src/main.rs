@@ -10,6 +10,8 @@ use tokio::fs;
 use tower::{ServiceBuilder, ServiceExt};
 use tower_http::services::ServeDir;
 use tower_http::trace::TraceLayer;
+use std::sync::RwLock;
+use nq_logic::timestamp::Timestamp;
 
 // Setup the command line interface with clap.
 #[derive(Parser, Debug)]
@@ -87,9 +89,24 @@ async fn hello() -> impl IntoResponse {
     "hello from server!"
 }
 
-async fn timestamp(Json(payload): Json<String>) ->  StatusCode {
-    
-    println!("{payload}");
-    StatusCode::OK
 
+static TIMESTAMPS: RwLock<Vec<Timestamp>> = RwLock::new(Vec::new());
+
+async fn timestamp(Json(payload): Json<Timestamp>) ->  impl IntoResponse {
+    println!("{payload:?}");
+
+    let res = TIMESTAMPS.write();
+    match res {
+        Ok(mut vec) => {
+            vec.push(payload);
+
+        }
+        Err(e) => {
+            println!("{e:?}");
+            return StatusCode::INTERNAL_SERVER_ERROR;
+        }
+    }
+    
+    // .push(payload);
+    StatusCode::OK
 }

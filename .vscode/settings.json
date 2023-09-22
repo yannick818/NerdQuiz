@@ -1,5 +1,7 @@
 {
     "rust-analyzer.linkedProjects": [
-        "./frontend/Cargo.toml"
+        "frontend/Cargo.toml",
+        "server/Cargo.toml",
+        "nq-logic/Cargo.toml"
     ]
 }

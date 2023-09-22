@@ -1,6 +1,6 @@
 use js_sys;
 use nq_logic::*;
-use reqwest::{self, Response, Error};
+use nq_logic::timestamp::Timestamp;
 use wasm_bindgen::prelude::*;
 use web_sys::console;
 use yew::prelude::*;
@@ -19,7 +19,7 @@ pub fn BuzzerComp(probs: &Props) -> Html {
     let onmousedown = Callback::from(move |_| {
         let timestamp = js_sys::Date::new_0();
 
-        send(&timestamp, name.to_string());
+        let _ = send(&timestamp, name.to_string());
         // Zeitstempel in der Konsole ausgeben
         // console::log_1(&timestamp.to_time_string());
         console::log_2(&JsValue::from_str(name), &timestamp.to_iso_string());
@@ -43,14 +43,20 @@ pub fn BuzzerComp(probs: &Props) -> Html {
     }
 }
 
-fn send(date: &js_sys::Date, name: String) {
-    let name = name.clone();
+fn send(date: &js_sys::Date, name: String) -> Result<(),String> {
+    // let name = name.clone();
+    let timestamp = date.to_iso_string().as_string().ok_or("kein Zeitstempel")?;
+
+    let timestamp = Timestamp{
+        name: name.clone(), 
+        timestamp: timestamp
+     };
     spawn_local(async move {
 
         let client = reqwest::Client::new();
         let res = client
         .post("http://192.168.42.117:8080/api/timestamp")
-        .json(&name)
+        .json(&timestamp)
         .send()
         .await;
 
@@ -58,4 +64,5 @@ fn send(date: &js_sys::Date, name: String) {
         console::log_1(&log);
     });
 
+    Result::Ok(())
 }

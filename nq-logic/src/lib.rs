@@ -1,6 +1,8 @@
 use enum_iterator::*;
 use std::str::FromStr;
 
+pub mod timestamp;
+
 #[derive(Sequence)]
 pub enum Player {
     Mark,
