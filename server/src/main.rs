@@ -1,7 +1,7 @@
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
 use axum::response::Html;
-use axum::{response::IntoResponse, routing::get, Router, routing::post, Json};
+use axum::{response::IntoResponse, routing::get, Router, routing::post};
 use clap::Parser;
 use std::net::{IpAddr, Ipv6Addr, SocketAddr};
 use std::path::PathBuf;
@@ -10,8 +10,8 @@ use tokio::fs;
 use tower::{ServiceBuilder, ServiceExt};
 use tower_http::services::ServeDir;
 use tower_http::trace::TraceLayer;
-use std::sync::RwLock;
-use nq_logic::timestamp::Timestamp;
+mod buzzer_timings;
+use crate::buzzer_timings::*;
 
 // Setup the command line interface with clap.
 #[derive(Parser, Debug)]
@@ -46,8 +46,10 @@ async fn main() {
     tracing_subscriber::fmt::init();
 
     let app = Router::new()
-        .route("/api/hello", get(hello))
-        .route("/api/timestamp", post(timestamp))
+        .route("/api/timestamp/add", post(add_timestamp))
+        .route("/api/timestamp/filter", post(filter_timestamp))
+        .route("/api/timestamp/get", get(get_timestamps))
+        .route("/api/timestamp/delete", post(del_timestamp))
         .fallback_service(get(|req: Request<Body>| async move {
             let res = ServeDir::new(&opt.static_dir).oneshot(req).await.unwrap(); // serve dir is infallible
             let status = res.status();
@@ -85,28 +87,4 @@ async fn main() {
         .expect("Unable to start server");
 }
 
-async fn hello() -> impl IntoResponse {
-    "hello from server!"
-}
 
-
-static TIMESTAMPS: RwLock<Vec<Timestamp>> = RwLock::new(Vec::new());
-
-async fn timestamp(Json(payload): Json<Timestamp>) ->  impl IntoResponse {
-    println!("{payload:?}");
-
-    let res = TIMESTAMPS.write();
-    match res {
-        Ok(mut vec) => {
-            vec.push(payload);
-
-        }
-        Err(e) => {
-            println!("{e:?}");
-            return StatusCode::INTERNAL_SERVER_ERROR;
-        }
-    }
-    
-    // .push(payload);
-    StatusCode::OK
-}

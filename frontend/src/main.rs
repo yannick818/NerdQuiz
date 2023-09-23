@@ -6,13 +6,14 @@ use yew_router::prelude::*;
 mod link;
 use crate::link::Link;
 mod pages;
-use crate::pages::{buzzer::*, home::*, player_form::*};
+use crate::pages::{buzzer::*, home::*, player_form::*, timings::*};
 
 fn switch(routes: Link) -> Html {
     match routes {
         Link::Buzzer { name } => {
             html! { <BuzzerComp name={name}/> }
         }
+        Link::Timings => html! { <TimingComp /> },
 
         Link::PlayerForm => html! { <PlayerForm/> },
 
@@ -29,54 +30,6 @@ fn App() -> Html {
     }
 }
 
-// #[function_component(HelloServer)]
-// fn hello_server() -> Html {
-//     let data = use_state(|| None);
-
-//     // Request `/api/hello` once
-//     {
-//         let data = data.clone();
-//         use_effect(move || {
-//             if data.is_none() {
-//                 spawn_local(async move {
-//                     let resp = Request::get("/api/hello").send().await.unwrap();
-//                     let result = {
-//                         if !resp.ok() {
-//                             Err(format!(
-//                                 "Error fetching data {} ({})",
-//                                 resp.status(),
-//                                 resp.status_text()
-//                             ))
-//                         } else {
-//                             resp.text().await.map_err(|err| err.to_string())
-//                         }
-//                     };
-//                     data.set(Some(result));
-//                 });
-//             }
-
-//             || {}
-//         });
-//     }
-
-//     match data.as_ref() {
-//         None => {
-//             html! {
-//                 <div>{"No server response"}</div>
-//             }
-//         }
-//         Some(Ok(data)) => {
-//             html! {
-//                 <div>{"Got server response: "}{data}</div>
-//             }
-//         }
-//         Some(Err(err)) => {
-//             html! {
-//                 <div>{"Error requesting data from server: "}{err}</div>
-//             }
-//         }
-//     }
-// }
 
 fn main() {
     wasm_logger::init(wasm_logger::Config::new(log::Level::Trace));

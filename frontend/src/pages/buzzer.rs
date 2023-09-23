@@ -55,7 +55,7 @@ fn send(date: &js_sys::Date, name: String) -> Result<(),String> {
 
         let client = reqwest::Client::new();
         let res = client
-        .post("http://192.168.42.117:8080/api/timestamp")
+        .post("http://192.168.42.117:8080/api/timestamp/add")
         .json(&timestamp)
         .send()
         .await;
