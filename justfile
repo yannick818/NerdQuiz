@@ -5,7 +5,7 @@ thread_count := "8"
 # runs server
 run-server:
     cd frontend/ && \
-    trunk build --release
+    trunk build 
     cd server/ && \
     cargo build -j {{thread_count}} && \
     cargo run
