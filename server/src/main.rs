@@ -50,6 +50,7 @@ async fn main() {
         .route("/api/timestamp/filter", post(filter_timestamp))
         .route("/api/timestamp/get", get(get_timestamps))
         .route("/api/timestamp/delete", post(del_timestamp))
+        .route("/api/timestamp/clear", post(clear_timestamp))
         .fallback_service(get(|req: Request<Body>| async move {
             let res = ServeDir::new(&opt.static_dir).oneshot(req).await.unwrap(); // serve dir is infallible
             let status = res.status();

@@ -2,6 +2,7 @@ use nq_logic::timestamp::Timestamp;
 use yew::{prelude::*, platform};
 use reqwest;
 use crate::pages::background::*;
+use crate::link::Link;
 
 pub struct TimingComp {
     pub timestamps: Vec<Timestamp>
@@ -11,6 +12,7 @@ pub enum Msg {
     Refresh(Vec<Timestamp>),
     UpdateTable,
     Filter,
+    Clear,
 }
 
 impl Component for TimingComp { 
@@ -43,6 +45,20 @@ impl Component for TimingComp {
                 false
 
             }
+            Msg::Clear => {
+                let callback = ctx.link().callback(|_| -> Self::Message { 
+                    Self::Message::UpdateTable
+                });
+
+                let task = async move {
+
+                    clear_timings().await;
+                    callback.emit(())
+                };
+
+                platform::spawn_local(task);
+                false
+            }
             Msg::UpdateTable => {
 
                 let callback = ctx.link().callback(|new_data| -> Self::Message { 
@@ -65,18 +81,26 @@ impl Component for TimingComp {
     fn view(&self, ctx: &Context<Self>) -> Html {
         
         let link = ctx.link().clone();
+        let cb_filter = move |msg: Self::Message| link.send_message(msg);
+        let cb_clear = cb_filter.clone();
 
         let table = html! {
             <div class="hero">
             <div class="container buttons">
-                <button class="button is-large is-fullwidth is-bold has-text-weight-bold"
-                    onclick={move |_| link.send_message(Self::Message::Filter)}
+                <button class="button is-fullwidth is-bold has-text-weight-bold"
+                    onclick={move |_| cb_filter(Self::Message::Filter)}
                     href={"http://192.168.42.117:8080/api/timestamp/filter"}>
                     {"Filter"}
                 </button>
-                // <a class="button is-large is-fullwidth is-bold has-text-weight-bold"
-                //         href={"http://192.168.42.117:8080/api/timestamp/filter">{"Filter"}
-                // </a>
+                <button class="button is-fullwidth is-bold has-text-weight-bold"
+                    onclick={move |_| cb_clear(Self::Message::Clear)}
+                    href={"http://192.168.42.117:8080/api/timestamp/clear"}>
+                    {"Clear"}
+                </button>
+                <a class="button is-fullwidth is-bold has-text-weight-bold"
+                    href={Link::Timings.route()}>
+                    {"Refresh"}
+                </a>
             </div>
             <table class="table">
                 <thead>
@@ -120,6 +144,15 @@ async fn filter_timings() -> () {
 
     reqwest::Client::new()
         .post("http://192.168.42.117:8080/api/timestamp/filter")
+        .send()
+        .await
+        .unwrap();
+
+}
+async fn clear_timings() -> () {
+
+    reqwest::Client::new()
+        .post("http://192.168.42.117:8080/api/timestamp/clear")
         .send()
         .await
         .unwrap();

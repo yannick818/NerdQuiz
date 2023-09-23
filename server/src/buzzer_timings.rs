@@ -65,6 +65,20 @@ pub async fn del_timestamp(Json(timestamp): Json<Timestamp>) -> impl IntoRespons
         }
     }
 }
+pub async fn clear_timestamp() -> impl IntoResponse {
+    let res = TIMESTAMPS.write();
+    match res {
+        Ok(mut vec) => {
+            vec.clear();
+            StatusCode::OK
+            
+        }
+        Err(e) => {
+            println!("{e:?}");
+            StatusCode::INTERNAL_SERVER_ERROR
+        }
+    }
+}
 
 pub async fn get_timestamps() -> impl IntoResponse {
     let res = TIMESTAMPS.read();
