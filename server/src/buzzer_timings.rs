@@ -12,21 +12,6 @@ pub async fn add_timestamp(Json(payload): Json<Timestamp>) ->  impl IntoResponse
     match res {
         Ok(mut vec) => {
             vec.push(payload);
-            StatusCode::OK
-        }
-        Err(e) => {
-            println!("{e:?}");
-            StatusCode::INTERNAL_SERVER_ERROR
-        }
-    }
-    
-}
-
-pub async fn filter_timestamp() -> impl IntoResponse {
-
-    let res = TIMESTAMPS.write();
-    match res {
-        Ok(mut vec) => {
             let mut best_vec: Vec<Timestamp> = vec![];
 
             vec.sort();

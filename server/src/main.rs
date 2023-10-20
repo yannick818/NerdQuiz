@@ -48,7 +48,6 @@ async fn main() {
 
     let app = Router::new()
         .route(Links::AddTimestamp.rel_url(), post(add_timestamp))
-        .route(Links::FilterTimestamp.rel_url(), post(filter_timestamp))
         .route(Links::GetTimestamp.rel_url(), get(get_timestamps))
         .route(Links::DelTimestamp.rel_url(), post(del_timestamp))
         .route(Links::ClearTimestamps.rel_url(), post(clear_timestamp))

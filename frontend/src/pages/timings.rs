@@ -12,7 +12,6 @@ pub struct TimingComp {
 pub enum Msg {
     Refresh(Vec<Timestamp>),
     UpdateTable,
-    Filter,
     Clear,
 }
 
@@ -30,21 +29,6 @@ impl Component for TimingComp {
             Msg::Refresh(new_vec) => {
                 self.timestamps = new_vec;
                 true
-            }
-            Msg::Filter => {
-                let callback = ctx.link().callback(|_| -> Self::Message { 
-                    Self::Message::UpdateTable
-                });
-
-                let task = async move {
-
-                    filter_timings().await;
-                    callback.emit(())
-                };
-
-                platform::spawn_local(task);
-                false
-
             }
             Msg::Clear => {
                 let callback = ctx.link().callback(|_| -> Self::Message { 
@@ -88,11 +72,6 @@ impl Component for TimingComp {
         let table = html! {
             <div class="hero">
             <div class="container buttons">
-                <button class="button is-fullwidth is-bold has-text-weight-bold"
-                    onclick={move |_| cb_filter(Self::Message::Filter)}
-                    href={Links::FilterTimestamp.abs_url()}>
-                    {"Filter"}
-                </button>
                 <button class="button is-fullwidth is-bold has-text-weight-bold"
                     onclick={move |_| cb_clear(Self::Message::Clear)}
                     href={Links::ClearTimestamps.abs_url()}>
@@ -139,15 +118,6 @@ async fn get_timings() -> Vec<Timestamp> {
         .json::<Vec<Timestamp>>()
         .await
         .unwrap()
-
-}
-async fn filter_timings() -> () {
-
-    reqwest::Client::new()
-        .post(Links::FilterTimestamp.abs_url())
-        .send()
-        .await
-        .unwrap();
 
 }
 async fn clear_timings() -> () {
