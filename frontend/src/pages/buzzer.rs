@@ -16,9 +16,12 @@ pub struct Props {
 pub fn BuzzerComp(probs: &Props) -> Html {
     let player: Player = probs.name.as_str().parse().unwrap();
     let name = player.name();
+    let color = player.color();
 
     let onmousedown = Callback::from(move |_| {
         let timestamp = js_sys::Date::new_0();
+
+        play_audio(&player);
 
         let _ = send(&timestamp, name.to_string());
         // Zeitstempel in der Konsole ausgeben
@@ -30,7 +33,6 @@ pub fn BuzzerComp(probs: &Props) -> Html {
         // console::log_1(&timestamp.to_utc_string());
     });
 
-    let color = player.color();
     let style: String = String::new()
         + "width: 100%; height: 100vh; background-color: "
         + color
@@ -66,4 +68,22 @@ fn send(date: &js_sys::Date, name: String) -> Result<(),String> {
     });
 
     Result::Ok(())
+}
+
+fn play_audio(player: &Player) {
+    let audio = web_sys::HtmlAudioElement::new_with_src(player.sound()).unwrap();
+    let res = audio.play();
+    match res {
+        Ok(promise) => {
+            let on_fulfill = Closure::wrap(Box::new(move |result| {
+                // Log the result of the promise
+                console::log_1(&result);
+            }) as Box<dyn FnMut(JsValue)>);
+        
+            let _ = promise.then(&on_fulfill);
+            on_fulfill.forget();
+
+        },
+        Err(err) => console::log_1(&err),
+    }
 }

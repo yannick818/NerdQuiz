@@ -42,6 +42,10 @@ impl Player {
             Player::Heinz => "FFB6C1"
         }
     }
+
+    pub fn sound(&self) -> &'static str {
+        "/audio/bicycle-horn.mp3"
+    }
 }
 
 impl FromStr for Player {
