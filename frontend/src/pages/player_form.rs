@@ -3,7 +3,7 @@ use yew::prelude::*;
 use crate::link::Link;
 use crate::pages::background::*;
 use enum_iterator::*;
-use nq_logic::*;
+use nq_logic::player::*;
 
 // use random_color::{Color, Luminosity, RandomColor};
 

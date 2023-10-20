@@ -2,6 +2,15 @@ run: run-server
 
 thread_count := "8"
 
+build:
+    cd nq-logic/ && \
+    cargo build 
+    cd frontend/ && \
+    cargo build 
+    cd server/ && \
+    cargo build
+
+
 # runs server
 run-server:
     cd frontend/ && \

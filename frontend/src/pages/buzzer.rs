@@ -1,6 +1,6 @@
 use js_sys;
-use nq_logic::*;
-use nq_logic::timestamp::Timestamp;
+use nq_logic::player::*;
+use nq_logic::timestamp::*;
 use wasm_bindgen::prelude::*;
 use web_sys::console;
 use yew::prelude::*;
