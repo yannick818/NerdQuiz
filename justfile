@@ -4,19 +4,17 @@ thread_count := "8"
 
 build:
     cd nq-logic/ && \
-    cargo build 
+    cargo build -j {{thread_count}}
     cd frontend/ && \
-    cargo build 
+    cargo build -j {{thread_count}} && \
+    trunk build
     cd server/ && \
-    cargo build
-
+    cargo build -j {{thread_count}}
+    cargo build -j {{thread_count}}
 
 # runs server
-run-server:
-    cd frontend/ && \
-    trunk build 
+run-server: build
     cd server/ && \
-    cargo build -j {{thread_count}} && \
     cargo run
 
 #runs frontend locally with trunk
