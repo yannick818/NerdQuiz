@@ -1,4 +1,5 @@
-use nq_logic::timestamp::Timestamp;
+use nq_logic::timestamp::*;
+use nq_logic::links::*;
 use yew::{prelude::*, platform};
 use reqwest;
 use crate::pages::background::*;
@@ -89,12 +90,12 @@ impl Component for TimingComp {
             <div class="container buttons">
                 <button class="button is-fullwidth is-bold has-text-weight-bold"
                     onclick={move |_| cb_filter(Self::Message::Filter)}
-                    href={"http://192.168.42.117:8080/api/timestamp/filter"}>
+                    href={Links::FilterTimestamp.abs_url()}>
                     {"Filter"}
                 </button>
                 <button class="button is-fullwidth is-bold has-text-weight-bold"
                     onclick={move |_| cb_clear(Self::Message::Clear)}
-                    href={"http://192.168.42.117:8080/api/timestamp/clear"}>
+                    href={Links::ClearTimestamps.abs_url()}>
                     {"Clear"}
                 </button>
                 <a class="button is-fullwidth is-bold has-text-weight-bold"
@@ -132,7 +133,7 @@ impl Component for TimingComp {
 
 async fn get_timings() -> Vec<Timestamp> {
 
-    reqwest::get("http://192.168.42.117:8080/api/timestamp/get")
+    reqwest::get(Links::GetTimestamp.abs_url())
         .await
         .unwrap()
         .json::<Vec<Timestamp>>()
@@ -143,7 +144,7 @@ async fn get_timings() -> Vec<Timestamp> {
 async fn filter_timings() -> () {
 
     reqwest::Client::new()
-        .post("http://192.168.42.117:8080/api/timestamp/filter")
+        .post(Links::FilterTimestamp.abs_url())
         .send()
         .await
         .unwrap();
@@ -152,7 +153,7 @@ async fn filter_timings() -> () {
 async fn clear_timings() -> () {
 
     reqwest::Client::new()
-        .post("http://192.168.42.117:8080/api/timestamp/clear")
+        .post(Links::ClearTimestamps.abs_url())
         .send()
         .await
         .unwrap();

@@ -1,6 +1,7 @@
 use js_sys;
 use nq_logic::player::*;
 use nq_logic::timestamp::*;
+use nq_logic::links::*;
 use wasm_bindgen::prelude::*;
 use web_sys::console;
 use yew::prelude::*;
@@ -55,7 +56,7 @@ fn send(date: &js_sys::Date, name: String) -> Result<(),String> {
 
         let client = reqwest::Client::new();
         let res = client
-        .post("http://192.168.42.117:8080/api/timestamp/add")
+        .post(Links::AddTimestamp.abs_url())
         .json(&timestamp)
         .send()
         .await;

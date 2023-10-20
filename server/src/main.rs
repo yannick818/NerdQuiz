@@ -12,6 +12,7 @@ use tower_http::services::ServeDir;
 use tower_http::trace::TraceLayer;
 mod buzzer_timings;
 use crate::buzzer_timings::*;
+use nq_logic::links::*;
 
 // Setup the command line interface with clap.
 #[derive(Parser, Debug)]
@@ -46,11 +47,11 @@ async fn main() {
     tracing_subscriber::fmt::init();
 
     let app = Router::new()
-        .route("/api/timestamp/add", post(add_timestamp))
-        .route("/api/timestamp/filter", post(filter_timestamp))
-        .route("/api/timestamp/get", get(get_timestamps))
-        .route("/api/timestamp/delete", post(del_timestamp))
-        .route("/api/timestamp/clear", post(clear_timestamp))
+        .route(Links::AddTimestamp.rel_url(), post(add_timestamp))
+        .route(Links::FilterTimestamp.rel_url(), post(filter_timestamp))
+        .route(Links::GetTimestamp.rel_url(), get(get_timestamps))
+        .route(Links::DelTimestamp.rel_url(), post(del_timestamp))
+        .route(Links::ClearTimestamps.rel_url(), post(clear_timestamp))
         .fallback_service(get(|req: Request<Body>| async move {
             let res = ServeDir::new(&opt.static_dir).oneshot(req).await.unwrap(); // serve dir is infallible
             let status = res.status();
