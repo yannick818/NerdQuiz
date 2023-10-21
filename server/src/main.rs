@@ -13,6 +13,8 @@ use tower_http::trace::TraceLayer;
 mod buzzer_timings;
 use crate::buzzer_timings::*;
 use nq_logic::links::*;
+mod websocket;
+use crate::websocket::*;
 
 // Setup the command line interface with clap.
 #[derive(Parser, Debug)]
@@ -51,6 +53,7 @@ async fn main() {
         .route(Links::GetTimestamp.rel_url(), get(get_timestamps))
         .route(Links::DelTimestamp.rel_url(), post(del_timestamp))
         .route(Links::ClearTimestamps.rel_url(), post(clear_timestamp))
+        .route(Links::WebSocket.rel_url(), get(ws_handler))
         .fallback_service(get(|req: Request<Body>| async move {
             let res = ServeDir::new(&opt.static_dir).oneshot(req).await.unwrap(); // serve dir is infallible
             let status = res.status();

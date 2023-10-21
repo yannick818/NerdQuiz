@@ -1,12 +1,21 @@
 use nq_logic::timestamp::*;
 use nq_logic::links::*;
+use wasm_bindgen::JsCast;
 use yew::{prelude::*, platform};
 use reqwest;
 use crate::pages::background::*;
 use crate::link::Link;
+use web_sys::{
+    WebSocket, console
+};
+use wasm_bindgen::{
+    closure::Closure,
+    JsValue
+};
 
 pub struct TimingComp {
-    pub timestamps: Vec<Timestamp>
+    timestamps: Vec<Timestamp>,
+    ws: WebSocket
 }
 
 pub enum Msg {
@@ -21,7 +30,20 @@ impl Component for TimingComp {
 
     fn create(ctx: &Context<Self>) -> Self {
         ctx.link().send_message(Self::Message::UpdateTable);
-        TimingComp {  timestamps: Vec::new() }
+        let comp = TimingComp {  
+            timestamps: Vec::new(), 
+            ws: WebSocket::new(Links::WebSocket.abs_url().as_str()).unwrap() 
+        };
+
+        let on_message = Closure::wrap(Box::new(move |event: web_sys::MessageEvent| {
+            let data = event.data();
+            console::log_2(&JsValue::from_str("WS Log: "), &data);
+        }) as Box<dyn FnMut(_)>);
+
+        comp.ws.set_onmessage(Some(on_message.as_ref().unchecked_ref()));
+        on_message.forget();
+        comp
+        
     }
 
     fn update(&mut self, ctx: &Context<Self>, msg: Self::Message) -> bool {
