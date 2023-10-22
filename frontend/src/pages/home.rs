@@ -11,10 +11,14 @@ struct Selection {
 
 #[function_component]
 pub fn HomeComp() -> Html {
-    let links: [Selection; 2] = [
+    let links: [Selection; 3] = [
         Selection {
             path: Link::PlayerForm,
             name: "Buzzer",
+        },
+        Selection {
+            path: Link::BuzzerQueue,
+            name: "Buzzer Queue",
         },
         Selection {
             path: Link::Timings,

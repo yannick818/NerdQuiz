@@ -1,5 +1,5 @@
 use enum_iterator::*;
-use std::str::FromStr;
+pub use std::str::FromStr;
 
 #[derive(Sequence)]
 pub enum Player {

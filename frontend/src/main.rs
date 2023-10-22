@@ -6,7 +6,7 @@ use yew_router::prelude::*;
 mod link;
 use crate::link::Link;
 mod pages;
-use crate::pages::{buzzer::*, home::*, player_form::*, timings::*};
+use crate::pages::{buzzer::*, home::*, player_form::*, timings::*, buzzer_queue::*};
 
 fn switch(routes: Link) -> Html {
     match routes {
@@ -14,9 +14,8 @@ fn switch(routes: Link) -> Html {
             html! { <BuzzerComp name={name}/> }
         }
         Link::Timings => html! { <TimingComp /> },
-
         Link::PlayerForm => html! { <PlayerForm/> },
-
+        Link::BuzzerQueue => html! { <BuzzerQueueComp/> },
         _ => html! { <HomeComp/> },
     }
 }
