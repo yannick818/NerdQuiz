@@ -24,7 +24,9 @@ pub async fn add_timestamp(Json(payload): Json<Timestamp>) ->  impl IntoResponse
     }
     vec.clear();
     vec.append(&mut best_vec);
+    vec.sort();
 
+    //TODO only notify if something changed
     tokio::spawn(notify("timestamp added"));
     StatusCode::OK
 }

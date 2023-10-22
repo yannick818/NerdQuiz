@@ -4,7 +4,6 @@ use wasm_bindgen::JsCast;
 use yew::{prelude::*, platform};
 use reqwest;
 use crate::pages::background::*;
-use crate::link::Link;
 use web_sys::{
     WebSocket, console
 };
@@ -20,6 +19,7 @@ pub struct TimingComp {
 
 pub enum Msg {
     Refresh(Vec<Timestamp>),
+    Delete(Timestamp),
     UpdateTable,
     Clear,
 }
@@ -85,42 +85,64 @@ impl Component for TimingComp {
                 platform::spawn_local(task);
                 false
             }
+            Msg::Delete(timestamp) => {
+                let callback = ctx.link().callback(|_| -> Self::Message { 
+                    Self::Message::UpdateTable
+                });
+
+                let task = async move {
+
+                    del_timing(timestamp).await;
+                    callback.emit(())
+                };
+
+                platform::spawn_local(task);
+                false
+            }
         }
     }
 
 
     fn view(&self, ctx: &Context<Self>) -> Html {
         
-        let link = ctx.link().clone();
-        let cb_filter = move |msg: Self::Message| link.send_message(msg);
-        let cb_clear = cb_filter.clone();
+        let callback = ctx.link().callback(|msg: Self::Message| msg);
+        let cb_clear = callback.clone();
 
         let table = html! {
             <div class="hero">
             <div class="container buttons">
                 <button class="button is-fullwidth is-bold has-text-weight-bold"
-                    onclick={move |_| cb_clear(Self::Message::Clear)}
-                    href={Links::ClearTimestamps.abs_url()}>
-                    {"Clear"}
+                    onclick={move |_| cb_clear.emit(Self::Message::Clear)}>
+                    {"Clear All"}
                 </button>
-                <a class="button is-fullwidth is-bold has-text-weight-bold"
-                    href={Link::Timings.route()}>
-                    {"Refresh"}
-                </a>
             </div>
             <table class="table">
                 <thead>
                 <tr>
                     <th>{"Player"}</th>
                     <th>{"Timing"}</th>
+                    <th>{"Delete"}</th>
                 </tr>
                 </thead>
                 <tbody>
                     { self.timestamps.iter().map(move |ts| {
+
+                        let ts_del = ts.clone();
+                        let cb_del = callback.clone();
+                        let onclick = Callback::from(move |_| {
+                            cb_del.emit(Msg::Delete(ts_del.clone()));
+                        });
+                        
                         html! {
                             <tr>
                                 <td>{ts.name.clone()}</td>
                                 <td>{ts.timestamp.clone()}</td>
+                                <td>                
+                                    <button class="button"
+                                        {onclick}>
+                                        {"Delete"}
+                                    </button>
+                                </td>
                             </tr>
                         }
                     } ).collect::<Html>()
@@ -155,6 +177,20 @@ async fn clear_timings() -> () {
         .unwrap();
 
 }
+async fn del_timing(timestamp: Timestamp) -> () {
+
+    let res = reqwest::Client::new()
+        .post(Links::DelTimestamp.abs_url())
+        .json(&timestamp)
+        .send()
+        .await;
+
+    let log = JsValue::from_str(format!("Del Timestamp: {:?}", res).as_str());
+    console::log_1(&log);
+
+}
+
+
 
 
 
