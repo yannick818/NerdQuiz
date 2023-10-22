@@ -38,6 +38,8 @@ pub async fn del_timestamp(Json(timestamp): Json<Timestamp>) -> impl IntoRespons
         vec.remove(index);
     }
 
+    vec.sort();
+
     tokio::spawn(notify("timestamp removed"));
     StatusCode::OK
 }
