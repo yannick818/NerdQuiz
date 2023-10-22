@@ -1,21 +1,14 @@
 // For syncronizing server and client
 // from https://github.com/tokio-rs/axum/blob/main/examples/websockets/src/main.rs#L79
-
 use axum::{
     extract::ws::{Message, WebSocket, WebSocketUpgrade},
-    response::IntoResponse,
-    routing::get,
-    Router,
+    response::IntoResponse
 };
-// use axum_extra::TypedHeader;
+use tokio::sync::Mutex;
+use std::collections::HashSet;
+use once_cell::sync::Lazy;
 
-use std::borrow::Cow;
-use std::ops::ControlFlow;
-use std::{net::SocketAddr, path::PathBuf};
-use tower_http::{
-    services::ServeDir,
-    trace::{DefaultMakeSpan, TraceLayer},
-};
+static SOCKETS: Lazy<Mutex<Vec<WebSocket>>> = Lazy::new(|| Mutex::new(Vec::new()));
 
 /// The handler for the HTTP request (this gets called when the HTTP GET lands at the start
 /// of websocket negotiation). After this completes, the actual switching from HTTP to
@@ -30,22 +23,25 @@ pub async fn ws_handler(ws: WebSocketUpgrade) -> impl IntoResponse {
 }
 
 /// Actual websocket statemachine (one will be spawned per connection)
-async fn handle_socket(mut socket: WebSocket) {
+async fn handle_socket(socket: WebSocket) {
+    SOCKETS.lock().await.push(socket);
+}
 
-    // Since each client gets individual statemachine, we can pause handling
-    // when necessary to wait for some external event (in this case illustrated by sleeping).
-    // Waiting for this client to finish getting its greetings does not prevent other clients from
-    // connecting to server and receiving their greetings.
-    for i in 1..5 {
-        if socket
-            .send(Message::Text(format!("Hi {i} times!")))
-            .await
-            .is_err()
-        {
-            println!("client abruptly disconnected");
-            return;
+pub async fn notify(message: &str) {
+    let mut sockets = SOCKETS.lock().await;
+
+    let mut to_remove = HashSet::new();
+    for (i, socket) in sockets.iter_mut().enumerate() {
+        match socket.send(Message::Text(message.to_string())).await {
+            Ok(_) => {},
+            Err(e) => {
+                println!("Error sending message: {}", e);
+                to_remove.insert(i);
+            }
         }
-        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+    }
+    for i in to_remove {
+        sockets.remove(i);
     }
 
 }
