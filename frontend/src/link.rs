@@ -13,6 +13,8 @@ pub enum Link {
     PlayerForm,
     #[at("/nerdquiz/timings")]
     Timings,
+    #[at("/nerdquiz/buzzerqueue")]
+    BuzzerQueue
 }
 
 // impl Link {
