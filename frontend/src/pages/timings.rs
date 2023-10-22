@@ -29,15 +29,19 @@ impl Component for TimingComp {
     type Properties = ();
 
     fn create(ctx: &Context<Self>) -> Self {
-        ctx.link().send_message(Self::Message::UpdateTable);
+        ctx.link().send_message(Msg::UpdateTable);
         let comp = TimingComp {  
             timestamps: Vec::new(), 
             ws: WebSocket::new(Links::WebSocket.abs_url().as_str()).unwrap() 
         };
 
+        let update_cb = ctx.link().callback(|msg: Msg| msg);
+
         let on_message = Closure::wrap(Box::new(move |event: web_sys::MessageEvent| {
             let data = event.data();
             console::log_2(&JsValue::from_str("WS Log: "), &data);
+            update_cb.emit(Msg::UpdateTable);
+
         }) as Box<dyn FnMut(_)>);
 
         comp.ws.set_onmessage(Some(on_message.as_ref().unchecked_ref()));
