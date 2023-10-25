@@ -29,6 +29,10 @@ fn App() -> Html {
     }
 }
 
+//TODO Flex layout?
+//TODO Ping for disconnect view?
+//TODO Trunk all in one build? or no Trunk -> watch?
+//TODO Tokio in frontend
 
 fn main() {
     wasm_logger::init(wasm_logger::Config::new(log::Level::Trace));
