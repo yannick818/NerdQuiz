@@ -1,6 +1,6 @@
 use tokio::sync::RwLock;
 use axum::{Json, response::IntoResponse, http::StatusCode};
-use nq_logic::timestamp::Timestamp;
+use nq_logic::logic::timestamp::Timestamp;
 use crate::websocket::notify;
 use once_cell::sync::Lazy;
 

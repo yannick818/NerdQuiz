@@ -12,7 +12,7 @@ use tower_http::services::ServeDir;
 use tower_http::trace::TraceLayer;
 mod buzzer_timings;
 use crate::buzzer_timings::*;
-use nq_logic::links::*;
+use nq_logic::logic::links::Links;
 mod websocket;
 use crate::websocket::*;
 

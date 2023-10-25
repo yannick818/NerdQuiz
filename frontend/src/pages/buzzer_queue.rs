@@ -1,6 +1,8 @@
-use nq_logic::timestamp::*;
-use nq_logic::links::*;
-use nq_logic::player::*;
+use nq_logic::logic::{
+    player::*,
+    timestamp::Timestamp,
+    links::Links
+};
 use wasm_bindgen::JsCast;
 use yew::{prelude::*, platform};
 use reqwest;
@@ -77,7 +79,7 @@ impl Component for BuzzerQueueComp {
     }
 
 
-    fn view(&self, ctx: &Context<Self>) -> Html {
+    fn view(&self, _ctx: &Context<Self>) -> Html {
         
 
         let first = self.timestamps.first().map_or(

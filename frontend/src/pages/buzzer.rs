@@ -1,10 +1,12 @@
+use nq_logic::logic::{
+    player::Player,
+    timestamp::Timestamp,
+    links::Links
+};
 use js_sys;
-use nq_logic::player::*;
-use nq_logic::timestamp::*;
-use nq_logic::links::*;
-use wasm_bindgen::prelude::*;
 use web_sys::console;
 use yew::prelude::*;
+use wasm_bindgen::prelude::*;
 use wasm_bindgen_futures::spawn_local;
 
 #[derive(Properties, PartialEq, Clone)]
