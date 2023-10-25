@@ -17,7 +17,7 @@ pub async fn add_timestamp(Json(payload): Json<Timestamp>) ->  impl IntoResponse
 
     vec.sort();
     for ts in vec.iter() {
-        match best_vec.iter().find(|best_ts| {ts.name.eq(&best_ts.name)}) {
+        match best_vec.iter().find(|best_ts| {ts.player == best_ts.player}) {
             Some(_) => (),
             None => best_vec.push(ts.clone())
         }

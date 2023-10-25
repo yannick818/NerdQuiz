@@ -1,3 +1,4 @@
+use nq_logic::prelude::*;
 use nq_logic::logic::{
     player::Player,
     timestamp::Timestamp,
@@ -17,7 +18,6 @@ pub struct Props {
 #[function_component]
 pub fn BuzzerComp(probs: &Props) -> Html {
     let player: Player = probs.name.as_str().parse().unwrap();
-    let name = player.name();
     let color = player.color();
 
     let onmousedown = Callback::from(move |_| {
@@ -26,14 +26,12 @@ pub fn BuzzerComp(probs: &Props) -> Html {
         play_audio(&player);
         vibrate();
 
-        let _ = send(&timestamp, name.to_string());
-        // Zeitstempel in der Konsole ausgeben
-        // console::log_1(&timestamp.to_time_string());
-        console::log_2(&JsValue::from_str(name), &timestamp.to_iso_string());
+        console::log_2(&JsValue::from_str(player.name()), &timestamp.to_iso_string());
+        match send(timestamp, &player) {
+            Ok(_) => console::log_1(&JsValue::from_str("Send Timestamp: OK")),
+            Err(err) => console::log_1(&JsValue::from_str(format!("Send Timestamp: {:?}", err).as_str())),
+        }
 
-        // console::log_1(&timestamp.to_date_string());
-        // console::log_1(&timestamp.to_string());
-        // console::log_1(&timestamp.to_utc_string());
     });
 
     let style: String = String::new()
@@ -49,14 +47,11 @@ pub fn BuzzerComp(probs: &Props) -> Html {
     }
 }
 
-fn send(date: &js_sys::Date, name: String) -> Result<(),String> {
-    // let name = name.clone();
-    let timestamp = date.to_iso_string().as_string().ok_or("No Timestamp")?;
+fn send(date: js_sys::Date, player: &Player) -> Result<()> {
+    let timestamp = date.to_iso_string().as_string()
+        .ok_or(NqError::Logic("No Timestamp".to_string()))?;
 
-    let timestamp = Timestamp{
-        name, 
-        timestamp
-     };
+    let timestamp = Timestamp::new(player.clone(), timestamp);
     spawn_local(async move {
 
         let client = reqwest::Client::new();

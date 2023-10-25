@@ -1,9 +1,9 @@
 use crate::prelude::*;
-
 use enum_iterator::*;
+use serde::{Serialize, Deserialize};
 pub use std::str::FromStr;
 
-#[derive(Sequence)]
+#[derive(Sequence, PartialEq, Eq, Debug, Clone, Serialize, Deserialize)]
 pub enum Player {
     Mark,
     Donnie,

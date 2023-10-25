@@ -32,9 +32,10 @@ impl Component for BuzzerQueueComp {
         ctx.link().send_message(Msg::UpdateTable);
         let comp = BuzzerQueueComp {  
             timestamps: vec![
-                Timestamp{name: "Mark".to_string(), timestamp: "1".to_string()},
-                Timestamp{name: "Donnie".to_string(), timestamp: "2".to_string()},
-                Timestamp{name: "Daniel".to_string(), timestamp: "3".to_string()}], 
+                Timestamp::new(Player::Mark, "1".to_string()),
+                Timestamp::new(Player::Donnie, "2".to_string()),
+                Timestamp::new(Player::Daniel, "3".to_string()),
+                Timestamp::new(Player::Lelleck, "4".to_string())], 
             ws: WebSocket::new(Links::WebSocket.abs_url().as_str()).unwrap() 
         };
 
@@ -89,7 +90,7 @@ impl Component for BuzzerQueueComp {
                     style="background-color: #000; color: white">{"???"}</div>
             },
             |ts| {
-                let player = Player::from_str(&ts.name).unwrap();
+                let player = &ts.player;
                 let style = 
                     "background-color: ".to_string() + player.color() + "; " +
                     "color: white;";
@@ -103,7 +104,7 @@ impl Component for BuzzerQueueComp {
         if self.timestamps.len() > 1 {
             rest = Option::Some(self.timestamps[1..].iter().map(move |ts| {
                 
-                let player = Player::from_str(&ts.name).unwrap();
+                let player = &ts.player;
                 let style = 
                     "background-color: ".to_string() + player.color() + "; " +
                     "color: white;";
