@@ -1,29 +1,12 @@
-run: run-server
-
 thread_count := "8"
 
+run: run-live
+
 build:
-    cd frontend/ && \
-    trunk build
+    cd frontend/ && trunk build
     cargo clippy --workspace -j {{thread_count}}
 
-# runs server
-run-server: build
-    cd server/ && \
-    cargo run
-
-#runs frontend locally with trunk
-run-local:
-    cd frontend/ && \
-    cargo build -j {{thread_count}} && \
-    trunk build && \
-    trunk serve
-
-run-website:
-    cd frontend/ && \
-    trunk serve --address 192.168.42.117
-
-#opens website
-open-website:
-    @open "http://localhost:8080/"
+run-live: build
+    cd frontend/ && trunk watch & \
+    cd server/ && cargo watch -q -x run
 
