@@ -35,7 +35,7 @@ impl Component for TimingComp {
         ctx.link().send_message(Msg::UpdateTable);
         let comp = TimingComp {  
             timestamps: Vec::new(), 
-            ws: WebSocket::new(ApiLink::WebSocket.abs_url().as_str()).unwrap() 
+            ws: WebSocket::new(&ApiLink::WebSocket.abs_url()).expect("Websocket not opened") 
         };
 
         let update_cb = ctx.link().callback(|msg: Msg| msg);

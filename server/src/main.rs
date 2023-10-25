@@ -88,7 +88,7 @@ async fn main() {
     axum::Server::bind(&sock_addr)
         .serve(app.into_make_service())
         .await
-        .expect("IP should be valid");
+        .expect("Server should bind");
 
 }
 

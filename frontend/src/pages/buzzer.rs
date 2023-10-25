@@ -1,7 +1,7 @@
 use crate::prelude::*;
 use nq_logic::prelude::*;
 use nq_logic::logic::{
-    player::Player,
+    player::*,
     timestamp::Timestamp,
     api_links::*
 };
@@ -16,7 +16,7 @@ pub struct Props {
 
 #[function_component]
 pub fn BuzzerComp(probs: &Props) -> Html {
-    let player: Player = probs.name.as_str().parse().unwrap();
+    let player = Player::from_str(&probs.name).unwrap_or(Player::Lelleck);
     let color = player.color();
 
     let onmousedown = Callback::from(move |_| {
@@ -33,7 +33,7 @@ pub fn BuzzerComp(probs: &Props) -> Html {
 
     });
 
-    let style: String = String::new()
+    let style = String::new()
         + "width: 100%; height: 100vh; background-color: "
         + color
         + "; color: white;";
