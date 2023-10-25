@@ -1,7 +1,7 @@
 
-const HTTP: &'static str = "http://";
-const WS: &'static str = "ws://";
-const URL: &'static str = "ymac.fritz.box:8080";
+const HTTP: &str = "http://";
+const WS: &str = "ws://";
+const URL: &str = "ymac.fritz.box:8080";
 // pub const URL: &str = "192.168.42.117:8080";
 
 //API Links
@@ -36,7 +36,7 @@ impl Links {
     }
 
     pub fn abs_url(&self) -> String {
-        self.start().to_string() + URL + &self.rel_url()
+        self.start().to_string() + URL + self.rel_url()
     }
 
 }

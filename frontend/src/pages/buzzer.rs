@@ -52,8 +52,8 @@ fn send(date: &js_sys::Date, name: String) -> Result<(),String> {
     let timestamp = date.to_iso_string().as_string().ok_or("No Timestamp")?;
 
     let timestamp = Timestamp{
-        name: name.clone(), 
-        timestamp: timestamp
+        name, 
+        timestamp
      };
     spawn_local(async move {
 

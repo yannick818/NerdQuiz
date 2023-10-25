@@ -168,7 +168,7 @@ async fn get_timings() -> Vec<Timestamp> {
         .unwrap()
 
 }
-async fn clear_timings() -> () {
+async fn clear_timings() {
 
     reqwest::Client::new()
         .post(Links::ClearTimestamps.abs_url())
@@ -177,7 +177,7 @@ async fn clear_timings() -> () {
         .unwrap();
 
 }
-async fn del_timing(timestamp: Timestamp) -> () {
+async fn del_timing(timestamp: Timestamp) {
 
     let res = reqwest::Client::new()
         .post(Links::DelTimestamp.abs_url())

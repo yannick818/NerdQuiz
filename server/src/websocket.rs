@@ -19,7 +19,7 @@ pub async fn ws_handler(ws: WebSocketUpgrade) -> impl IntoResponse {
 
     // finalize the upgrade process by returning upgrade callback.
     // we can customize the callback by sending additional info such as address.
-    ws.on_upgrade(move |socket| handle_socket(socket))
+    ws.on_upgrade( handle_socket)
 }
 
 /// Actual websocket statemachine (one will be spawned per connection)

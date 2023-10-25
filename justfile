@@ -11,6 +11,7 @@ build:
     cd server/ && \
     cargo build -j {{thread_count}}
     cargo build -j {{thread_count}}
+    cargo clippy
 
 # runs server
 run-server: build
