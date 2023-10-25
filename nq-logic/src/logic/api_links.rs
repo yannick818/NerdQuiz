@@ -5,7 +5,7 @@ const URL: &str = "ymac.fritz.box:8080";
 // pub const URL: &str = "192.168.42.117:8080";
 
 //API Links
-pub enum Links {
+pub enum ApiLinks {
     AddTimestamp,
     ClearTimestamps, //Deletes all Timestamps
     GetTimestamp,
@@ -13,25 +13,25 @@ pub enum Links {
     WebSocket,
 }
 
-impl Links {
+impl ApiLinks {
 
     fn start(&self) -> &'static str {
         match self {
-            Links::AddTimestamp => HTTP,
-            Links::ClearTimestamps => HTTP,
-            Links::GetTimestamp => HTTP,
-            Links::DelTimestamp => HTTP,
-            Links::WebSocket => WS,
+            ApiLinks::AddTimestamp => HTTP,
+            ApiLinks::ClearTimestamps => HTTP,
+            ApiLinks::GetTimestamp => HTTP,
+            ApiLinks::DelTimestamp => HTTP,
+            ApiLinks::WebSocket => WS,
         }
     }
 
     pub fn rel_url(&self) -> &'static str {
         match self {
-            Links::AddTimestamp => "/api/timestamp/add",
-            Links::ClearTimestamps => "/api/timestamp/clear",
-            Links::GetTimestamp => "/api/timestamp/get",
-            Links::DelTimestamp => "/api/timestamp/delete",
-            Links::WebSocket => "/api/ws",
+            ApiLinks::AddTimestamp => "/api/timestamp/add",
+            ApiLinks::ClearTimestamps => "/api/timestamp/clear",
+            ApiLinks::GetTimestamp => "/api/timestamp/get",
+            ApiLinks::DelTimestamp => "/api/timestamp/delete",
+            ApiLinks::WebSocket => "/api/ws",
         }
     }
 

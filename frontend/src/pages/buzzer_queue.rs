@@ -1,7 +1,7 @@
 use nq_logic::logic::{
     player::*,
     timestamp::Timestamp,
-    links::Links
+    api_links::ApiLinks
 };
 use wasm_bindgen::JsCast;
 use yew::{prelude::*, platform};
@@ -36,7 +36,7 @@ impl Component for BuzzerQueueComp {
                 Timestamp::new(Player::Donnie, "2".to_string()),
                 Timestamp::new(Player::Daniel, "3".to_string()),
                 Timestamp::new(Player::Lelleck, "4".to_string())], 
-            ws: WebSocket::new(Links::WebSocket.abs_url().as_str()).unwrap() 
+            ws: WebSocket::new(ApiLinks::WebSocket.abs_url().as_str()).unwrap() 
         };
 
         let update_cb = ctx.link().callback(|msg: Msg| msg);
@@ -130,7 +130,7 @@ impl Component for BuzzerQueueComp {
 //TODO Auslagern
 async fn get_timings() -> Vec<Timestamp> {
 
-    reqwest::get(Links::GetTimestamp.abs_url())
+    reqwest::get(ApiLinks::GetTimestamp.abs_url())
         .await
         .unwrap()
         .json::<Vec<Timestamp>>()

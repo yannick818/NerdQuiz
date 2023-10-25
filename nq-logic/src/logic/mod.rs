@@ -1,3 +1,3 @@
 pub mod timestamp;
 pub mod player;
-pub mod links;
+pub mod api_links;

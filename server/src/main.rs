@@ -12,7 +12,7 @@ use tower_http::services::ServeDir;
 use tower_http::trace::TraceLayer;
 mod buzzer_timings;
 use crate::buzzer_timings::*;
-use nq_logic::logic::links::Links;
+use nq_logic::logic::api_links::ApiLinks;
 mod websocket;
 use crate::websocket::*;
 
@@ -49,11 +49,11 @@ async fn main() {
     tracing_subscriber::fmt::init();
 
     let app = Router::new()
-        .route(Links::AddTimestamp.rel_url(), post(add_timestamp))
-        .route(Links::GetTimestamp.rel_url(), get(get_timestamps))
-        .route(Links::DelTimestamp.rel_url(), post(del_timestamp))
-        .route(Links::ClearTimestamps.rel_url(), post(clear_timestamp))
-        .route(Links::WebSocket.rel_url(), get(ws_handler))
+        .route(ApiLinks::AddTimestamp.rel_url(), post(add_timestamp))
+        .route(ApiLinks::GetTimestamp.rel_url(), get(get_timestamps))
+        .route(ApiLinks::DelTimestamp.rel_url(), post(del_timestamp))
+        .route(ApiLinks::ClearTimestamps.rel_url(), post(clear_timestamp))
+        .route(ApiLinks::WebSocket.rel_url(), get(ws_handler))
         .fallback_service(get(|req: Request<Body>| async move {
             let res = ServeDir::new(&opt.static_dir).oneshot(req).await.expect("serve dir is infallible");
             let status = res.status();

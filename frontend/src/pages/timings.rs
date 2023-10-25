@@ -1,6 +1,6 @@
 use nq_logic::logic::{
     timestamp::Timestamp,
-    links::Links,
+    api_links::ApiLinks,
 };
 use wasm_bindgen::JsCast;
 use yew::{prelude::*, platform};
@@ -34,7 +34,7 @@ impl Component for TimingComp {
         ctx.link().send_message(Msg::UpdateTable);
         let comp = TimingComp {  
             timestamps: Vec::new(), 
-            ws: WebSocket::new(Links::WebSocket.abs_url().as_str()).unwrap() 
+            ws: WebSocket::new(ApiLinks::WebSocket.abs_url().as_str()).unwrap() 
         };
 
         let update_cb = ctx.link().callback(|msg: Msg| msg);
@@ -162,7 +162,7 @@ impl Component for TimingComp {
 
 async fn get_timings() -> Vec<Timestamp> {
 
-    reqwest::get(Links::GetTimestamp.abs_url())
+    reqwest::get(ApiLinks::GetTimestamp.abs_url())
         .await
         .unwrap()
         .json::<Vec<Timestamp>>()
@@ -173,7 +173,7 @@ async fn get_timings() -> Vec<Timestamp> {
 async fn clear_timings() {
 
     reqwest::Client::new()
-        .post(Links::ClearTimestamps.abs_url())
+        .post(ApiLinks::ClearTimestamps.abs_url())
         .send()
         .await
         .unwrap();
@@ -182,7 +182,7 @@ async fn clear_timings() {
 async fn del_timing(timestamp: Timestamp) {
 
     let res = reqwest::Client::new()
-        .post(Links::DelTimestamp.abs_url())
+        .post(ApiLinks::DelTimestamp.abs_url())
         .json(&timestamp)
         .send()
         .await;
