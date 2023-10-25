@@ -3,7 +3,7 @@ use axum::http::{Request, StatusCode};
 use axum::response::Html;
 use axum::{response::IntoResponse, routing::get, Router, routing::post};
 use clap::Parser;
-use std::net::{IpAddr, Ipv6Addr, SocketAddr};
+use std::net::{IpAddr, SocketAddr};
 use std::path::PathBuf;
 use std::str::FromStr;
 use tokio::fs;
@@ -55,7 +55,7 @@ async fn main() {
         .route(Links::ClearTimestamps.rel_url(), post(clear_timestamp))
         .route(Links::WebSocket.rel_url(), get(ws_handler))
         .fallback_service(get(|req: Request<Body>| async move {
-            let res = ServeDir::new(&opt.static_dir).oneshot(req).await.unwrap(); // serve dir is infallible
+            let res = ServeDir::new(&opt.static_dir).oneshot(req).await.expect("serve dir is infallible");
             let status = res.status();
             match status {
                 // If we don't find a file corresponding to the path we serve index.html.
@@ -79,7 +79,7 @@ async fn main() {
         .layer(ServiceBuilder::new().layer(TraceLayer::new_for_http()));
 
     let sock_addr = SocketAddr::from((
-        IpAddr::from_str(opt.addr.as_str()).unwrap_or(IpAddr::V6(Ipv6Addr::LOCALHOST)),
+        IpAddr::from_str(opt.addr.as_str()).expect("IP should be correct"),
         opt.port,
     ));
 
@@ -88,7 +88,8 @@ async fn main() {
     axum::Server::bind(&sock_addr)
         .serve(app.into_make_service())
         .await
-        .expect("Unable to start server");
+        .expect("IP should be valid");
+
 }
 
 

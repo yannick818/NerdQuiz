@@ -1,3 +1,5 @@
+use crate::prelude::*;
+
 use enum_iterator::*;
 pub use std::str::FromStr;
 
@@ -49,12 +51,13 @@ impl Player {
 }
 
 impl FromStr for Player {
-    type Err = String;
+    type Err = NqError;
 
-    fn from_str(input: &str) -> Result<Player, Self::Err> {
+    fn from_str(input: &str) -> Result<Player> {
         all::<Player>()
             .find(|player| -> bool { player.name().eq(input) })
-            .ok_or(String::from("Player ")+input+" not found")
+            .ok_or(NqError::Logic(format!("Player {input} not found")))
     }
+
 }
 

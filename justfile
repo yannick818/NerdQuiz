@@ -3,15 +3,9 @@ run: run-server
 thread_count := "8"
 
 build:
-    cd nq-logic/ && \
-    cargo build -j {{thread_count}}
     cd frontend/ && \
-    cargo build -j {{thread_count}} && \
     trunk build
-    cd server/ && \
-    cargo build -j {{thread_count}}
-    cargo build -j {{thread_count}}
-    cargo clippy
+    cargo clippy --workspace -j {{thread_count}}
 
 # runs server
 run-server: build

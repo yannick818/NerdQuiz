@@ -1,7 +1,11 @@
 
-#[derive(Debug)]
-pub enum Error {
-    #[error("Generic {0}")]
-    Generic(String)
+use thiserror::Error;
+
+
+#[derive(Error, Debug)]
+pub enum NqError {
+    #[error("LogicError: {0}")]
+    Logic(String),
 
 }
+
