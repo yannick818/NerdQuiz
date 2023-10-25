@@ -2,7 +2,7 @@ use nq_logic::prelude::*;
 use nq_logic::logic::{
     player::Player,
     timestamp::Timestamp,
-    api_links::ApiLinks
+    api_links::ApiLink
 };
 use js_sys;
 use web_sys::console;
@@ -56,7 +56,7 @@ fn send(date: js_sys::Date, player: &Player) -> Result<()> {
 
         let client = reqwest::Client::new();
         let res = client
-        .post(ApiLinks::AddTimestamp.abs_url())
+        .post(ApiLink::AddTimestamp.abs_url())
         .json(&timestamp)
         .send()
         .await;
