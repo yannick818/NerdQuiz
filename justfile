@@ -8,5 +8,8 @@ build:
 
 run-live: build
     cd frontend/ && trunk watch & \
-    cd server/ && cargo watch -q -x run
+    cargo watch -q -x run
+
+run-static: build
+    cargo run
 
