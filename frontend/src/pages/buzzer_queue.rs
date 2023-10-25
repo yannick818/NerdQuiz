@@ -1,17 +1,14 @@
+use crate::prelude::*;
 use nq_logic::logic::{
     player::*,
     timestamp::Timestamp,
-    api_links::ApiLink
+    api_links::*
 };
-use wasm_bindgen::JsCast;
-use yew::{prelude::*, platform};
-use reqwest;
-use web_sys::{
-    WebSocket, console
-};
+use yew::{prelude::*, platform::spawn_local};
+use web_sys::WebSocket;
 use wasm_bindgen::{
     closure::Closure,
-    JsValue
+    JsCast
 };
 
 pub struct BuzzerQueueComp {
@@ -43,7 +40,7 @@ impl Component for BuzzerQueueComp {
 
         let on_message = Closure::wrap(Box::new(move |event: web_sys::MessageEvent| {
             let data = event.data();
-            console::log_2(&JsValue::from_str("WS Log: "), &data);
+            log(&format!("WS Log: {data:?}"));
             update_cb.emit(Msg::UpdateTable);
 
         }) as Box<dyn FnMut(_)>);
@@ -66,13 +63,12 @@ impl Component for BuzzerQueueComp {
                     Self::Message::Refresh(new_data)
                 });
 
-                let task = async move {
-
-                    let data = get_timings().await;
-                    callback.emit(data)
-                };
-
-                platform::spawn_local(task);
+                spawn_local(async move {
+                    match get_timestamps().await {
+                        Ok(vec) => callback.emit(vec),
+                        Err(err) => log(&format!("Get Timestamps: {err:?}")),
+                    };
+                });
                 false
             }
 
@@ -126,21 +122,5 @@ impl Component for BuzzerQueueComp {
 
 
 }
-
-async fn get_timings() -> Vec<Timestamp> {
-
-    reqwest::get(ApiLink::GetTimestamp.abs_url())
-        .await
-        .unwrap()
-        .json::<Vec<Timestamp>>()
-        .await
-        .unwrap()
-
-}
-
-
-
-
-
 
 

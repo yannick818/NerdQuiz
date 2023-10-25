@@ -1,3 +1,8 @@
+use reqwest::Response;
+
+use crate::prelude::*;
+use super::timestamp::Timestamp;
+
 
 const HTTP: &str = "http://";
 const WS: &str = "ws://";
@@ -40,4 +45,48 @@ impl ApiLink {
     }
 
 }
+
+
+pub async fn add_timestamp(timestamp: Timestamp) -> Result<Response> {
+    Ok(
+        reqwest::Client::new()
+        .post(ApiLink::AddTimestamp.abs_url())
+        .json(&timestamp)
+        .send()
+        .await?
+    )
+}
+
+pub async fn get_timestamps() -> Result<Vec<Timestamp>> {
+    Ok(
+        reqwest::get(ApiLink::GetTimestamp.abs_url())
+        .await?
+        .json::<Vec<Timestamp>>()
+        .await?
+    )
+}
+
+pub async fn clear_timings() -> Result<Response> {
+    Ok(
+        reqwest::Client::new()
+        .post(ApiLink::ClearTimestamps.abs_url())
+        .send()
+        .await?
+    )
+}
+
+pub async fn del_timing(timestamp: Timestamp) -> Result<Response> {
+    Ok(
+        reqwest::Client::new()
+        .post(ApiLink::DelTimestamp.abs_url())
+        .json(&timestamp)
+        .send()
+        .await?
+    )
+}
+
+
+
+
+
 

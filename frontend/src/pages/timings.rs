@@ -1,17 +1,18 @@
+use crate::prelude::*;
 use nq_logic::logic::{
     timestamp::Timestamp,
-    api_links::ApiLink,
+    api_links::*,
 };
-use wasm_bindgen::JsCast;
-use yew::{prelude::*, platform};
-use reqwest;
 use crate::pages::background::*;
-use web_sys::{
-    WebSocket, console
+use yew::{
+    prelude::*, 
+    platform::spawn_local
 };
+use web_sys::WebSocket;
 use wasm_bindgen::{
     closure::Closure,
-    JsValue
+    JsValue,
+    JsCast
 };
 
 pub struct TimingComp {
@@ -40,8 +41,8 @@ impl Component for TimingComp {
         let update_cb = ctx.link().callback(|msg: Msg| msg);
 
         let on_message = Closure::wrap(Box::new(move |event: web_sys::MessageEvent| {
-            let data = event.data();
-            console::log_2(&JsValue::from_str("WS Log: "), &data);
+            let data: JsValue = event.data();
+            log(&format!("WS Log: {data:?}"));
             update_cb.emit(Msg::UpdateTable);
 
         }) as Box<dyn FnMut(_)>);
@@ -63,13 +64,12 @@ impl Component for TimingComp {
                     Self::Message::UpdateTable
                 });
 
-                let task = async move {
-
-                    clear_timings().await;
-                    callback.emit(())
-                };
-
-                platform::spawn_local(task);
+                spawn_local(async move {
+                    match clear_timings().await {  
+                        Ok(_) => callback.emit(()),
+                        Err(err) => log(&format!("Clear Timings Error: {err:?}")),
+                    };
+                } );
                 false
             }
             Msg::UpdateTable => {
@@ -78,13 +78,12 @@ impl Component for TimingComp {
                     Self::Message::Refresh(new_data)
                 });
 
-                let task = async move {
-
-                    let data = get_timings().await;
-                    callback.emit(data)
-                };
-
-                platform::spawn_local(task);
+                spawn_local(async move {
+                    match get_timestamps().await {
+                        Ok(data) => callback.emit(data),
+                        Err(err) => log(&format!("GetTimestampsError: {err:?}")),
+                    }
+                });
                 false
             }
             Msg::Delete(timestamp) => {
@@ -92,13 +91,12 @@ impl Component for TimingComp {
                     Self::Message::UpdateTable
                 });
 
-                let task = async move {
-
-                    del_timing(timestamp).await;
-                    callback.emit(())
-                };
-
-                platform::spawn_local(task);
+                spawn_local(async move {
+                    match del_timing(timestamp).await {
+                        Ok(_) => callback.emit(()),
+                        Err(err) => log(&format!("DelTimingError: {err:?}")),
+                    }
+                });
                 false
             }
         }
@@ -159,40 +157,4 @@ impl Component for TimingComp {
 
 
 }
-
-async fn get_timings() -> Vec<Timestamp> {
-
-    reqwest::get(ApiLink::GetTimestamp.abs_url())
-        .await
-        .unwrap()
-        .json::<Vec<Timestamp>>()
-        .await
-        .unwrap()
-
-}
-async fn clear_timings() {
-
-    reqwest::Client::new()
-        .post(ApiLink::ClearTimestamps.abs_url())
-        .send()
-        .await
-        .unwrap();
-
-}
-async fn del_timing(timestamp: Timestamp) {
-
-    let res = reqwest::Client::new()
-        .post(ApiLink::DelTimestamp.abs_url())
-        .json(&timestamp)
-        .send()
-        .await;
-
-    let log = JsValue::from_str(format!("Del Timestamp: {:?}", res).as_str());
-    console::log_1(&log);
-
-}
-
-
-
-
 

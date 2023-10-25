@@ -17,10 +17,6 @@ pub enum Link {
     BuzzerQueue
 }
 
-// impl Link {
-//     use yew_router::Routable;
-// }
-
 impl Link {
     pub fn route(&self) -> String {
         self.to_path()

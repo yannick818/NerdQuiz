@@ -1,6 +1,7 @@
 use yew::prelude::*;
 use yew_router::prelude::*;
 
+mod prelude;
 mod link;
 use crate::link::Link;
 mod pages;

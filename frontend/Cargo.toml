@@ -15,9 +15,6 @@ yew = { version = "0.20.0", features = ["csr"] }
 yew-router = "0.17.0"
 js-sys = "0.3.64"
 web-sys = { version = "0.3.64", features = ["HtmlAudioElement", "Navigator"]}
-# ybc = "0.4.0"
 wasm-bindgen = "0.2.87"
-# random_color = "0.6.1"
 nq-logic = { path = "../nq-logic" }
 enum-iterator = "1.4.1"
-reqwest = { version = "0.11.20", features = ["json"]}
