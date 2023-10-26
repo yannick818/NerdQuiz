@@ -4,12 +4,14 @@ pub fn add_background(child: Html) -> Html {
     html! {
 
         <section class="hero is-fullheight nqBackground">
-            <figure class="container image">
-                <img src="/images/NqLogo.png" alt=""/>
-            </figure>
-            {child}
-            // <div></div>
-            // <div class="footer"></div>
+            <dev class="hero-body">
+                <figure class="image">
+                    <img src="/images/NqLogo.png" alt="NqLogo"/>
+                </figure>
+                {child}
+                // <div></div>
+                // <div class="footer"></div>
+            </dev>
         </section>
 
     }

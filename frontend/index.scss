@@ -19,11 +19,29 @@ $whitetext: #ffffff;
 body {
     background-color: black;
     // overflow: hidden;
-  }
+}
+
+.hero-body {
+  // justify-content: flex-start;
+  flex-direction: column;
+}
 
 .nqBackground {
     background: url('/images/NqBackground.png') center / cover; 
-    padding-bottom: 50px
+    // padding-bottom: 50px
+}
+
+.buttons {
+    display: flex;
+    flex-wrap: wrap;
+    flex-direction: column;
+    // justify-content: flex-start;
+    align-content: center;
+    align-items: stretch;
+  }
+  
+.buttons .button {
+    margin-bottom: 1.0rem;
 }
 
 .button {
