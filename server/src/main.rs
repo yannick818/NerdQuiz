@@ -33,7 +33,7 @@ struct Opt {
     port: u16,
 
     /// set the directory where static files are to be found
-    #[clap(long = "static-dir", default_value = "../dist")]
+    #[clap(long = "static-dir", default_value = "dist")]
     static_dir: String,
 }
 
@@ -66,7 +66,8 @@ async fn main() {
                     fs::read_to_string(index_path)
                         .await
                         .map(|index_content| (StatusCode::OK, Html(index_content)).into_response())
-                        .unwrap_or_else(|_| {
+                        .unwrap_or_else(|err| {
+                            tracing::error!("index.html not found: {err:#?}");
                             (StatusCode::INTERNAL_SERVER_ERROR, "index.html not found")
                                 .into_response()
                         })
