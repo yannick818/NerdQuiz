@@ -5,13 +5,13 @@ pub use std::str::FromStr;
 
 #[derive(Sequence, PartialEq, Eq, Debug, Clone, Serialize, Deserialize)]
 pub enum Player {
+    Daniel,
     Mark,
     Donnie,
-    Heinz,
-    Daniel,
-    Sebi,
-    Tobi,
     Lelleck,
+    Tobi,
+    Sebi,
+    Heinz,
 }
 pub enum PlayerColor {
     Red,
@@ -26,8 +26,8 @@ impl Player {
             Player::Mark => "Mark",
             Player::Donnie => "Donnie",
             Player::Heinz => "Heinz",
-            Player::Daniel => "Daniel",
-            Player::Sebi => "Seb",
+            Player::Daniel => "Dani",
+            Player::Sebi => "Manu",
             Player::Tobi => "Tobi",
             Player::Lelleck => "Lelleck",
         }

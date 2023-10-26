@@ -109,9 +109,9 @@ impl Component for TimingComp {
         let cb_clear = callback.clone();
 
         let table = html! {
-            <div class="hero">
-            <div class="container buttons">
-                <button class="button is-fullwidth is-bold has-text-weight-bold"
+            <div>
+            <div class="buttons are-medium is-centered">
+                <button class="button is-bold has-text-weight-bold"
                     onclick={move |_| cb_clear.emit(Self::Message::Clear)}>
                     {"Clear All"}
                 </button>
