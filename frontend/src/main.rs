@@ -28,7 +28,6 @@ fn App() -> Html {
     }
 }
 
-//TODO Flex layout?
 //TODO Ping for disconnect view?
 
 fn main() {

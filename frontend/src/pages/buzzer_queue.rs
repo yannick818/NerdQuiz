@@ -83,7 +83,7 @@ impl Component for BuzzerQueueComp {
             html! {
                 <div 
                     class="person active"
-                    style="background-color: #000; color: white">{"???"}</div>
+                    style="background-color: #000; color: white">{"Buzzerfrage!"}</div>
             },
             |ts| {
                 let player = &ts.player;
