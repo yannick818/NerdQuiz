@@ -1,6 +1,6 @@
 use tokio::sync::RwLock;
 use axum::{Json, response::IntoResponse, http::StatusCode};
-use nq_logic::timestamp::Timestamp;
+use nq_logic::logic::timestamp::Timestamp;
 use crate::websocket::notify;
 use once_cell::sync::Lazy;
 
@@ -17,7 +17,7 @@ pub async fn add_timestamp(Json(payload): Json<Timestamp>) ->  impl IntoResponse
 
     vec.sort();
     for ts in vec.iter() {
-        match best_vec.iter().find(|best_ts| {ts.name.eq(&best_ts.name)}) {
+        match best_vec.iter().find(|best_ts| {ts.player == best_ts.player}) {
             Some(_) => (),
             None => best_vec.push(ts.clone())
         }

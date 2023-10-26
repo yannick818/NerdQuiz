@@ -3,7 +3,7 @@ use axum::http::{Request, StatusCode};
 use axum::response::Html;
 use axum::{response::IntoResponse, routing::get, Router, routing::post};
 use clap::Parser;
-use std::net::{IpAddr, Ipv6Addr, SocketAddr};
+use std::net::{IpAddr, SocketAddr};
 use std::path::PathBuf;
 use std::str::FromStr;
 use tokio::fs;
@@ -12,7 +12,7 @@ use tower_http::services::ServeDir;
 use tower_http::trace::TraceLayer;
 mod buzzer_timings;
 use crate::buzzer_timings::*;
-use nq_logic::links::*;
+use nq_logic::logic::api_links::ApiLink;
 mod websocket;
 use crate::websocket::*;
 
@@ -33,7 +33,7 @@ struct Opt {
     port: u16,
 
     /// set the directory where static files are to be found
-    #[clap(long = "static-dir", default_value = "../dist")]
+    #[clap(long = "static-dir", default_value = "dist")]
     static_dir: String,
 }
 
@@ -49,13 +49,13 @@ async fn main() {
     tracing_subscriber::fmt::init();
 
     let app = Router::new()
-        .route(Links::AddTimestamp.rel_url(), post(add_timestamp))
-        .route(Links::GetTimestamp.rel_url(), get(get_timestamps))
-        .route(Links::DelTimestamp.rel_url(), post(del_timestamp))
-        .route(Links::ClearTimestamps.rel_url(), post(clear_timestamp))
-        .route(Links::WebSocket.rel_url(), get(ws_handler))
+        .route(ApiLink::AddTimestamp.rel_url(), post(add_timestamp))
+        .route(ApiLink::GetTimestamp.rel_url(), get(get_timestamps))
+        .route(ApiLink::DelTimestamp.rel_url(), post(del_timestamp))
+        .route(ApiLink::ClearTimestamps.rel_url(), post(clear_timestamp))
+        .route(ApiLink::WebSocket.rel_url(), get(ws_handler))
         .fallback_service(get(|req: Request<Body>| async move {
-            let res = ServeDir::new(&opt.static_dir).oneshot(req).await.unwrap(); // serve dir is infallible
+            let res = ServeDir::new(&opt.static_dir).oneshot(req).await.expect("serve dir is infallible");
             let status = res.status();
             match status {
                 // If we don't find a file corresponding to the path we serve index.html.
@@ -66,7 +66,8 @@ async fn main() {
                     fs::read_to_string(index_path)
                         .await
                         .map(|index_content| (StatusCode::OK, Html(index_content)).into_response())
-                        .unwrap_or_else(|_| {
+                        .unwrap_or_else(|err| {
+                            tracing::error!("index.html not found: {err:#?}");
                             (StatusCode::INTERNAL_SERVER_ERROR, "index.html not found")
                                 .into_response()
                         })
@@ -79,7 +80,7 @@ async fn main() {
         .layer(ServiceBuilder::new().layer(TraceLayer::new_for_http()));
 
     let sock_addr = SocketAddr::from((
-        IpAddr::from_str(opt.addr.as_str()).unwrap_or(IpAddr::V6(Ipv6Addr::LOCALHOST)),
+        IpAddr::from_str(opt.addr.as_str()).expect("IP should be correct"),
         opt.port,
     ));
 
@@ -88,7 +89,8 @@ async fn main() {
     axum::Server::bind(&sock_addr)
         .serve(app.into_make_service())
         .await
-        .expect("Unable to start server");
+        .expect("Server should bind");
+
 }
 
 

@@ -27,11 +27,11 @@ pub fn HomeComp() -> Html {
     ];
 
     let chooser = html! {
-        <div class="hero container buttons">
+        <div class="buttons are-medium is-centered">
             {
                 links.iter().map(|link| {
                     html! {
-                        <a class="button is-large is-fullwidth is-bold has-text-weight-bold"
+                        <a class="button"
                             href={link.path.to_path()}>{link.name}</a>
                     }
                 } ).collect::<Html>()

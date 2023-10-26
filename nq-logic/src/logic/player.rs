@@ -1,15 +1,17 @@
+use crate::prelude::*;
 use enum_iterator::*;
+use serde::{Serialize, Deserialize};
 pub use std::str::FromStr;
 
-#[derive(Sequence)]
+#[derive(Sequence, PartialEq, Eq, Debug, Clone, Serialize, Deserialize)]
 pub enum Player {
+    Daniel,
     Mark,
     Donnie,
-    Heinz,
-    Daniel,
-    Sebi,
-    Tobi,
     Lelleck,
+    Tobi,
+    Sebi,
+    Heinz,
 }
 pub enum PlayerColor {
     Red,
@@ -24,8 +26,8 @@ impl Player {
             Player::Mark => "Mark",
             Player::Donnie => "Donnie",
             Player::Heinz => "Heinz",
-            Player::Daniel => "Daniel",
-            Player::Sebi => "Seb",
+            Player::Daniel => "Dani",
+            Player::Sebi => "Manu",
             Player::Tobi => "Tobi",
             Player::Lelleck => "Lelleck",
         }
@@ -49,12 +51,13 @@ impl Player {
 }
 
 impl FromStr for Player {
-    type Err = String;
+    type Err = NqError;
 
-    fn from_str(input: &str) -> Result<Player, Self::Err> {
+    fn from_str(input: &str) -> Result<Player> {
         all::<Player>()
             .find(|player| -> bool { player.name().eq(input) })
-            .ok_or(String::from("Player ")+input+" not found")
+            .ok_or(NqError::Logic(format!("Player {input} not found")))
     }
+
 }
 

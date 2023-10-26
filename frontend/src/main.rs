@@ -1,8 +1,7 @@
-// use gloo_net::http::Request;
-// use wasm_bindgen_futures::spawn_local;
 use yew::prelude::*;
 use yew_router::prelude::*;
 
+mod prelude;
 mod link;
 use crate::link::Link;
 mod pages;
@@ -29,6 +28,7 @@ fn App() -> Html {
     }
 }
 
+//TODO Ping for disconnect view?
 
 fn main() {
     wasm_logger::init(wasm_logger::Config::new(log::Level::Trace));

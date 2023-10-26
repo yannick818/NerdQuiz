@@ -1,15 +1,14 @@
-use nq_logic::timestamp::*;
-use nq_logic::links::*;
-use nq_logic::player::*;
-use wasm_bindgen::JsCast;
-use yew::{prelude::*, platform};
-use reqwest;
-use web_sys::{
-    WebSocket, console
+use crate::prelude::*;
+use nq_logic::logic::{
+    player::*,
+    timestamp::Timestamp,
+    api_links::*
 };
+use yew::{prelude::*, platform::spawn_local};
+use web_sys::WebSocket;
 use wasm_bindgen::{
     closure::Closure,
-    JsValue
+    JsCast
 };
 
 pub struct BuzzerQueueComp {
@@ -30,17 +29,18 @@ impl Component for BuzzerQueueComp {
         ctx.link().send_message(Msg::UpdateTable);
         let comp = BuzzerQueueComp {  
             timestamps: vec![
-                Timestamp{name: "Mark".to_string(), timestamp: "1".to_string()},
-                Timestamp{name: "Donnie".to_string(), timestamp: "2".to_string()},
-                Timestamp{name: "Daniel".to_string(), timestamp: "3".to_string()}], 
-            ws: WebSocket::new(Links::WebSocket.abs_url().as_str()).unwrap() 
+                Timestamp::new(Player::Mark, "1".to_string()),
+                Timestamp::new(Player::Donnie, "2".to_string()),
+                Timestamp::new(Player::Daniel, "3".to_string()),
+                Timestamp::new(Player::Lelleck, "4".to_string())], 
+            ws: WebSocket::new(ApiLink::WebSocket.abs_url().as_str()).unwrap() 
         };
 
         let update_cb = ctx.link().callback(|msg: Msg| msg);
 
         let on_message = Closure::wrap(Box::new(move |event: web_sys::MessageEvent| {
             let data = event.data();
-            console::log_2(&JsValue::from_str("WS Log: "), &data);
+            log(&format!("WS Log: {data:?}"));
             update_cb.emit(Msg::UpdateTable);
 
         }) as Box<dyn FnMut(_)>);
@@ -63,13 +63,12 @@ impl Component for BuzzerQueueComp {
                     Self::Message::Refresh(new_data)
                 });
 
-                let task = async move {
-
-                    let data = get_timings().await;
-                    callback.emit(data)
-                };
-
-                platform::spawn_local(task);
+                spawn_local(async move {
+                    match get_timestamps().await {
+                        Ok(vec) => callback.emit(vec),
+                        Err(err) => log(&format!("Get Timestamps: {err:?}")),
+                    };
+                });
                 false
             }
 
@@ -77,17 +76,17 @@ impl Component for BuzzerQueueComp {
     }
 
 
-    fn view(&self, ctx: &Context<Self>) -> Html {
+    fn view(&self, _ctx: &Context<Self>) -> Html {
         
 
         let first = self.timestamps.first().map_or(
             html! {
                 <div 
                     class="person active"
-                    style="background-color: #000; color: white">{"???"}</div>
+                    style="background-color: #000; color: white">{"Buzzerfrage!"}</div>
             },
             |ts| {
-                let player = Player::from_str(&ts.name).unwrap();
+                let player = &ts.player;
                 let style = 
                     "background-color: ".to_string() + player.color() + "; " +
                     "color: white;";
@@ -101,7 +100,7 @@ impl Component for BuzzerQueueComp {
         if self.timestamps.len() > 1 {
             rest = Option::Some(self.timestamps[1..].iter().map(move |ts| {
                 
-                let player = Player::from_str(&ts.name).unwrap();
+                let player = &ts.player;
                 let style = 
                     "background-color: ".to_string() + player.color() + "; " +
                     "color: white;";
@@ -123,22 +122,5 @@ impl Component for BuzzerQueueComp {
 
 
 }
-
-//TODO Auslagern
-async fn get_timings() -> Vec<Timestamp> {
-
-    reqwest::get(Links::GetTimestamp.abs_url())
-        .await
-        .unwrap()
-        .json::<Vec<Timestamp>>()
-        .await
-        .unwrap()
-
-}
-
-
-
-
-
 
 

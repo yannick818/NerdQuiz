@@ -1,35 +1,15 @@
-run: run-server
-
 thread_count := "8"
 
+run: run-live
+
 build:
-    cd nq-logic/ && \
-    cargo build -j {{thread_count}}
-    cd frontend/ && \
-    cargo build -j {{thread_count}} && \
-    trunk build
-    cd server/ && \
-    cargo build -j {{thread_count}}
-    cargo build -j {{thread_count}}
-    cargo clippy
+    cd frontend/ && trunk build
+    cargo clippy --workspace -j {{thread_count}}
 
-# runs server
-run-server: build
-    cd server/ && \
+run-live: build
+    cd frontend/ && trunk watch & \
+    cargo watch -q -x run
+
+run-static: build
     cargo run
-
-#runs frontend locally with trunk
-run-local:
-    cd frontend/ && \
-    cargo build -j {{thread_count}} && \
-    trunk build && \
-    trunk serve
-
-run-website:
-    cd frontend/ && \
-    trunk serve --address 192.168.42.117
-
-#opens website
-open-website:
-    @open "http://localhost:8080/"
 

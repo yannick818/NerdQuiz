@@ -2,18 +2,25 @@ use std::cmp::Ordering;
 
 use serde::{Deserialize, Serialize};
 
-//TODO Player and JSValue as Timestamp?
+use crate::logic::player::Player;
+
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct Timestamp {
-    pub name: String,
+    pub player: Player,
     pub timestamp: String,
+}
+
+impl Timestamp {
+    pub fn new(player: Player, timestamp: String) -> Self {
+        Self { player, timestamp }
+    }
 }
 
 impl Eq for Timestamp {}
 
 impl PartialEq for Timestamp {
     fn eq(&self, other: &Self) -> bool {
-        self.timestamp == other.timestamp && self.name == other.name
+        self.timestamp == other.timestamp && self.player == other.player
     }
 }
 
@@ -25,10 +32,7 @@ impl PartialOrd for Timestamp {
 
 impl Ord for Timestamp {
     fn cmp(&self, other: &Self) -> Ordering {
-        let order = match self.timestamp.cmp(&other.timestamp) {
-            Ordering::Equal => self.name.cmp(&other.name),
-            ordering => ordering,
-        };
+        let order = self.timestamp.cmp(&other.timestamp);
         println!("Ordering: {order:?} {self:?} {other:?}");
         order
     }

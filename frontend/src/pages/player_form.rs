@@ -3,7 +3,7 @@ use yew::prelude::*;
 use crate::link::Link;
 use crate::pages::background::*;
 use enum_iterator::*;
-use nq_logic::player::*;
+use nq_logic::logic::player::Player;
 
 // use random_color::{Color, Luminosity, RandomColor};
 
@@ -12,11 +12,11 @@ pub fn PlayerForm() -> Html {
     // let color = RandomColor::new().to_hex();
 
     let form = html! {
-        <div class="hero container buttons">
+        <div class="buttons are-medium is-centered">
 
         { all::<Player>().map(|player| {
                 html! {
-                    <a class="button is-large is-fullwidth is-bold has-text-weight-bold"
+                    <a class="button"
                         href={build_link(&player)}>{player.name()}
                     </a>
                 }

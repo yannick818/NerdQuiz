@@ -5,3 +5,4 @@ members = [
   "frontend",
   "nq-logic"
 ]
+default-members = ["server"]
