@@ -15,6 +15,8 @@ use crate::buzzer_timings::*;
 use nq_logic::logic::api_links::ApiLink;
 mod websocket;
 use crate::websocket::*;
+mod database;
+use crate::database::surreal_db::*;
 
 // Setup the command line interface with clap.
 #[derive(Parser, Debug)]
@@ -40,6 +42,9 @@ struct Opt {
 
 #[tokio::main]
 async fn main() {
+    let res = db_test().await;
+    dbg!(res);
+
     let opt = Opt::parse();
 
     // Setup logging & RUST_LOG from args
