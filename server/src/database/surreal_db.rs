@@ -1,12 +1,16 @@
+use crate::prelude::*;
 
-
-
+use std::time::SystemTime;
 use serde::{Deserialize, Serialize};
-use surrealdb::engine::local::RocksDb;
-use surrealdb::sql::Thing;
+use surrealdb::engine::local::{RocksDb, Db, Mem};
 use surrealdb::Surreal;
 
+
 //TODO String to slice
+
+const TABLE_PLAYER: &str = "player";
+const TABLE_GAME: &str = "game";
+const TABLE_SCORE: &str = "score";
 
 #[derive(Debug, Deserialize, Serialize)]
 struct Player {
@@ -14,63 +18,84 @@ struct Player {
     score: i32,
 }
 
-impl Player {
-    fn new(name: String) -> Player {
-        Player {
-            name,
-            score: 0,
-        }
-    }
-}
-
-#[derive(Debug, Serialize)]
+#[derive(Debug, Deserialize, Serialize)]
 struct Game {
     name: String,
-    date: String, //TODO Type
+    date: SystemTime,
     players: Vec<Player>,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Deserialize, Serialize)]
 struct Score {
     game: Game,
     player: Player,
     score: i32,
 }
 
+impl Score {
+    fn new(game: Game, player: Player, score: i32) -> Score {
+        Score {
+            game,
+            player,
+            score,
+        }
+    }
+}
 
-pub async fn db_test() -> surrealdb::Result<()> {
-    // Create database connection
-    let db = Surreal::new::<RocksDb>("/Users/ysteiner/Documents/workspaces/nerdquiz/database/test.db").await?;
 
+pub struct Database {
+    db: Surreal<Db>,
+}
 
-    // Select a specific namespace / database
-    db.use_ns("namespace").use_db("database").await?;
+impl Database {
+    // pub async fn new() -> Database {
+    //     Database {
+    //         db: Surreal::new::<Mem>(()).await?
+    //     }
+    // }
 
+    pub async fn new(path: &str) -> Result<Database> {
+        let db = Database {
+            // db: Surreal::new::<RocksDb>(path).await?
+            db: Surreal::new::<Mem>(()).await?
+        };
+        db.db.use_ns("nq_ns").use_db("nq_db").await?;
+        Ok(db)
+    }
 
-    // Create a new person with a random id
-    let created:Vec<Player> = db
-        .create("player")
-        .content(Player::new("Lelleck".to_string()))
-        .await?;
-    dbg!(created);
+    pub async fn add_player(&self, name: String) -> Result<()> {
+        // TODO check if player already exists
+        let _: Vec<Player> = self.db.create(TABLE_PLAYER).content(Player {
+            name,
+            score:0 }).await?;
+        Ok(())
+    }
 
-    // Update a person record with a specific id
-    // let updated= db
-    //     .update(("player", "Lelleck"))
-    //     .merge(Responsibility { marketing: true })
-    //     .await?;
-    // dbg!(updated);
+    pub async fn get_players(&self) -> Result<Vec<Player>> {
+        let players: Vec<Player> = self.db.select(TABLE_PLAYER).await?;
+        Ok(players)
+    }
 
-    // Select all people records
-    let players: Vec<Player> = db.select("player").await?;
-    dbg!(players);
+    pub async fn create_game(&self, name: String, players: Vec<Player>) -> Result<()> {
+        let _: Vec<Game> = self.db.create(TABLE_GAME).content(Game {
+            name,
+            date: SystemTime::now(),
+            players,
+        }).await?;
+        Ok(())
+    }
 
-    // Perform a custom advanced query
-    // let groups = db
-    //     .query("SELECT marketing, count() FROM type::table($table) GROUP BY marketing")
-    //     .bind(("table", "person"))
-    //     .await?;
-    // dbg!(groups);
+    pub async fn get_games(&self) -> Result<Vec<Game>> {
+        let games: Vec<Game> = self.db.select(TABLE_GAME).await?;
+        Ok(games)
+    }
 
-    Ok(())
+    pub async fn set_score(&self, score: Score) -> Result<()> {
+        let _: Vec<Score> = self.db.create(TABLE_SCORE).content(score).await?;
+        Ok(())
+    }
+
+    pub async fn get_scores(&self, game: &Game) -> Result<Vec<Player>> {
+        todo!()
+    }
 }

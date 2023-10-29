@@ -1,5 +1,4 @@
 use crate::prelude::*;
-use nq_logic::prelude::*;
 use nq_logic::logic::{
     player::*,
     timestamp::Timestamp,
@@ -46,9 +45,9 @@ pub fn BuzzerComp(probs: &Props) -> Html {
     }
 }
 
-fn send(date: js_sys::Date, player: &Player) -> Result<()> {
+fn send(date: js_sys::Date, player: &Player) -> Result<(), String> {
     let timestamp = date.to_iso_string().as_string()
-        .ok_or(NqError::Logic("No Timestamp".to_string()))?;
+        .ok_or("No Timestamp".to_string())?;
 
     let timestamp = Timestamp::new(player.clone(), timestamp);
     spawn_local(async move {

@@ -1,9 +1,11 @@
-use crate::prelude::*;
+
 use enum_iterator::*;
 use serde::{Serialize, Deserialize};
+use std::fmt;
 pub use std::str::FromStr;
 
 //TODO Admin has to setup Players: live buzzer update etc
+//TODO Move to database
 #[derive(Sequence, PartialEq, Eq, Debug, Clone, Serialize, Deserialize)]
 pub enum Player {
     Daniel,
@@ -51,13 +53,36 @@ impl Player {
     }
 }
 
-impl FromStr for Player {
-    type Err = NqError;
+#[derive(Debug)]
+pub struct PlayerError {
+    text: String,
+}
 
-    fn from_str(input: &str) -> Result<Player> {
+impl PlayerError {
+    fn new(text: String) -> PlayerError {
+        PlayerError { text }
+    }
+}
+
+impl std::error::Error for PlayerError {
+    fn description(&self) -> &str {
+        "Player not found"
+    }
+}
+
+impl fmt::Display for PlayerError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "{}", self.text)
+    }
+}
+
+impl FromStr for Player {
+    type Err = PlayerError;
+
+    fn from_str(input: &str) -> Result<Player, PlayerError> {
         all::<Player>()
             .find(|player| -> bool { player.name().eq(input) })
-            .ok_or(NqError::Logic(format!("Player {input} not found")))
+            .ok_or(PlayerError::new(format!("Player {input} not found")))
     }
 
 }

@@ -17,6 +17,8 @@ mod websocket;
 use crate::websocket::*;
 mod database;
 use crate::database::surreal_db::*;
+mod prelude;
+use crate::prelude::*;
 
 // Setup the command line interface with clap.
 #[derive(Parser, Debug)]
@@ -41,9 +43,11 @@ struct Opt {
 }
 
 #[tokio::main]
-async fn main() {
-    let res = db_test().await;
-    dbg!(res);
+async fn main() -> Result<()> {
+    let db = Database::new("db").await?;
+    db.add_player("Lelleck".to_string()).await?;
+    // let res = db_test().await;
+    // dbg!(res);
 
     let opt = Opt::parse();
 
@@ -97,6 +101,7 @@ async fn main() {
         .await
         .expect("Server should bind");
 
+    Ok(())
 }
 
 
