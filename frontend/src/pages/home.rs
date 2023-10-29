@@ -11,6 +11,7 @@ struct Selection {
 
 #[function_component]
 pub fn HomeComp() -> Html {
+    //TODO selection depending of display size: admin or player view
     let links: [Selection; 3] = [
         Selection {
             path: Link::PlayerForm,

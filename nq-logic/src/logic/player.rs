@@ -3,6 +3,7 @@ use enum_iterator::*;
 use serde::{Serialize, Deserialize};
 pub use std::str::FromStr;
 
+//TODO Admin has to setup Players: live buzzer update etc
 #[derive(Sequence, PartialEq, Eq, Debug, Clone, Serialize, Deserialize)]
 pub enum Player {
     Daniel,

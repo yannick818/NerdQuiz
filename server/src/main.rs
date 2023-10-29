@@ -24,6 +24,7 @@ struct Opt {
     #[clap(short = 'l', long = "log", default_value = "debug")]
     log_level: String,
 
+    // TODO macOS Firewall
     /// set the listen addr
     #[clap(short = 'a', long = "addr", default_value = "0.0.0.0")]
     addr: String,

@@ -13,7 +13,7 @@ use wasm_bindgen::prelude::*;
 pub struct Props {
     pub name: String,
 }
-
+//TODO display name
 #[function_component]
 pub fn BuzzerComp(probs: &Props) -> Html {
     let player = Player::from_str(&probs.name).unwrap_or(Player::Lelleck);
