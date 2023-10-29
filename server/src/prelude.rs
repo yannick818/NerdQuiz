@@ -4,6 +4,9 @@ use thiserror::Error;
 pub enum BackendError {
     #[error("Surreal Error: {0}")]
     SurrealError(#[from] surrealdb::Error),
+
+    #[error("Database Error: {0}")]
+    DbError(String)
 }
 
 

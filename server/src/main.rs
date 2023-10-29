@@ -46,8 +46,21 @@ struct Opt {
 async fn main() -> Result<()> {
     let db = Database::new("db").await?;
     db.add_player("Lelleck".to_string()).await?;
-    // let res = db_test().await;
-    // dbg!(res);
+    db.add_player("Donnie".to_string()).await?;
+    db.add_player("Mark".to_string()).await?;
+    db.add_player("Dani".to_string()).await?;
+
+    let players = db.get_players().await?;
+    let game = Game::new("Test Game".to_string(), players);
+
+    db.create_game(&game).await?;
+
+    for game in db.get_games().await? {
+        dbg!(game);
+    }
+    // let game = db.get_games().await?..first().unwrap().clone();
+    // dbg!(game);
+    // db.set_score(Score::new(game, players.first().unwrap(), 100)).await?;
 
     let opt = Opt::parse();
 

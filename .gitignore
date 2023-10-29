@@ -10,5 +10,5 @@ Cargo.lock
 
 .DS_Store
 dist/
-frontend/bulma
-database
+/frontend/bulma
+/database
