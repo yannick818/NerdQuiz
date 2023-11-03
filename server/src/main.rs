@@ -63,7 +63,7 @@ async fn test_db() -> Result<()> {
     let player = game.players.first().unwrap();
     let score = Score::new(game.clone(), player.clone(), 100);
 
-    db.set_score(score).await?;
+    db.add_score(score).await?;
 
     let scores = db.get_scores(&game2).await?;
     dbg!(scores);

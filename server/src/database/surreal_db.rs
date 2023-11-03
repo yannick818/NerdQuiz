@@ -7,18 +7,11 @@ use surrealdb::Surreal;
 use surrealdb::sql::Thing;
 
 //TODO private new etc
-
-//TODO use consts in queries
-const TABLE_PLAYER: &str = "player";
-const TABLE_GAME: &str = "game";
-const TABLE_SCORE: &str = "score";
+//TODO save id to structs? may be bad for serdi
 
 #[derive(Debug, Deserialize, Serialize, Clone)]
 pub struct Player {
     name: String,
-    // id: String
-    // score: i32,
-    // id: Thing
 }
 
 #[derive(Debug, Deserialize, Serialize, Clone)]
@@ -61,7 +54,6 @@ struct Record {
     id: Thing
 }
 
-
 pub struct Database {
     db: Surreal<Db>,
 }
@@ -79,14 +71,16 @@ impl Database {
 
     pub async fn add_player(&self, name: String) -> Result<()> {
         // TODO check if player already exists
-        let player: Vec<Record> = self.db.create(TABLE_PLAYER).content(Player {
-            name}).await?;
-        // dbg!(player);
+        let _: Vec<Record> = self.db
+            .create("player")
+            .content(Player {name})
+            .await?;
+        // dbg!(record);
         Ok(())
     }
 
     pub async fn get_players(&self) -> Result<Vec<Player>> {
-        let players: Vec<Player> = self.db.select(TABLE_PLAYER).await?;
+        let players: Vec<Player> = self.db.select("player").await?;
         Ok(players)
     }
 
@@ -142,7 +136,7 @@ impl Database {
         Ok(record.id)
     }
 
-    pub async fn set_score(&self, score: Score) -> Result<()> {
+    pub async fn add_score(&self, score: Score) -> Result<()> {
         let game_id = self.get_game_id(&score.game).await?;
         let player_id = self.get_player_id(&score.player).await?;
 
@@ -165,7 +159,7 @@ impl Database {
             .query(sql)
             .bind(("game", &game.name))
             .await?;
-        
+
         // dbg!(&response);
         let scores: Vec<Score> = response.take(0)?;
         // dbg!(&scores);
