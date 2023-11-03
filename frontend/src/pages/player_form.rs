@@ -4,7 +4,7 @@ use yew::platform::spawn_local;
 use yew::prelude::*;
 use crate::link::Link;
 use crate::pages::background::*;
-use nq_logic::db::*;
+use nq_logic::db_items::*;
 
 pub struct PlayerForm {
     game: Option<Game>
@@ -37,10 +37,12 @@ impl Component for PlayerForm {
                 }
             }
             Some(game) => {
+                let mut players = game.players.clone();
+                players.sort();
                 html! {
                     <div class="buttons are-medium is-centered">
             
-                    { game.players.iter().map(|player| {
+                    { players.iter().map(|player| {
                             html! {
                                 <a class="button"
                                     href={build_link(player)}>{&player.name}

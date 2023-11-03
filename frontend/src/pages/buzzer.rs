@@ -2,7 +2,7 @@ use crate::prelude::*;
 use nq_logic::{logic::{
     timestamp::Timestamp,
     api_links::*
-}, db::Player};
+}, db_items::Player};
 use js_sys;
 use yew::{prelude::*, platform::spawn_local};
 use wasm_bindgen::prelude::*;

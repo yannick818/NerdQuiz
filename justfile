@@ -3,6 +3,7 @@ thread_count := "8"
 run: run-live
 
 build:
+    clear
     cd frontend/ && trunk build
     cargo clippy --workspace -j {{thread_count}}
 

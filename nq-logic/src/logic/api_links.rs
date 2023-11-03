@@ -1,5 +1,5 @@
 use reqwest::Response;
-use crate::db::Game;
+use crate::db_items::Game;
 use super::timestamp::Timestamp;
 pub use reqwest::Error;
 

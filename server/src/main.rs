@@ -6,6 +6,7 @@ use clap::Parser;
 use std::net::{IpAddr, SocketAddr};
 use std::path::PathBuf;
 use std::str::FromStr;
+use std::sync::Arc;
 use tokio::fs;
 use tower::{ServiceBuilder, ServiceExt};
 use tower_http::services::ServeDir;
@@ -19,7 +20,7 @@ mod database;
 use crate::database::surreal_db::*;
 mod prelude;
 use crate::prelude::*;
-use nq_logic::db::*;
+use crate::database::db_calls::*;
 
 // Setup the command line interface with clap.
 #[derive(Parser, Debug)]
@@ -43,45 +44,10 @@ struct Opt {
     static_dir: String,
 }
 
-async fn test_db() -> Result<()> {
-    let db = Database::new("db").await?;
-
-    let sound = "/audio/bicycle-horn.mp3";
-
-    db.add_player(Player::new("Lelleck", "#32CD32", sound)).await?; //green
-    db.add_player(Player::new("Donnie", "#FFA500", sound)).await?; //orange
-    db.add_player(Player::new("Mark", "#FF0000", sound)).await?; //red
-    db.add_player(Player::new("Dani", "#1E90FF", sound)).await?; //blue
-    db.add_player(Player::new("Tobi", "#181818", sound)).await?; //black
-    db.add_player(Player::new("Manu", "#FFB6C1", sound)).await?; //pink
-
-    let players = db.get_players().await?;
-    let game: Game = Game::new("Test Game".to_string(), players.clone());
-    db.create_game(&game).await?;
-    let game2: Game = Game::new("Test Game2".to_string(), players);
-    db.create_game(&game2).await?;
-
-    for game in db.get_games().await? {
-        dbg!(game);
-    }
-
-    let player = game.players.first().unwrap();
-    let score = Score::new(game.clone(), player.clone(), 100);
-
-    db.add_score(score).await?;
-
-    let scores = db.get_scores(&game2).await?;
-    dbg!(scores);
-
-    Ok(())
-
-}
-
 #[tokio::main]
 async fn main() -> Result<()> {
-    let res = test_db().await;
-    dbg!(res);
-    // todo!("DB Test");
+    //TODO DB Path
+    let db = Arc::new(Database::new("db").await?);
 
     let opt = Opt::parse();
 
@@ -98,6 +64,7 @@ async fn main() -> Result<()> {
         .route(ApiLink::DelTimestamp.rel_url(), post(del_timestamp))
         .route(ApiLink::ClearTimestamps.rel_url(), post(clear_timestamp))
         .route(ApiLink::WSTimestamp.rel_url(), get(ws_handler))
+        .route(ApiLink::GetGame.rel_url(), get( get_active_game).with_state(db.clone()))
         .fallback_service(get(|req: Request<Body>| async move {
             let res = ServeDir::new(&opt.static_dir).oneshot(req).await.expect("serve dir is infallible");
             let status = res.status();

@@ -1,10 +1,11 @@
 use crate::prelude::*;
-use nq_logic::db::*;
+use nq_logic::db_items::*;
 use serde::Deserialize;
 use surrealdb::engine::local::{RocksDb, Db, Mem};
 use surrealdb::Surreal;
 use surrealdb::sql::Thing;
 
+//TODO cyclic backup
 
 #[derive(Debug, Deserialize)]
 struct Record {
@@ -15,6 +16,40 @@ pub struct Database {
     db: Surreal<Db>,
 }
 
+async fn test_db(db: &Database) -> Result<()> {
+
+    let sound = "/audio/bicycle-horn.mp3";
+
+    db.add_player(Player::new("Lelleck", "#32CD32", sound)).await?; //green
+    db.add_player(Player::new("Donnie", "#FFA500", sound)).await?; //orange
+    db.add_player(Player::new("Mark", "#FF0000", sound)).await?; //red
+    db.add_player(Player::new("Dani", "#1E90FF", sound)).await?; //blue
+    db.add_player(Player::new("Tobi", "#181818", sound)).await?; //black
+    db.add_player(Player::new("Manu", "#FFB6C1", sound)).await?; //pink
+
+    let players = db.get_players().await?;
+    let game: Game = Game::new("Test Game".to_string(), players.clone());
+    db.create_game(&game).await?;
+    let game2: Game = Game::new("Test Game2".to_string(), players);
+    db.create_game(&game2).await?;
+
+    for game in db.get_games().await? {
+        dbg!(game);
+    }
+
+    let player = game.players.first().unwrap();
+    let score = Score::new(game.clone(), player.clone(), 100, "Notiz".to_string());
+
+    db.add_score(score).await?;
+
+    let scores = db.get_scores(&game2).await?;
+    dbg!(scores);
+
+    Ok(())
+
+}
+
+
 impl Database {
 
     pub async fn new(path: &str) -> Result<Database> {
@@ -23,6 +58,7 @@ impl Database {
             db: Surreal::new::<Mem>(()).await?
         };
         db.db.use_ns("nq_ns").use_db("nq_db").await?;
+        test_db(&db).await?;
         Ok(db)
     }
 
@@ -62,7 +98,7 @@ impl Database {
         }
 
         let mut res = self.db
-            .query("CREATE game SET name = $name, players = $players")
+            .query("CREATE game SET name = $name, players = $players, date = time::now()")
             .bind(("name", &game.name))
             .bind(("players", ids))
             .await?;
@@ -97,7 +133,7 @@ impl Database {
         let game_id = self.get_game_id(&score.game).await?;
         let player_id = self.get_player_id(&score.player).await?;
 
-        let sql = "CREATE score SET points = $points, player = $player, game = $game";
+        let sql = "CREATE score SET points = $points, player = $player, game = $game, time = time::now()";
         let mut response = self.db
             .query(sql)
             .bind(("player", player_id))
@@ -106,7 +142,10 @@ impl Database {
             .await?;
 
         let record: Option<Record> = response.take(0)?;
-        let _ = record.ok_or(BackendError::DbError(format!("Could not create score for player {} in game {}", score.player.name, score.game.name)))?;
+        let _ = record.ok_or(BackendError::DbError(
+            format!("Could not create score for player {} in game {}", 
+            score.player.name, 
+            score.game.name)))?;
         Ok(())
     }
 
@@ -122,4 +161,5 @@ impl Database {
         // dbg!(&scores);
         Ok(scores)
     }
+
 }
