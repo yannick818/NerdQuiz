@@ -77,7 +77,6 @@ impl Database {
         Ok(players)
     }
 
-
     async fn get_player_id(&self, player: &Player) -> Result<Thing> {
         let mut response = self.db
             .query("SELECT * FROM player WHERE name = $name")
@@ -87,7 +86,6 @@ impl Database {
         let record = record.ok_or(BackendError::DbError(format!("ID from player {} not found", player.name)))?;
         Ok(record.id)
     }
-
 
     pub async fn create_game(&self, game: &Game) -> Result<()> {
 

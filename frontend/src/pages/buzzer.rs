@@ -12,7 +12,6 @@ pub struct Props {
     pub name: String,
 }
 
-//TODO display name
 //TODO update DB WS?
 
 pub struct BuzzerComp {
@@ -62,7 +61,9 @@ impl Component for BuzzerComp {
                     width: 100%; 
                     height: 100vh; 
                     background-color: {}; 
-                    color: white;", 
+                    color: white;
+                    display: flex;
+                    font-size: 2rem;", 
                     color);
         
                 html! {
