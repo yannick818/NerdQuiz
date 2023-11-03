@@ -1,53 +1,10 @@
 use crate::prelude::*;
-
-use std::time::SystemTime;
-use serde::{Deserialize, Serialize};
+use nq_logic::db::*;
+use serde::Deserialize;
 use surrealdb::engine::local::{RocksDb, Db, Mem};
 use surrealdb::Surreal;
 use surrealdb::sql::Thing;
 
-//TODO private new etc
-//TODO save id to structs? may be bad for serdi
-
-#[derive(Debug, Deserialize, Serialize, Clone)]
-pub struct Player {
-    name: String,
-}
-
-#[derive(Debug, Deserialize, Serialize, Clone)]
-pub struct Game {
-    pub name: String,
-    // date: SystemTime,
-    pub players: Vec<Player>,
-}
-
-impl Game {
-    pub fn new(name: String, players: Vec<Player>) -> Game {
-        Game {
-            name,
-            // date: SystemTime::now(),
-            players,
-        }
-    }
-}
-
-#[derive(Debug, Serialize, Deserialize)]
-pub struct Score {
-    game: Game,
-    player: Player,
-    points: i32,
-    //TODO Timestamp
-}
-
-impl Score {
-    pub fn new(game: Game, player: Player, points: i32) -> Score {
-        Score {
-            game,
-            player,
-            points,
-        }
-    }
-}
 
 #[derive(Debug, Deserialize)]
 struct Record {
@@ -69,11 +26,11 @@ impl Database {
         Ok(db)
     }
 
-    pub async fn add_player(&self, name: String) -> Result<()> {
+    pub async fn add_player(&self, player: Player) -> Result<()> {
         // TODO check if player already exists
         let _: Vec<Record> = self.db
             .create("player")
-            .content(Player {name})
+            .content(player)
             .await?;
         // dbg!(record);
         Ok(())

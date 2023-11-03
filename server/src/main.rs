@@ -19,6 +19,7 @@ mod database;
 use crate::database::surreal_db::*;
 mod prelude;
 use crate::prelude::*;
+use nq_logic::db::*;
 
 // Setup the command line interface with clap.
 #[derive(Parser, Debug)]
@@ -45,10 +46,10 @@ struct Opt {
 async fn test_db() -> Result<()> {
     let db = Database::new("db").await?;
 
-    db.add_player("Lelleck".to_string()).await?;
-    db.add_player("Donnie".to_string()).await?;
-    db.add_player("Mark".to_string()).await?;
-    db.add_player("Dani".to_string()).await?;
+    db.add_player(Player::new("Lelleck".to_string())).await?;
+    db.add_player(Player::new("Donnie".to_string())).await?;
+    db.add_player(Player::new("Mark".to_string())).await?;
+    db.add_player(Player::new("Dani".to_string())).await?;
 
     let players = db.get_players().await?;
     let game: Game = Game::new("Test Game".to_string(), players.clone());
