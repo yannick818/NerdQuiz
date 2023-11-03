@@ -42,25 +42,39 @@ struct Opt {
     static_dir: String,
 }
 
-#[tokio::main]
-async fn main() -> Result<()> {
+async fn test_db() -> Result<()> {
     let db = Database::new("db").await?;
+
     db.add_player("Lelleck".to_string()).await?;
     db.add_player("Donnie".to_string()).await?;
     db.add_player("Mark".to_string()).await?;
     db.add_player("Dani".to_string()).await?;
 
     let players = db.get_players().await?;
-    let game = Game::new("Test Game".to_string(), players);
+    let game: Game = Game::new("Test Game".to_string(), players);
 
     db.create_game(&game).await?;
 
     for game in db.get_games().await? {
         dbg!(game);
     }
-    // let game = db.get_games().await?..first().unwrap().clone();
-    // dbg!(game);
-    // db.set_score(Score::new(game, players.first().unwrap(), 100)).await?;
+
+    let player = game.players.first().unwrap();
+    let score = Score::new(game.clone(), player.clone(), 100);
+
+    db.set_score(score).await?;
+
+    let scores = db.get_scores(&game).await?;
+    dbg!(scores);
+
+    Ok(())
+
+}
+
+#[tokio::main]
+async fn main() -> Result<()> {
+    test_db().await;
+    todo!("DB Test");
 
     let opt = Opt::parse();
 

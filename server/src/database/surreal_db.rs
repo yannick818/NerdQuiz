@@ -6,13 +6,14 @@ use surrealdb::engine::local::{RocksDb, Db, Mem};
 use surrealdb::Surreal;
 use surrealdb::sql::Thing;
 
+//TODO private new etc
 
 //TODO use consts in queries
 const TABLE_PLAYER: &str = "player";
 const TABLE_GAME: &str = "game";
 const TABLE_SCORE: &str = "score";
 
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Debug, Deserialize, Serialize, Clone)]
 pub struct Player {
     name: String,
     // id: String
@@ -20,11 +21,11 @@ pub struct Player {
     // id: Thing
 }
 
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Debug, Deserialize, Serialize, Clone)]
 pub struct Game {
-    name: String,
+    pub name: String,
     // date: SystemTime,
-    players: Vec<Player>,
+    pub players: Vec<Player>,
 }
 
 impl Game {
@@ -38,18 +39,19 @@ impl Game {
 }
 
 #[derive(Debug, Serialize)]
-pub struct Score<'a> {
-    game: &'a Game,
-    player: &'a Player,
-    score: i32,
+pub struct Score {
+    game: Game,
+    player: Player,
+    points: i32,
+    //TODO Timestamp
 }
 
-impl<'a> Score<'a> {
-    pub fn new(game: &'a Game, player: &'a Player, score: i32) -> Score<'a> {
+impl Score {
+    pub fn new(game: Game, player: Player, points: i32) -> Score {
         Score {
             game,
             player,
-            score,
+            points,
         }
     }
 }
@@ -84,14 +86,6 @@ impl Database {
     }
 
     pub async fn get_players(&self) -> Result<Vec<Player>> {
-        // let players: Vec<Record> = self.db.select(TABLE_PLAYER).await?;
-        // dbg!(players);
-
-        // let mut response = self.db.query("SELECT * FROM player").await?;
-        // dbg!(&response);
-        // let players = response.take(0)?;
-        // dbg!(&players);
-
         let players: Vec<Player> = self.db.select(TABLE_PLAYER).await?;
         Ok(players)
     }
@@ -122,8 +116,10 @@ impl Database {
             .bind(("players", ids))
             .await?;
 
-        dbg!(&res);
+        // dbg!(&res);
         let res :Option<Record> = res.take(0)?;
+        // dbg!(res);
+        let _ = res.ok_or(BackendError::DbError(format!("Could not create game {}", game.name)))?;
 
         Ok(())
     }
@@ -131,23 +127,48 @@ impl Database {
     pub async fn get_games(&self) -> Result<Vec<Game>> {
         //fetch must be named as the member not the table
         let mut res = self.db.query("SELECT * FROM game FETCH players").await?;
-        dbg!(&res);
+        // dbg!(&res);
         let games: Vec<Game> = res.take(0)?;
-
-
-        // let games: Vec<Game> = self.db.select(TABLE_GAME).await?;
         Ok(games)
     }
 
-    pub async fn set_score(&self, score: Score<'_>) -> Result<()> {
-        let score: Vec<Record> = self.db.create(TABLE_SCORE).content(score).await?;
-        dbg!(score);
+    async fn get_game_id(&self, game: &Game) -> Result<Thing> {
+        let mut response = self.db
+            .query("SELECT * FROM game WHERE name = $name")
+            .bind(("name", &game.name))
+            .await?;
+        let record :Option<Record> = response.take(0)?;
+        let record = record.ok_or(BackendError::DbError(format!("ID from game {} not found", game.name)))?;
+        Ok(record.id)
+    }
+
+    pub async fn set_score(&self, score: Score) -> Result<()> {
+        let game_id = self.get_game_id(&score.game).await?;
+        let player_id = self.get_player_id(&score.player).await?;
+
+        let sql = "CREATE score SET points = $score, player = $player, game = $game";
+        let mut response = self.db
+            .query(sql)
+            .bind(("player", player_id))
+            .bind(("game", game_id))
+            .bind(("score", score.points))
+            .await?;
+
+        let record: Option<Record> = response.take(0)?;
+        let _ = record.ok_or(BackendError::DbError(format!("Could not create score for player {} in game {}", score.player.name, score.game.name)))?;
         Ok(())
     }
 
-    pub async fn get_scores(&self, game: &Game) -> Result<Vec<Player>> {
-        let scores: Vec<Record> = self.db.select(TABLE_SCORE).await?;
-        dbg!(scores);
+    pub async fn get_scores(&self, game: &Game) -> Result<Vec<Score>> {
+
+        let sql = "SELECT * FROM score FETCH game, player";
+        let mut response = self.db
+            .query(sql)
+            .bind(("game", &game.name))
+            .await?;
+
+        dbg!(&response);
+
         todo!()
     }
 }
