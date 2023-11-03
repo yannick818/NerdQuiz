@@ -1,6 +1,5 @@
 use crate::prelude::*;
 use nq_logic::logic::{
-    player::*,
     timestamp::Timestamp,
     api_links::*
 };
@@ -28,11 +27,7 @@ impl Component for BuzzerQueueComp {
     fn create(ctx: &Context<Self>) -> Self {
         ctx.link().send_message(Msg::UpdateTable);
         let comp = BuzzerQueueComp {  
-            timestamps: vec![
-                Timestamp::new(Player::Mark, "1".to_string()),
-                Timestamp::new(Player::Donnie, "2".to_string()),
-                Timestamp::new(Player::Daniel, "3".to_string()),
-                Timestamp::new(Player::Lelleck, "4".to_string())], 
+            timestamps: vec![], 
             ws: WebSocket::new(ApiLink::WebSocket.abs_url().as_str()).unwrap() 
         };
 
@@ -87,12 +82,10 @@ impl Component for BuzzerQueueComp {
             },
             |ts| {
                 let player = &ts.player;
-                let style = 
-                    "background-color: ".to_string() + player.color() + "; " +
-                    "color: white;";
+                let style = format!("background-color: {}; color: white;", player.color);
 
                 html! {
-                    <div class="person active" {style}>{player.name()}</div>
+                    <div class="person active" {style}>{&player.name}</div>
                 }
             });
 
@@ -101,12 +94,10 @@ impl Component for BuzzerQueueComp {
             rest = Option::Some(self.timestamps[1..].iter().map(move |ts| {
                 
                 let player = &ts.player;
-                let style = 
-                    "background-color: ".to_string() + player.color() + "; " +
-                    "color: white;";
+                let style = format!("background-color: {}; color: white;", player.color);
 
                 html! {
-                    <div class="person" {style}>{player.name()}</div>
+                    <div class="person" {style}>{&player.name}</div>
                 }
             } ).collect::<Html>());
         }

@@ -46,10 +46,14 @@ struct Opt {
 async fn test_db() -> Result<()> {
     let db = Database::new("db").await?;
 
-    db.add_player(Player::new("Lelleck".to_string())).await?;
-    db.add_player(Player::new("Donnie".to_string())).await?;
-    db.add_player(Player::new("Mark".to_string())).await?;
-    db.add_player(Player::new("Dani".to_string())).await?;
+    let sound = "/audio/bicycle-horn.mp3";
+
+    db.add_player(Player::new("Lelleck", "#32CD32", sound)).await?; //green
+    db.add_player(Player::new("Donnie", "#FFA500", sound)).await?; //orange
+    db.add_player(Player::new("Mark", "#FF0000", sound)).await?; //red
+    db.add_player(Player::new("Dani", "#1E90FF", sound)).await?; //blue
+    db.add_player(Player::new("Tobi", "#181818", sound)).await?; //black
+    db.add_player(Player::new("Manu", "#FFB6C1", sound)).await?; //pink
 
     let players = db.get_players().await?;
     let game: Game = Game::new("Test Game".to_string(), players.clone());
@@ -77,7 +81,7 @@ async fn test_db() -> Result<()> {
 async fn main() -> Result<()> {
     let res = test_db().await;
     dbg!(res);
-    todo!("DB Test");
+    // todo!("DB Test");
 
     let opt = Opt::parse();
 

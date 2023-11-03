@@ -1,13 +1,20 @@
 use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Deserialize, Serialize, Clone)]
+//TODO test EQ
+#[derive(Debug, Deserialize, Serialize, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Player {
     pub name: String,
+    pub color: String,
+    pub sound: String
 }
 
 impl Player {
-    pub fn new(name: String) -> Player {
-        Player { name }
+    pub fn new(name: &str, color: &str, sound: &str) -> Player {
+        Player { 
+            name: name.to_string(), 
+            color: color.to_string(),
+            sound: sound.to_string()
+        }
     }
 }
 

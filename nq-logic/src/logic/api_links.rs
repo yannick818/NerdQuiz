@@ -1,4 +1,6 @@
 use reqwest::Response;
+use crate::db::Player;
+
 use super::timestamp::Timestamp;
 
 type Result<T> = std::result::Result<T, reqwest::Error>;
@@ -82,6 +84,14 @@ pub async fn del_timing(timestamp: Timestamp) -> Result<Response> {
     .send()
     .await
 
+}
+
+pub async fn get_players() -> Result<Vec<Player>> {
+    todo!("impl get Players")
+}
+
+pub async fn get_player(name: &str) -> Result<Player> {
+    todo!("impl get Player")
 }
 
 

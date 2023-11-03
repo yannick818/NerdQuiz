@@ -1,9 +1,8 @@
 use crate::prelude::*;
-use nq_logic::logic::{
-    player::*,
+use nq_logic::{logic::{
     timestamp::Timestamp,
     api_links::*
-};
+}, db::Player};
 use js_sys;
 use yew::{prelude::*, platform::spawn_local};
 use wasm_bindgen::prelude::*;
@@ -12,36 +11,102 @@ use wasm_bindgen::prelude::*;
 pub struct Props {
     pub name: String,
 }
+
 //TODO display name
-#[function_component]
-pub fn BuzzerComp(probs: &Props) -> Html {
-    let player = Player::from_str(&probs.name).unwrap_or(Player::Lelleck);
-    let color = player.color();
+//TODO update DB WS?
 
-    let onmousedown = Callback::from(move |_| {
-        let timestamp = js_sys::Date::new_0();
-        let print_ts = timestamp.to_iso_string();
+pub struct BuzzerComp {
+    name: String,
+    player: Option<Player>
+}
 
-        play_audio(&player);
-        vibrate();
+pub enum Msg {
+    Refresh(Player),
+    GetPlayer,
+}
 
-        match send(timestamp, &player) {
-            Ok(_) => log(&format!("Send Timestamp: {print_ts:?}")),
-            Err(err) => log(&format!("Send Timestamp: {err:?}")),
-        };
+impl Component for BuzzerComp {
+    type Message = Msg;
+    type Properties = Props;
 
-    });
+    fn create(ctx: &Context<Self>) -> Self {
+        ctx.link().send_message(Msg::GetPlayer);
+        Self {
+            name: ctx.props().name.clone(),
+            player: None,
+        }
+    }
 
-    let style = String::new()
-        + "width: 100%; height: 100vh; background-color: "
-        + color
-        + "; color: white;";
+    fn view(&self, _: &Context<Self>) -> Html {
 
-    html! {
-        <button
-            {onmousedown}
-            {style}
-        >{ "" }</button>
+        match &self.player {
+            Some(player) => {
+                let player = player.clone();
+                let name = player.name.clone();
+                let color = player.color.clone();
+                let onmousedown = Callback::from(move |_| {
+                    let timestamp = js_sys::Date::new_0();
+                    let print_ts = timestamp.to_iso_string();
+        
+                    play_audio(&player.sound);
+                    vibrate();
+        
+                    match send(timestamp, &player) {
+                        Ok(_) => log(&format!("Send Timestamp: {print_ts:?}")),
+                        Err(err) => log(&format!("Send Timestamp: {err:?}")),
+                    };
+        
+                });
+        
+                let style = format!("
+                    width: 100%; 
+                    height: 100vh; 
+                    background-color: {}; 
+                    color: white;", 
+                    color);
+        
+                html! {
+                    <button
+                        {onmousedown}
+                        {style}
+                    >{ name }</button>
+                }
+            }
+            None => {
+                html! {
+                    <h3>{format!("loading player {}...", self.name)}</h3>
+                }
+            }
+        }
+       
+    }
+
+    fn update(&mut self, ctx: &Context<Self>, msg: Self::Message) -> bool {
+        match msg {
+            Msg::Refresh(player) => {
+                self.player = Option::Some(player);
+                true
+            }
+            Msg::GetPlayer => {
+
+                let callback = ctx.link().callback(|msg| -> Self::Message { 
+                    msg
+                });
+
+                let name = self.name.clone();
+                spawn_local(async move {
+                    match get_player(&name).await {
+                        Ok(player) => callback.emit(Msg::Refresh(player)),
+                        Err(err) => {
+                            log(&format!("Get Player Error: {err:?}"));
+                            callback.emit(Msg::GetPlayer);
+                        }
+                    }
+                });
+
+                false
+            }
+        }
     }
 }
 
@@ -62,8 +127,8 @@ fn send(date: js_sys::Date, player: &Player) -> Result<(), String> {
     Result::Ok(())
 }
 
-fn play_audio(player: &Player) {
-    let audio = web_sys::HtmlAudioElement::new_with_src(player.sound()).unwrap();
+fn play_audio(sound: &str) {
+    let audio = web_sys::HtmlAudioElement::new_with_src(sound).unwrap();
     let res = audio.play();
     match res {
         Ok(promise) => {

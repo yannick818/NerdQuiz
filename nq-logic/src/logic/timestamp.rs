@@ -2,7 +2,7 @@ use std::cmp::Ordering;
 
 use serde::{Deserialize, Serialize};
 
-use crate::logic::player::Player;
+use crate::db::Player;
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct Timestamp {

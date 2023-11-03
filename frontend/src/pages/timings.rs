@@ -135,7 +135,7 @@ impl Component for TimingComp {
                         
                         html! {
                             <tr>
-                                <td>{ts.player.name()}</td>
+                                <td>{&ts.player.name}</td>
                                 <td>{ts.timestamp.clone()}</td>
                                 <td>                
                                     <button class="button"
