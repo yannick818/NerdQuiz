@@ -51,9 +51,10 @@ async fn test_db() -> Result<()> {
     db.add_player("Dani".to_string()).await?;
 
     let players = db.get_players().await?;
-    let game: Game = Game::new("Test Game".to_string(), players);
-
+    let game: Game = Game::new("Test Game".to_string(), players.clone());
     db.create_game(&game).await?;
+    let game2: Game = Game::new("Test Game2".to_string(), players);
+    db.create_game(&game2).await?;
 
     for game in db.get_games().await? {
         dbg!(game);
@@ -64,7 +65,7 @@ async fn test_db() -> Result<()> {
 
     db.set_score(score).await?;
 
-    let scores = db.get_scores(&game).await?;
+    let scores = db.get_scores(&game2).await?;
     dbg!(scores);
 
     Ok(())
@@ -73,7 +74,8 @@ async fn test_db() -> Result<()> {
 
 #[tokio::main]
 async fn main() -> Result<()> {
-    test_db().await;
+    let res = test_db().await;
+    dbg!(res);
     todo!("DB Test");
 
     let opt = Opt::parse();

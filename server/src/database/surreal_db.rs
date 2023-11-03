@@ -38,7 +38,7 @@ impl Game {
     }
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Serialize, Deserialize)]
 pub struct Score {
     game: Game,
     player: Player,
@@ -146,12 +146,12 @@ impl Database {
         let game_id = self.get_game_id(&score.game).await?;
         let player_id = self.get_player_id(&score.player).await?;
 
-        let sql = "CREATE score SET points = $score, player = $player, game = $game";
+        let sql = "CREATE score SET points = $points, player = $player, game = $game";
         let mut response = self.db
             .query(sql)
             .bind(("player", player_id))
             .bind(("game", game_id))
-            .bind(("score", score.points))
+            .bind(("points", score.points))
             .await?;
 
         let record: Option<Record> = response.take(0)?;
@@ -160,15 +160,15 @@ impl Database {
     }
 
     pub async fn get_scores(&self, game: &Game) -> Result<Vec<Score>> {
-
-        let sql = "SELECT * FROM score FETCH game, player";
+        let sql = "SELECT * FROM score WHERE game.name = $game FETCH game, player, game.players";
         let mut response = self.db
             .query(sql)
             .bind(("game", &game.name))
             .await?;
-
-        dbg!(&response);
-
-        todo!()
+        
+        // dbg!(&response);
+        let scores: Vec<Score> = response.take(0)?;
+        // dbg!(&scores);
+        Ok(scores)
     }
 }
