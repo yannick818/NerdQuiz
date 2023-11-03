@@ -6,6 +6,7 @@ use clap::Parser;
 use std::net::{IpAddr, SocketAddr};
 use std::path::PathBuf;
 use std::str::FromStr;
+use std::sync::Arc;
 use tokio::fs;
 use tower::{ServiceBuilder, ServiceExt};
 use tower_http::services::ServeDir;
@@ -15,6 +16,11 @@ use crate::buzzer_timings::*;
 use nq_logic::logic::api_links::ApiLink;
 mod websocket;
 use crate::websocket::*;
+mod database;
+use crate::database::surreal_db::*;
+mod prelude;
+use crate::prelude::*;
+use crate::database::db_calls::*;
 
 // Setup the command line interface with clap.
 #[derive(Parser, Debug)]
@@ -39,7 +45,10 @@ struct Opt {
 }
 
 #[tokio::main]
-async fn main() {
+async fn main() -> Result<()> {
+    //TODO DB Path
+    let db = Arc::new(Database::new("db").await?);
+
     let opt = Opt::parse();
 
     // Setup logging & RUST_LOG from args
@@ -54,7 +63,8 @@ async fn main() {
         .route(ApiLink::GetTimestamp.rel_url(), get(get_timestamps))
         .route(ApiLink::DelTimestamp.rel_url(), post(del_timestamp))
         .route(ApiLink::ClearTimestamps.rel_url(), post(clear_timestamp))
-        .route(ApiLink::WebSocket.rel_url(), get(ws_handler))
+        .route(ApiLink::WSTimestamp.rel_url(), get(ws_handler))
+        .route(ApiLink::GetGame.rel_url(), get( get_active_game).with_state(db.clone()))
         .fallback_service(get(|req: Request<Body>| async move {
             let res = ServeDir::new(&opt.static_dir).oneshot(req).await.expect("serve dir is infallible");
             let status = res.status();
@@ -92,6 +102,7 @@ async fn main() {
         .await
         .expect("Server should bind");
 
+    Ok(())
 }
 
 

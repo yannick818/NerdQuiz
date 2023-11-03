@@ -17,4 +17,5 @@ js-sys = "0.3.64"
 web-sys = { version = "0.3.64", features = ["HtmlAudioElement", "Navigator"]}
 wasm-bindgen = "0.2.87"
 nq-logic = { path = "../nq-logic" }
-enum-iterator = "1.4.1"
+thiserror = "1.0.50"
+

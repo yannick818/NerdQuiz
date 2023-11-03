@@ -1,10 +1,8 @@
 use crate::prelude::*;
-use nq_logic::prelude::*;
-use nq_logic::logic::{
-    player::*,
+use nq_logic::{logic::{
     timestamp::Timestamp,
     api_links::*
-};
+}, db_items::Player};
 use js_sys;
 use yew::{prelude::*, platform::spawn_local};
 use wasm_bindgen::prelude::*;
@@ -13,42 +11,109 @@ use wasm_bindgen::prelude::*;
 pub struct Props {
     pub name: String,
 }
-//TODO display name
-#[function_component]
-pub fn BuzzerComp(probs: &Props) -> Html {
-    let player = Player::from_str(&probs.name).unwrap_or(Player::Lelleck);
-    let color = player.color();
 
-    let onmousedown = Callback::from(move |_| {
-        let timestamp = js_sys::Date::new_0();
-        let print_ts = timestamp.to_iso_string();
+//TODO update DB WS?
 
-        play_audio(&player);
-        vibrate();
+pub struct BuzzerComp {
+    name: String,
+    player: Option<Player>
+}
 
-        match send(timestamp, &player) {
-            Ok(_) => log(&format!("Send Timestamp: {print_ts:?}")),
-            Err(err) => log(&format!("Send Timestamp: {err:?}")),
-        };
+pub enum Msg {
+    Refresh(Player),
+    GetPlayer,
+}
 
-    });
+impl Component for BuzzerComp {
+    type Message = Msg;
+    type Properties = Props;
 
-    let style = String::new()
-        + "width: 100%; height: 100vh; background-color: "
-        + color
-        + "; color: white;";
+    fn create(ctx: &Context<Self>) -> Self {
+        ctx.link().send_message(Msg::GetPlayer);
+        Self {
+            name: ctx.props().name.clone(),
+            player: None,
+        }
+    }
 
-    html! {
-        <button
-            {onmousedown}
-            {style}
-        >{ "" }</button>
+    fn view(&self, _: &Context<Self>) -> Html {
+
+        match &self.player {
+            Some(player) => {
+                let player = player.clone();
+                let name = player.name.clone();
+                let color = player.color.clone();
+                let onmousedown = Callback::from(move |_| {
+                    let timestamp = js_sys::Date::new_0();
+                    let print_ts = timestamp.to_iso_string();
+        
+                    play_audio(&player.sound);
+                    vibrate();
+        
+                    match send(timestamp, &player) {
+                        Ok(_) => log(&format!("Send Timestamp: {print_ts:?}")),
+                        Err(err) => log(&format!("Send Timestamp: {err:?}")),
+                    };
+        
+                });
+        
+                let style = format!("
+                    width: 100%; 
+                    height: 100vh; 
+                    background-color: {}; 
+                    color: white;
+                    display: flex;
+                    font-size: 2rem;", 
+                    color);
+        
+                html! {
+                    <button
+                        {onmousedown}
+                        {style}
+                    >{ name }</button>
+                }
+            }
+            None => {
+                html! {
+                    <h3>{format!("loading player {}...", self.name)}</h3>
+                }
+            }
+        }
+       
+    }
+
+    fn update(&mut self, ctx: &Context<Self>, msg: Self::Message) -> bool {
+        match msg {
+            Msg::Refresh(player) => {
+                self.player = Option::Some(player);
+                true
+            }
+            Msg::GetPlayer => {
+
+                let callback = ctx.link().callback(|msg| -> Self::Message { 
+                    msg
+                });
+
+                let name = self.name.clone();
+                spawn_local(async move {
+                    match get_player(&name).await {
+                        Ok(player) => callback.emit(Msg::Refresh(player)),
+                        Err(err) => {
+                            log(&format!("Get Player Error: {err:?}"));
+                            callback.emit(Msg::GetPlayer);
+                        }
+                    }
+                });
+
+                false
+            }
+        }
     }
 }
 
 fn send(date: js_sys::Date, player: &Player) -> Result<()> {
     let timestamp = date.to_iso_string().as_string()
-        .ok_or(NqError::Logic("No Timestamp".to_string()))?;
+        .ok_or(UIError::General("No Timestamp".to_string()))?;
 
     let timestamp = Timestamp::new(player.clone(), timestamp);
     spawn_local(async move {
@@ -63,8 +128,8 @@ fn send(date: js_sys::Date, player: &Player) -> Result<()> {
     Result::Ok(())
 }
 
-fn play_audio(player: &Player) {
-    let audio = web_sys::HtmlAudioElement::new_with_src(player.sound()).unwrap();
+fn play_audio(sound: &str) {
+    let audio = web_sys::HtmlAudioElement::new_with_src(sound).unwrap();
     let res = audio.play();
     match res {
         Ok(promise) => {
@@ -95,4 +160,13 @@ fn vibrate() {
         },
         None => log("Window Error"),
     }
+}
+
+async fn get_player(name: &str) -> Result<Player> {
+    get_game().await?
+    .ok_or(UIError::General("No game selected".to_string()))?
+    .players.iter()
+    .find(|player| player.name == name)
+    .cloned()
+    .ok_or(UIError::General(format!("Player {name} not found")))
 }

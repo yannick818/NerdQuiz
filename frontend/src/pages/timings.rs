@@ -35,7 +35,7 @@ impl Component for TimingComp {
         ctx.link().send_message(Msg::UpdateTable);
         let comp = TimingComp {  
             timestamps: Vec::new(), 
-            ws: WebSocket::new(&ApiLink::WebSocket.abs_url()).expect("Websocket not opened") 
+            ws: WebSocket::new(&ApiLink::WSTimestamp.abs_url()).expect("Websocket not opened") 
         };
 
         let update_cb = ctx.link().callback(|msg: Msg| msg);
@@ -135,7 +135,7 @@ impl Component for TimingComp {
                         
                         html! {
                             <tr>
-                                <td>{ts.player.name()}</td>
+                                <td>{&ts.player.name}</td>
                                 <td>{ts.timestamp.clone()}</td>
                                 <td>                
                                     <button class="button"

@@ -43,6 +43,7 @@ pub async fn del_timestamp(Json(timestamp): Json<Timestamp>) -> impl IntoRespons
     tokio::spawn(notify("timestamp removed"));
     StatusCode::OK
 }
+
 pub async fn clear_timestamp() -> impl IntoResponse {
     let mut vec = TIMESTAMPS.write().await;
     vec.clear();

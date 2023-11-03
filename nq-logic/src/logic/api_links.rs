@@ -1,13 +1,16 @@
 use reqwest::Response;
-
-use crate::prelude::*;
+use crate::db_items::Game;
 use super::timestamp::Timestamp;
+pub use reqwest::Error;
 
+type Result<T> = std::result::Result<T, Error>;
 
 const HTTP: &str = "http://";
 const WS: &str = "ws://";
 const URL: &str = "ymac.fritz.box:8080";
 // pub const URL: &str = "192.168.42.117:8080";
+
+//TODO Game Creator and Selector
 
 //API Links
 pub enum ApiLink {
@@ -15,7 +18,14 @@ pub enum ApiLink {
     ClearTimestamps, //Deletes all Timestamps
     GetTimestamp,
     DelTimestamp, //Deletes one Timestamp
-    WebSocket,
+
+    GetGame,
+
+    AddScore,
+    DelScore,
+
+    WSTimestamp,
+    WSScore,
 }
 
 impl ApiLink {
@@ -26,7 +36,11 @@ impl ApiLink {
             ApiLink::ClearTimestamps => HTTP,
             ApiLink::GetTimestamp => HTTP,
             ApiLink::DelTimestamp => HTTP,
-            ApiLink::WebSocket => WS,
+            ApiLink::AddScore => HTTP,
+            ApiLink::DelScore => HTTP,
+            ApiLink::GetGame => HTTP,
+            ApiLink::WSTimestamp => WS,
+            ApiLink::WSScore => WS,
         }
     }
 
@@ -36,7 +50,11 @@ impl ApiLink {
             ApiLink::ClearTimestamps => "/api/timestamp/clear",
             ApiLink::GetTimestamp => "/api/timestamp/get",
             ApiLink::DelTimestamp => "/api/timestamp/delete",
-            ApiLink::WebSocket => "/api/ws",
+            ApiLink::WSTimestamp => "/api/ws/timestamp",
+            ApiLink::AddScore => "/api/score/add",
+            ApiLink::DelScore => "/api/score/delete",
+            ApiLink::WSScore => "/api/ws/score",
+            ApiLink::GetGame => "/api/game/get",
         }
     }
 
@@ -48,42 +66,52 @@ impl ApiLink {
 
 
 pub async fn add_timestamp(timestamp: Timestamp) -> Result<Response> {
-    Ok(
-        reqwest::Client::new()
-        .post(ApiLink::AddTimestamp.abs_url())
-        .json(&timestamp)
-        .send()
-        .await?
-    )
+
+    reqwest::Client::new()
+    .post(ApiLink::AddTimestamp.abs_url())
+    .json(&timestamp)
+    .send()
+    .await
+
 }
 
 pub async fn get_timestamps() -> Result<Vec<Timestamp>> {
-    Ok(
-        reqwest::get(ApiLink::GetTimestamp.abs_url())
-        .await?
-        .json::<Vec<Timestamp>>()
-        .await?
-    )
+
+    reqwest::get(ApiLink::GetTimestamp.abs_url())
+    .await?
+    .json::<Vec<Timestamp>>()
+    .await
+
 }
 
 pub async fn clear_timings() -> Result<Response> {
-    Ok(
-        reqwest::Client::new()
-        .post(ApiLink::ClearTimestamps.abs_url())
-        .send()
-        .await?
-    )
+
+    reqwest::Client::new()
+    .post(ApiLink::ClearTimestamps.abs_url())
+    .send()
+    .await
+
 }
 
 pub async fn del_timing(timestamp: Timestamp) -> Result<Response> {
-    Ok(
-        reqwest::Client::new()
-        .post(ApiLink::DelTimestamp.abs_url())
-        .json(&timestamp)
-        .send()
-        .await?
-    )
+
+    reqwest::Client::new()
+    .post(ApiLink::DelTimestamp.abs_url())
+    .json(&timestamp)
+    .send()
+    .await
+
 }
+
+pub async fn get_game() -> Result<Option<Game>> {
+
+    reqwest::get(ApiLink::GetGame.abs_url())
+    .await?
+    .json::<Option<Game>>()
+    .await
+
+}
+
 
 
 

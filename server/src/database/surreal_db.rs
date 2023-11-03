@@ -1,0 +1,163 @@
+use crate::prelude::*;
+use nq_logic::db_items::*;
+use serde::Deserialize;
+use surrealdb::engine::local::{RocksDb, Db, Mem};
+use surrealdb::Surreal;
+use surrealdb::sql::Thing;
+
+//TODO cyclic backup
+
+#[derive(Debug, Deserialize)]
+struct Record {
+    id: Thing
+}
+
+pub struct Database {
+    db: Surreal<Db>,
+}
+
+async fn test_db(db: &Database) -> Result<()> {
+
+    let sound = "/audio/bicycle-horn.mp3";
+
+    db.add_player(Player::new("Lelleck", "#32CD32", sound)).await?; //green
+    db.add_player(Player::new("Donnie", "#FFA500", sound)).await?; //orange
+    db.add_player(Player::new("Mark", "#FF0000", sound)).await?; //red
+    db.add_player(Player::new("Dani", "#1E90FF", sound)).await?; //blue
+    db.add_player(Player::new("Tobi", "#181818", sound)).await?; //black
+    db.add_player(Player::new("Manu", "#FFB6C1", sound)).await?; //pink
+
+    let players = db.get_players().await?;
+    let game: Game = Game::new("Test Game".to_string(), players.clone());
+    db.create_game(&game).await?;
+    let game2: Game = Game::new("Test Game2".to_string(), players);
+    db.create_game(&game2).await?;
+
+    for game in db.get_games().await? {
+        dbg!(game);
+    }
+
+    let player = game.players.first().unwrap();
+    let score = Score::new(game.clone(), player.clone(), 100, "Notiz".to_string());
+
+    db.add_score(score).await?;
+
+    let scores = db.get_scores(&game2).await?;
+    dbg!(scores);
+
+    Ok(())
+
+}
+
+
+impl Database {
+
+    pub async fn new(path: &str) -> Result<Database> {
+        let db = Database {
+            // db: Surreal::new::<RocksDb>(path).await?
+            db: Surreal::new::<Mem>(()).await?
+        };
+        db.db.use_ns("nq_ns").use_db("nq_db").await?;
+        test_db(&db).await?;
+        Ok(db)
+    }
+
+    pub async fn add_player(&self, player: Player) -> Result<()> {
+        // TODO check if player already exists
+        let _: Vec<Record> = self.db
+            .create("player")
+            .content(player)
+            .await?;
+        // dbg!(record);
+        Ok(())
+    }
+
+    pub async fn get_players(&self) -> Result<Vec<Player>> {
+        let players: Vec<Player> = self.db.select("player").await?;
+        Ok(players)
+    }
+
+    async fn get_player_id(&self, player: &Player) -> Result<Thing> {
+        let mut response = self.db
+            .query("SELECT * FROM player WHERE name = $name")
+            .bind(("name", &player.name))
+            .await?;
+        let record :Option<Record> = response.take(0)?;
+        let record = record.ok_or(BackendError::DbError(format!("ID from player {} not found", player.name)))?;
+        Ok(record.id)
+    }
+
+    pub async fn create_game(&self, game: &Game) -> Result<()> {
+
+        let mut ids = vec![];
+        for player in &game.players {
+            let id = self.get_player_id(player).await?;
+            ids.push(id);
+        }
+
+        let mut res = self.db
+            .query("CREATE game SET name = $name, players = $players, date = time::now()")
+            .bind(("name", &game.name))
+            .bind(("players", ids))
+            .await?;
+
+        // dbg!(&res);
+        let res :Option<Record> = res.take(0)?;
+        // dbg!(res);
+        let _ = res.ok_or(BackendError::DbError(format!("Could not create game {}", game.name)))?;
+
+        Ok(())
+    }
+
+    pub async fn get_games(&self) -> Result<Vec<Game>> {
+        //fetch must be named as the member not the table
+        let mut res = self.db.query("SELECT * FROM game FETCH players").await?;
+        // dbg!(&res);
+        let games: Vec<Game> = res.take(0)?;
+        Ok(games)
+    }
+
+    async fn get_game_id(&self, game: &Game) -> Result<Thing> {
+        let mut response = self.db
+            .query("SELECT * FROM game WHERE name = $name")
+            .bind(("name", &game.name))
+            .await?;
+        let record :Option<Record> = response.take(0)?;
+        let record = record.ok_or(BackendError::DbError(format!("ID from game {} not found", game.name)))?;
+        Ok(record.id)
+    }
+
+    pub async fn add_score(&self, score: Score) -> Result<()> {
+        let game_id = self.get_game_id(&score.game).await?;
+        let player_id = self.get_player_id(&score.player).await?;
+
+        let sql = "CREATE score SET points = $points, player = $player, game = $game, time = time::now()";
+        let mut response = self.db
+            .query(sql)
+            .bind(("player", player_id))
+            .bind(("game", game_id))
+            .bind(("points", score.points))
+            .await?;
+
+        let record: Option<Record> = response.take(0)?;
+        let _ = record.ok_or(BackendError::DbError(
+            format!("Could not create score for player {} in game {}", 
+            score.player.name, 
+            score.game.name)))?;
+        Ok(())
+    }
+
+    pub async fn get_scores(&self, game: &Game) -> Result<Vec<Score>> {
+        let sql = "SELECT * FROM score WHERE game.name = $game FETCH game, player, game.players";
+        let mut response = self.db
+            .query(sql)
+            .bind(("game", &game.name))
+            .await?;
+
+        // dbg!(&response);
+        let scores: Vec<Score> = response.take(0)?;
+        // dbg!(&scores);
+        Ok(scores)
+    }
+
+}
