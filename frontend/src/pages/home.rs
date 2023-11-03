@@ -12,7 +12,7 @@ struct Selection {
 #[function_component]
 pub fn HomeComp() -> Html {
     //TODO selection depending of display size: admin or player view
-    let links: [Selection; 3] = [
+    let links: [Selection; 4] = [
         Selection {
             path: Link::PlayerForm,
             name: "Buzzer",
@@ -24,6 +24,10 @@ pub fn HomeComp() -> Html {
         Selection {
             path: Link::Timings,
             name: "Timings",
+        },
+        Selection {
+            path: Link::ScoreBoard,
+            name: "Score Board",
         },
     ];
 
@@ -39,5 +43,5 @@ pub fn HomeComp() -> Html {
             }
         </div>
     };
-    add_background(chooser)
+    add_background(chooser, true)
 }

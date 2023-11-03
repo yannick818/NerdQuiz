@@ -5,7 +5,7 @@ mod prelude;
 mod link;
 use crate::link::Link;
 mod pages;
-use crate::pages::{buzzer::*, home::*, player_form::*, timings::*, buzzer_queue::*};
+use crate::pages::{buzzer::*, home::*, player_form::*, timings::*, buzzer_queue::*, score_board::*};
 
 fn switch(routes: Link) -> Html {
     match routes {
@@ -15,6 +15,7 @@ fn switch(routes: Link) -> Html {
         Link::Timings => html! { <TimingComp /> },
         Link::PlayerForm => html! { <PlayerForm/> },
         Link::BuzzerQueue => html! { <BuzzerQueueComp/> },
+        Link::ScoreBoard => html! { <ScoreComp/> },
         _ => html! { <HomeComp/> },
     }
 }

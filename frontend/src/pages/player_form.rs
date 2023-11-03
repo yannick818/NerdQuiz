@@ -55,7 +55,7 @@ impl Component for PlayerForm {
             }
         };
 
-        add_background(form)
+        add_background(form, true)
     }
 
     fn update(&mut self, ctx: &Context<Self>, msg: Self::Message) -> bool {

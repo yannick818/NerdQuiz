@@ -152,7 +152,7 @@ impl Component for TimingComp {
             </table>
             </div>
         };
-        add_background(table)
+        add_background(table, true)
     }
 
 
