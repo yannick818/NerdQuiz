@@ -1,20 +1,20 @@
 use crate::prelude::*;
-use nq_logic::logic::api_links::get_players;
+use nq_logic::logic::api_links::get_game;
 use yew::platform::spawn_local;
 use yew::prelude::*;
 use crate::link::Link;
 use crate::pages::background::*;
-use nq_logic::db::Player;
+use nq_logic::db::*;
 
 pub struct PlayerForm {
-    players: Vec<Player>
+    game: Option<Game>
 }
 
 //TODO update DB WS?
 
 pub enum Msg {
-    Refresh(Vec<Player>),
-    GetPlayers,
+    Refresh(Option<Game>),
+    GetGame,
 }
 
 impl Component for PlayerForm {
@@ -22,46 +22,56 @@ impl Component for PlayerForm {
     type Properties = ();
 
     fn create(ctx: &Context<Self>) -> Self {
-        ctx.link().send_message(Msg::GetPlayers);
+        ctx.link().send_message(Msg::GetGame);
         Self {
-            players: Vec::new(),
+            game: None,
         }
     }
 
     fn view(&self, _: &Context<Self>) -> Html {
-        let form = html! {
-            <div class="buttons are-medium is-centered">
-    
-            { self.players.iter().map(|player| {
-                    html! {
-                        <a class="button"
-                            href={build_link(&player)}>{&player.name}
-                        </a>
-                    }
-                } ).collect::<Html>()
+
+        let form = match &self.game {
+            None => {
+                html! {
+                    <h3>{"Loading players..."}</h3>
+                }
             }
-            </div>
-    
+            Some(game) => {
+                html! {
+                    <div class="buttons are-medium is-centered">
+            
+                    { game.players.iter().map(|player| {
+                            html! {
+                                <a class="button"
+                                    href={build_link(player)}>{&player.name}
+                                </a>
+                            }
+                        } ).collect::<Html>()
+                    }
+                    </div>
+                }
+            }
         };
+
         add_background(form)
     }
 
     fn update(&mut self, ctx: &Context<Self>, msg: Self::Message) -> bool {
         match msg {
-            Msg::Refresh(new_vec) => {
-                self.players = new_vec;
+            Msg::Refresh(game) => {
+                self.game = game;
                 true
             }
-            Msg::GetPlayers => {
+            Msg::GetGame => {
                 let callback = ctx.link().callback(|msg| -> Self::Message { 
                     msg
                 });
                 spawn_local(async move {
-                    match get_players().await {
-                        Ok(players) => callback.emit(Msg::Refresh(players)),
+                    match get_game().await {
+                        Ok(game) => callback.emit(Msg::Refresh(game)),
                         Err(err) => {
-                            log(&format!("Get Players: {err:?}"));
-                            callback.emit(Msg::GetPlayers);
+                            log(&format!("Get Game : {err:?}"));
+                            callback.emit(Msg::GetGame);
                         }
                     };
                 });

@@ -1,6 +1,18 @@
 use wasm_bindgen::JsValue;
 use web_sys::console;
+use thiserror::Error;
+use nq_logic::logic::api_links::Error as ApiError;
 
+pub type Result<T> = std::result::Result<T, UIError>;
+
+#[derive(Error, Debug)]
+pub enum UIError {
+    #[error("Error: {0}")]
+    General(String),
+
+    #[error("ApiError: {0:?}")]
+    Api(#[from] ApiError),
+}
 
 
 pub fn log(msg: &str) {

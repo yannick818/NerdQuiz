@@ -1,14 +1,16 @@
 use reqwest::Response;
-use crate::db::Player;
-
+use crate::db::Game;
 use super::timestamp::Timestamp;
+pub use reqwest::Error;
 
-type Result<T> = std::result::Result<T, reqwest::Error>;
+type Result<T> = std::result::Result<T, Error>;
 
 const HTTP: &str = "http://";
 const WS: &str = "ws://";
 const URL: &str = "ymac.fritz.box:8080";
 // pub const URL: &str = "192.168.42.117:8080";
+
+//TODO Game Creator and Selector
 
 //API Links
 pub enum ApiLink {
@@ -16,7 +18,14 @@ pub enum ApiLink {
     ClearTimestamps, //Deletes all Timestamps
     GetTimestamp,
     DelTimestamp, //Deletes one Timestamp
-    WebSocket,
+
+    GetGame,
+
+    AddScore,
+    DelScore,
+
+    WSTimestamp,
+    WSScore,
 }
 
 impl ApiLink {
@@ -27,7 +36,11 @@ impl ApiLink {
             ApiLink::ClearTimestamps => HTTP,
             ApiLink::GetTimestamp => HTTP,
             ApiLink::DelTimestamp => HTTP,
-            ApiLink::WebSocket => WS,
+            ApiLink::AddScore => HTTP,
+            ApiLink::DelScore => HTTP,
+            ApiLink::GetGame => HTTP,
+            ApiLink::WSTimestamp => WS,
+            ApiLink::WSScore => WS,
         }
     }
 
@@ -37,7 +50,11 @@ impl ApiLink {
             ApiLink::ClearTimestamps => "/api/timestamp/clear",
             ApiLink::GetTimestamp => "/api/timestamp/get",
             ApiLink::DelTimestamp => "/api/timestamp/delete",
-            ApiLink::WebSocket => "/api/ws",
+            ApiLink::WSTimestamp => "/api/ws/timestamp",
+            ApiLink::AddScore => "/api/score/add",
+            ApiLink::DelScore => "/api/score/delete",
+            ApiLink::WSScore => "/api/ws/score",
+            ApiLink::GetGame => "/api/game/get",
         }
     }
 
@@ -86,13 +103,15 @@ pub async fn del_timing(timestamp: Timestamp) -> Result<Response> {
 
 }
 
-pub async fn get_players() -> Result<Vec<Player>> {
-    todo!("impl get Players")
+pub async fn get_game() -> Result<Option<Game>> {
+
+    reqwest::get(ApiLink::GetGame.abs_url())
+    .await?
+    .json::<Option<Game>>()
+    .await
+
 }
 
-pub async fn get_player(name: &str) -> Result<Player> {
-    todo!("impl get Player")
-}
 
 
 

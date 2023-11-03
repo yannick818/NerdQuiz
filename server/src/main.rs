@@ -97,7 +97,7 @@ async fn main() -> Result<()> {
         .route(ApiLink::GetTimestamp.rel_url(), get(get_timestamps))
         .route(ApiLink::DelTimestamp.rel_url(), post(del_timestamp))
         .route(ApiLink::ClearTimestamps.rel_url(), post(clear_timestamp))
-        .route(ApiLink::WebSocket.rel_url(), get(ws_handler))
+        .route(ApiLink::WSTimestamp.rel_url(), get(ws_handler))
         .fallback_service(get(|req: Request<Body>| async move {
             let res = ServeDir::new(&opt.static_dir).oneshot(req).await.expect("serve dir is infallible");
             let status = res.status();

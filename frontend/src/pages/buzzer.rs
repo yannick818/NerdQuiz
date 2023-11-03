@@ -110,9 +110,9 @@ impl Component for BuzzerComp {
     }
 }
 
-fn send(date: js_sys::Date, player: &Player) -> Result<(), String> {
+fn send(date: js_sys::Date, player: &Player) -> Result<()> {
     let timestamp = date.to_iso_string().as_string()
-        .ok_or("No Timestamp".to_string())?;
+        .ok_or(UIError::General("No Timestamp".to_string()))?;
 
     let timestamp = Timestamp::new(player.clone(), timestamp);
     spawn_local(async move {
@@ -159,4 +159,13 @@ fn vibrate() {
         },
         None => log("Window Error"),
     }
+}
+
+async fn get_player(name: &str) -> Result<Player> {
+    get_game().await?
+    .ok_or(UIError::General("No game selected".to_string()))?
+    .players.iter()
+    .find(|player| player.name == name)
+    .cloned()
+    .ok_or(UIError::General(format!("Player {name} not found")))
 }

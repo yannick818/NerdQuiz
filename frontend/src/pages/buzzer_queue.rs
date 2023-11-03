@@ -28,7 +28,7 @@ impl Component for BuzzerQueueComp {
         ctx.link().send_message(Msg::UpdateTable);
         let comp = BuzzerQueueComp {  
             timestamps: vec![], 
-            ws: WebSocket::new(ApiLink::WebSocket.abs_url().as_str()).unwrap() 
+            ws: WebSocket::new(ApiLink::WSTimestamp.abs_url().as_str()).unwrap() 
         };
 
         let update_cb = ctx.link().callback(|msg: Msg| msg);
