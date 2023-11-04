@@ -1,5 +1,5 @@
 use reqwest::Response;
-use crate::db_items::Game;
+use crate::db_items::*;
 use super::timestamp::Timestamp;
 pub use reqwest::Error;
 
@@ -21,6 +21,7 @@ pub enum ApiLink {
 
     GetGame,
 
+    GetScores,
     AddScore,
     DelScore,
 
@@ -36,6 +37,7 @@ impl ApiLink {
             ApiLink::ClearTimestamps => HTTP,
             ApiLink::GetTimestamp => HTTP,
             ApiLink::DelTimestamp => HTTP,
+            ApiLink::GetScores => HTTP,
             ApiLink::AddScore => HTTP,
             ApiLink::DelScore => HTTP,
             ApiLink::GetGame => HTTP,
@@ -55,6 +57,7 @@ impl ApiLink {
             ApiLink::DelScore => "/api/score/delete",
             ApiLink::WSScore => "/api/ws/score",
             ApiLink::GetGame => "/api/game/get",
+            ApiLink::GetScores => "/api/score/get",
         }
     }
 
@@ -108,6 +111,15 @@ pub async fn get_game() -> Result<Option<Game>> {
     reqwest::get(ApiLink::GetGame.abs_url())
     .await?
     .json::<Option<Game>>()
+    .await
+
+}
+
+pub async fn get_scores() -> Result<Vec<Score>> {
+
+    reqwest::get(ApiLink::GetScores.abs_url())
+    .await?
+    .json::<Vec<Score>>()
     .await
 
 }

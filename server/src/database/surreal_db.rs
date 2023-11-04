@@ -4,7 +4,7 @@ use serde::Deserialize;
 use surrealdb::engine::local::{RocksDb, Db, Mem};
 use surrealdb::Surreal;
 use surrealdb::sql::Thing;
-
+use rand::prelude::*;
 //TODO cyclic backup
 
 #[derive(Debug, Deserialize)]
@@ -30,17 +30,26 @@ async fn test_db(db: &Database) -> Result<()> {
     let players = db.get_players().await?;
     let game: Game = Game::new("Test Game".to_string(), players.clone());
     db.create_game(&game).await?;
-    let game2: Game = Game::new("Test Game2".to_string(), players);
+    let game2: Game = Game::new("Latest Game".to_string(), players);
     db.create_game(&game2).await?;
 
     for game in db.get_games().await? {
         dbg!(game);
     }
 
-    let player = game.players.first().unwrap();
-    let score = Score::new(game.clone(), player.clone(), 100, "Notiz".to_string());
+    let mut rng = rand::thread_rng();
 
-    db.add_score(score).await?;
+    for i in 0..10 {
+        let game = &game2;
+        let players = &game.players;
+        let player = &players[rand::random::<usize>() % players.len()];
+        let points = rng.gen_range(-1..=5) *100;
+        let score = Score::new(game.clone(), player.clone(), points, "Notiz".to_string());
+        db.add_score(score).await?;
+    }
+    // let player = game.players.first().unwrap();
+    // let score = Score::new(game.clone(), player.clone(), 100, "Notiz".to_string());
+    // db.add_score(score).await?;
 
     let scores = db.get_scores(&game2).await?;
     dbg!(scores);
@@ -58,7 +67,12 @@ impl Database {
             db: Surreal::new::<Mem>(()).await?
         };
         db.db.use_ns("nq_ns").use_db("nq_db").await?;
-        test_db(&db).await?;
+        match test_db(&db).await {
+            Ok(_) => (),
+            Err(err) => {
+                eprintln!("DB init error: {err}");
+            }
+        };
         Ok(db)
     }
 
@@ -131,12 +145,18 @@ impl Database {
         let game_id = self.get_game_id(&score.game).await?;
         let player_id = self.get_player_id(&score.player).await?;
 
-        let sql = "CREATE score SET points = $points, player = $player, game = $game, time = time::now()";
+        let sql = "CREATE score SET \
+                        points = $points, \
+                        player = $player, \
+                        game = $game, \
+                        time = time::now(), \
+                        note = $note;";
         let mut response = self.db
             .query(sql)
             .bind(("player", player_id))
             .bind(("game", game_id))
             .bind(("points", score.points))
+            .bind(("note", score.note))
             .await?;
 
         let record: Option<Record> = response.take(0)?;

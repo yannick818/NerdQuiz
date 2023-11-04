@@ -1,13 +1,19 @@
+use crate::{
+    prelude::*,
+    ws_handler::WsHandler,
+    link::Link,
+    pages::background::*
+};
+use nq_logic::{
+    logic::api_links::*,
+    db_items::*
+};
 use std::collections::HashMap;
 
-use crate::prelude::*;
-use crate::ws_handler::WsHandler;
-use nq_logic::logic::api_links::{get_game, ApiLink};
-use yew::platform::spawn_local;
-use yew::prelude::*;
-use crate::link::Link;
-use crate::pages::background::*;
-use nq_logic::db_items::*;
+use yew::{
+    prelude::*,
+    platform::spawn_local
+};
 
 pub struct ScoreComp {
     game: Option<Game>,
@@ -16,13 +22,9 @@ pub struct ScoreComp {
     ws: WsHandler,
 }
 
-//TODO update DB WS?
-
 pub enum Msg {
-    LoadGame(Option<Game>),
-    UpdateScore(Vec<Score>),
-    GetScore,
-    GetGame,
+    UpdateScore((Option<Game>, Vec<Score>)),
+    Refresh,
 }
 
 struct Summery {
@@ -41,11 +43,11 @@ impl Component for ScoreComp {
     type Properties = ();
 
     fn create(ctx: &Context<Self>) -> Self {
-        ctx.link().send_message(Msg::GetGame);
+        ctx.link().send_message(Msg::Refresh);
         Self {
             game: None,
             scores: Vec::new(),
-            ws: WsHandler::new(ApiLink::WSScore, ctx.link().callback(|_| Msg::GetScore)),
+            ws: WsHandler::new(ApiLink::WSScore, ctx.link().callback(|_| Msg::Refresh)),
         }
     }
 
@@ -67,31 +69,35 @@ impl Component for ScoreComp {
                 }
 
                 let mut vec: Vec<(&String, &i32)> = summery.iter().collect();
-                vec.sort_by(|a, b| a.1.cmp(b.1));
+                vec.sort_by(|a, b| a.1.cmp(b.1).reverse());
 
+                //TODO nice optic
                 let overview = html!{
-                    <table class="table">
-                        <thead>
-                            <tr>
-                                <th>{"Place"}</th>
-                                <th>{"Player"}</th>
-                                <th>{"Score"}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {
-                                vec.iter().enumerate().map(|(i, (name, sum))| {
-                                    html!{
-                                        <tr>
-                                            <td>{i+1}</td>
-                                            <td>{name}</td>
-                                            <td>{sum}</td>
-                                        </tr>
-                                    }
-                                }).collect::<Html>()
-                            }
-                        </tbody>
-                    </table>
+                    <div>
+                        <h3>{format!("Game: {}", game.name)}</h3>
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>{"Place"}</th>
+                                    <th>{"Player"}</th>
+                                    <th>{"Score"}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {
+                                    vec.iter().enumerate().map(|(i, (name, sum))| {
+                                        html!{
+                                            <tr>
+                                                <td>{i+1}</td>
+                                                <td>{name}</td>
+                                                <td>{sum}</td>
+                                            </tr>
+                                        }
+                                    }).collect::<Html>()
+                                }
+                            </tbody>
+                        </table>
+                    </div>
                 };
 
                 overview
@@ -109,7 +115,36 @@ impl Component for ScoreComp {
     }
 
     fn update(&mut self, ctx: &Context<Self>, msg: Self::Message) -> bool {
-        true
+        match msg {
+            Msg::UpdateScore((game, scores)) => {
+                self.game = game;
+                self.scores = scores;
+                true
+            }
+            Msg::Refresh => {
+                let callback = ctx.link().callback(|msg| -> Self::Message {
+                    msg
+                });
+                spawn_local(async move {
+                    match get_game().await {
+                        Ok(game) => {
+                            match get_scores().await {
+                                Ok(scores) => callback.emit(Msg::UpdateScore((game, scores))),
+                                Err(err) => {
+                                    log(&format!("Get Scores: {err:?}"));
+                                    callback.emit(Msg::Refresh);
+                                }
+                            }
+                        }
+                        Err(err) => {
+                            log(&format!("Get Game : {err:?}"));
+                            callback.emit(Msg::Refresh);
+                        }
+                    };
+                });
+                false
+            }
+        }
     }
 
 }

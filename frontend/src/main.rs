@@ -33,7 +33,7 @@ fn App() -> Html {
 //TODO Ping for disconnect view?
 
 fn main() {
-    //TODO Send log to server
+    //TODO Send log to server, also remove printlns and errors not as formated...
     wasm_logger::init(wasm_logger::Config::new(log::Level::Trace));
     console_error_panic_hook::set_once();
     yew::Renderer::<App>::new().render();

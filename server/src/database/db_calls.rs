@@ -1,14 +1,14 @@
 use std::sync::Arc;
 
-use axum::{response::IntoResponse, Json, extract::State};
+use axum::{response::IntoResponse, Json, extract::State, http::StatusCode};
 use nq_logic::db_items::Game;
 use crate::database::surreal_db::*;
 
+type DbWrapper = State<Arc<Database>>;
 
+async fn get_game(db: &Database) -> Option<Game> {
 
-pub async fn get_active_game(State(db): State<Arc<Database>>) -> impl IntoResponse {
-
-    let game: Option<Game> = match db.get_games().await {
+    match db.get_games().await {
         Ok(mut games) => {
 
             games.sort();
@@ -19,8 +19,34 @@ pub async fn get_active_game(State(db): State<Arc<Database>>) -> impl IntoRespon
             dbg!(err);
             None
         }
-    };
+    }
+}
+
+pub async fn get_active_game(State(db): DbWrapper) -> impl IntoResponse {
+
+    let game = get_game(&db).await;
 
     // dbg!(&game);
     Json(game)
+}
+
+pub async fn get_scores(State(db): DbWrapper) -> impl IntoResponse {
+
+    match get_game(&db).await {
+        Some(game) => {
+            match db.get_scores(&game).await {
+                Ok(scores) => Json(scores),
+                Err(err) => {
+                    dbg!(err);
+                    Json(vec![])
+                }
+            }
+        }
+        None => Json(vec![])
+    }
+
+}
+
+pub async fn add_score(State(db): DbWrapper) -> impl IntoResponse {
+    StatusCode::UNPROCESSABLE_ENTITY
 }

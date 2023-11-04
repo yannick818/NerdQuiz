@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 
-//TODO test EQ
+//TODO add id to all structs? may be needed for edits
+
 #[derive(Debug, Deserialize, Serialize, Clone, PartialEq, Eq)]
 pub struct Player {
     pub name: String,
