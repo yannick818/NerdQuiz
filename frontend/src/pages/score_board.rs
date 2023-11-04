@@ -59,6 +59,9 @@ impl Component for ScoreComp {
                 let mut vec: Vec<(&String, &i32)> = summery.iter().collect();
                 vec.sort_by(|a, b| a.1.cmp(b.1).reverse());
 
+                //(place, sum)
+                let mut last = (usize::MIN, i32::MAX);
+
                 let container_style = "display: flex; flex-direction: column; align-items: center;";
                 let overview = html!{
                     <div class="container" style={container_style}>
@@ -73,11 +76,17 @@ impl Component for ScoreComp {
                             </thead>
                             <tbody>
                                 {
-                                    //TODO fix place if even
                                     vec.iter().enumerate().map(|(i, (name, sum))| {
+                                        let place = if **sum < last.1 {
+                                            i+1
+                                        } else {
+                                            last.0
+                                        };
+                                        last = (place, **sum);
+                                        // log(&format!("Place:{} Sum:{}", last.0, last.1));
                                         html!{
                                             <tr>
-                                                <td>{i+1}</td>
+                                                <td>{place}</td>
                                                 <td>{name}</td>
                                                 <td>{sum}</td>
                                             </tr>
@@ -86,6 +95,36 @@ impl Component for ScoreComp {
                                 }
                             </tbody>
                         </table>
+                        <div>
+                            <div class="field is-grouped">
+                                {
+                                    game.players.iter().map(|player| {
+                                        html!{
+                                            // <div class="control">
+                                                <div class="field">
+                                                    <label class="label">{&player.name}</label>
+                                                    <div class="control">
+                                                        <input class="input" type="number" step="50" placeholder="0"/>
+                                                    </div>
+                                                </div>
+                                            // </div>
+                                        }
+                                    }).collect::<Html>()
+                                }
+                            </div>
+                            <div class="field is-grouped">
+                                <div class="field">
+                                    <div class="control is-expanded">
+                                        <input class="input" type="text" placeholder="Note"/>
+                                    </div>
+                                </div>
+                                <div class="field">
+                                    <div class="control">
+                                        <button class="button">{"Save"}</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                         <table class="table">
                             <thead>
                                 <tr>

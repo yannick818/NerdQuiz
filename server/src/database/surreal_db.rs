@@ -5,7 +5,9 @@ use surrealdb::engine::local::*;
 use surrealdb::Surreal;
 use surrealdb::sql::Thing;
 use rand::prelude::*;
+
 //TODO cyclic backup
+//TODO schemafull tables
 
 #[derive(Debug, Deserialize)]
 struct Record {
@@ -20,12 +22,12 @@ async fn test_db(db: &Database) -> Result<()> {
 
     let sound = "/audio/bicycle-horn.mp3";
 
-    db.add_player(Player::new("Lelleck", "#32CD32", sound)).await?; //green
-    db.add_player(Player::new("Donnie", "#FFA500", sound)).await?; //orange
-    db.add_player(Player::new("Mark", "#FF0000", sound)).await?; //red
-    db.add_player(Player::new("Dani", "#1E90FF", sound)).await?; //blue
-    db.add_player(Player::new("Tobi", "#181818", sound)).await?; //black
-    db.add_player(Player::new("Manu", "#FFB6C1", sound)).await?; //pink
+    db.add_player(Player::new("Dani", "#1E90FF", sound,1)).await?; //blue
+    db.add_player(Player::new("Mark", "#FF0000", sound,2)).await?; //red
+    db.add_player(Player::new("Donnie", "#FFA500", sound,3)).await?; //orange
+    db.add_player(Player::new("Lelleck", "#32CD32", sound,4)).await?; //green
+    db.add_player(Player::new("Tobi", "#181818", sound,5)).await?; //black
+    db.add_player(Player::new("Manu", "#FFB6C1", sound,6)).await?; //pink
 
     let players = db.get_players().await?;
     let game: Game = Game::new("Test Game".to_string(), players.clone());

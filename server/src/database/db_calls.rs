@@ -12,7 +12,11 @@ async fn get_game(db: &Database) -> Option<Game> {
         Ok(mut games) => {
 
             games.sort();
-            games.last().cloned()
+            let mut game = games.last().cloned();
+            if let Some(game) = &mut game {
+                game.players.sort();
+            }
+            game
 
         },
         Err(err) => {

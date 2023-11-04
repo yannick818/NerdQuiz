@@ -1,3 +1,5 @@
+use std::usize;
+
 use serde::{Deserialize, Serialize};
 
 //TODO add id to all structs? may be needed for edits
@@ -6,15 +8,17 @@ use serde::{Deserialize, Serialize};
 pub struct Player {
     pub name: String,
     pub color: String,
-    pub sound: String //TODO path?
+    pub sound: String, //TODO path?
+    order: usize
 }
 
 impl Player {
-    pub fn new(name: &str, color: &str, sound: &str) -> Player {
+    pub fn new(name: &str, color: &str, sound: &str, order: usize) -> Player {
         Player { 
             name: name.to_string(), 
             color: color.to_string(),
-            sound: sound.to_string()
+            sound: sound.to_string(),
+            order
         }
     }
 }
@@ -27,7 +31,7 @@ impl PartialOrd for Player {
 
 impl Ord for Player {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
-        self.name.cmp(&other.name)
+        self.order.cmp(&other.order)
     }
 }
 
