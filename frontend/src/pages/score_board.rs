@@ -1,7 +1,8 @@
 use std::collections::HashMap;
 
 use crate::prelude::*;
-use nq_logic::logic::api_links::get_game;
+use crate::ws_handler::WsHandler;
+use nq_logic::logic::api_links::{get_game, ApiLink};
 use yew::platform::spawn_local;
 use yew::prelude::*;
 use crate::link::Link;
@@ -10,7 +11,9 @@ use nq_logic::db_items::*;
 
 pub struct ScoreComp {
     game: Option<Game>,
-    scores: Vec<Score>
+    scores: Vec<Score>,
+    #[allow(dead_code)]
+    ws: WsHandler,
 }
 
 //TODO update DB WS?
@@ -42,6 +45,7 @@ impl Component for ScoreComp {
         Self {
             game: None,
             scores: Vec::new(),
+            ws: WsHandler::new(ApiLink::WSScore, ctx.link().callback(|_| Msg::GetScore)),
         }
     }
 

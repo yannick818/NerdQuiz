@@ -8,34 +8,45 @@ use tokio::sync::Mutex;
 use std::collections::HashSet;
 use once_cell::sync::Lazy;
 
-static SOCKETS: Lazy<Mutex<Vec<WebSocket>>> = Lazy::new(|| Mutex::new(Vec::new()));
+type SocketList = Lazy<Mutex<Vec<WebSocket>>>;
 
-/// The handler for the HTTP request (this gets called when the HTTP GET lands at the start
-/// of websocket negotiation). After this completes, the actual switching from HTTP to
-/// websocket protocol will occur.
-/// This is the last point where we can extract TCP/IP metadata such as IP address of the client
-/// as well as things from HTTP headers such as user-agent of the browser etc.
-pub async fn ws_handler(ws: WebSocketUpgrade) -> impl IntoResponse {
+static TIMESTAMP_SOCKETS: SocketList = Lazy::new(|| Mutex::new(Vec::new()));
+static SCORE_SOCKETS: SocketList = Lazy::new(|| Mutex::new(Vec::new()));
 
-    // finalize the upgrade process by returning upgrade callback.
-    // we can customize the callback by sending additional info such as address.
-    ws.on_upgrade( handle_socket)
+pub async fn ws_handler_timestamps(ws: WebSocketUpgrade) -> impl IntoResponse {
+
+    let handle = |socket| handle_socket(&TIMESTAMP_SOCKETS, socket);
+    ws.on_upgrade(handle)
+}
+
+pub async fn ws_handler_score(ws: WebSocketUpgrade) -> impl IntoResponse {
+
+    let handle = |socket| handle_socket(&SCORE_SOCKETS, socket);
+    ws.on_upgrade(handle)
 }
 
 /// Actual websocket statemachine (one will be spawned per connection)
-async fn handle_socket(socket: WebSocket) {
-    SOCKETS.lock().await.push(socket);
+async fn handle_socket(sockets: &SocketList, socket: WebSocket) {
+    sockets.lock().await.push(socket);
 }
 
-pub async fn notify(message: &str) {
-    let mut sockets = SOCKETS.lock().await;
+pub async fn notify_score(message: &str) {
+    notify(&SCORE_SOCKETS, message).await;
+}
+
+pub async fn notify_timestamp(message: &str) {
+    notify(&TIMESTAMP_SOCKETS, message).await;
+}
+
+async fn notify(sockets: &SocketList, message: &str) {
+    let mut sockets = sockets.lock().await;
 
     let mut to_remove = HashSet::new();
     for (i, socket) in sockets.iter_mut().enumerate() {
         match socket.send(Message::Text(message.to_string())).await {
             Ok(_) => {},
             Err(e) => {
-                println!("Error sending message: {}", e);
+                println!("Error sending message: {e:#?}");
                 to_remove.insert(i);
             }
         }
@@ -43,5 +54,4 @@ pub async fn notify(message: &str) {
     for i in to_remove {
         sockets.remove(i);
     }
-
 }

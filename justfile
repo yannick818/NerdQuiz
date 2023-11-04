@@ -1,16 +1,14 @@
 thread_count := "8"
 
-run: run-live
-
 build:
     clear
     cd frontend/ && trunk build
     cargo clippy --workspace -j {{thread_count}}
 
-run-live: build
+watch: build
     cd frontend/ && trunk watch & \
-    cargo watch -q -c -x run
+    cargo watch --quiet --clear --exec run
 
-run-static: build
+run: build
     cargo run
 

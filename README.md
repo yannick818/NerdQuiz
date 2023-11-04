@@ -4,7 +4,7 @@ This is a browser app to play Nerd Quiz with friends
 
 ## Features
 
-- Buzzer
+- Buzzer & Timestamps
 - TODO Points
 
 ## Challenges
@@ -13,10 +13,26 @@ What I want to learn or get in touch with:
 
 - Rust
 - MacOC
+- VSCode
 - HTML & CSS (& JS)
 
 ## Components
 
-- Yew as frontend
+- Yew with Bulma as frontend
 - Axum as backend
 - SurrealDB as database
+
+## TODOs & Ideas
+
+- Buzzer animation
+- Custom buzzer audio
+- Admin
+  - Setup game and player
+  - Change player name, audio or color
+- Statistics
+  - KD rate (also by category)
+  - Point graph
+- Screenshots or Video
+- Online features / docker
+- ABCD Buzzer
+- Note submit

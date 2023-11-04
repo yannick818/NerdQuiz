@@ -1,9 +1,14 @@
-use crate::prelude::*;
-use nq_logic::{logic::{
-    timestamp::Timestamp,
-    api_links::*
-}, db_items::Player};
-use js_sys;
+use crate::{
+    prelude::*,
+    ws_handler::WsHandler
+};
+use nq_logic::{
+    logic::{
+        timestamp::Timestamp,
+        api_links::*
+    }, 
+    db_items::Player
+};
 use yew::{prelude::*, platform::spawn_local};
 use wasm_bindgen::prelude::*;
 
@@ -12,11 +17,11 @@ pub struct Props {
     pub name: String,
 }
 
-//TODO update DB WS?
-
 pub struct BuzzerComp {
     name: String,
-    player: Option<Player>
+    player: Option<Player>,
+    #[allow(dead_code)]
+    ws: WsHandler
 }
 
 pub enum Msg {
@@ -30,9 +35,12 @@ impl Component for BuzzerComp {
 
     fn create(ctx: &Context<Self>) -> Self {
         ctx.link().send_message(Msg::GetPlayer);
+        let cb = ctx.link().callback(|_| Msg::GetPlayer);
+
         Self {
             name: ctx.props().name.clone(),
             player: None,
+            ws: WsHandler::new(ApiLink::WSScore, cb)
         }
     }
 
