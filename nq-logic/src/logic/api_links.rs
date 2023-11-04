@@ -22,7 +22,7 @@ pub enum ApiLink {
     GetGame,
 
     GetScores,
-    AddScore,
+    AddScores,
     DelScore,
 
     WSTimestamp,
@@ -38,7 +38,7 @@ impl ApiLink {
             ApiLink::GetTimestamp => HTTP,
             ApiLink::DelTimestamp => HTTP,
             ApiLink::GetScores => HTTP,
-            ApiLink::AddScore => HTTP,
+            ApiLink::AddScores => HTTP,
             ApiLink::DelScore => HTTP,
             ApiLink::GetGame => HTTP,
             ApiLink::WSTimestamp => WS,
@@ -53,7 +53,7 @@ impl ApiLink {
             ApiLink::GetTimestamp => "/api/timestamp/get",
             ApiLink::DelTimestamp => "/api/timestamp/delete",
             ApiLink::WSTimestamp => "/api/ws/timestamp",
-            ApiLink::AddScore => "/api/score/add",
+            ApiLink::AddScores => "/api/score/add",
             ApiLink::DelScore => "/api/score/delete",
             ApiLink::WSScore => "/api/ws/score",
             ApiLink::GetGame => "/api/game/get",
@@ -120,6 +120,16 @@ pub async fn get_scores() -> Result<Vec<Score>> {
     reqwest::get(ApiLink::GetScores.abs_url())
     .await?
     .json::<Vec<Score>>()
+    .await
+
+}
+
+pub async fn add_score(score: Vec<Score>) -> Result<Response> {
+
+    reqwest::Client::new()
+    .post(ApiLink::AddScores.abs_url())
+    .json(&score)
+    .send()
     .await
 
 }

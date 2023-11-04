@@ -7,6 +7,7 @@ use nq_logic::{
     logic::api_links::*,
     db_items::*
 };
+use web_sys::HtmlInputElement;
 use std::collections::HashMap;
 
 use yew::{
@@ -14,16 +15,30 @@ use yew::{
     platform::spawn_local
 };
 
+//TODO fix on mobile
+//FIXME expanding background
+//TODO clear input after save
+//TODO delete/edit scores
+//TODO consume inputs on save
+
 pub struct ScoreComp {
     game: Option<Game>,
     scores: Vec<Score>,
     #[allow(dead_code)]
     ws: WsHandler,
+    score_input: HashMap<PlayerName, ScoreVal>,
+    note_input: String,
 }
+
+type PlayerName = String;
+type ScoreVal = String;
 
 pub enum Msg {
     UpdateScore((Option<Game>, Vec<Score>)),
+    ScoreInput((PlayerName, ScoreVal)),
+    NoteInput(String),
     Refresh,
+    Save,
 }
 
 impl Component for ScoreComp {
@@ -36,10 +51,12 @@ impl Component for ScoreComp {
             game: None,
             scores: Vec::new(),
             ws: WsHandler::new(ApiLink::WSScore, ctx.link().callback(|_| Msg::Refresh)),
+            score_input: HashMap::new(),
+            note_input: String::new(),
         }
     }
 
-    fn view(&self, _: &Context<Self>) -> Html {
+    fn view(&self, ctx: &Context<Self>) -> Html {
         let form = match &self.game {
             Some(game) => {
 
@@ -61,6 +78,18 @@ impl Component for ScoreComp {
 
                 //(place, sum)
                 let mut last = (usize::MIN, i32::MAX);
+
+                let onsave = ctx.link().callback(|_| Msg::Save);
+                let onnote = {
+                    let cb = ctx.link().callback(|msg| msg);
+                    Callback::from(move |event :InputEvent| {
+                        if let Some(input) = event.target_dyn_into::<HtmlInputElement>() {
+                            cb.emit(Msg::NoteInput(input.value()));
+                        } else {
+                            log("Failed Note Input");
+                        }
+                    })
+                };
 
                 let container_style = "display: flex; flex-direction: column; align-items: center;";
                 let overview = html!{
@@ -98,13 +127,25 @@ impl Component for ScoreComp {
                         <div>
                             <div class="field is-grouped">
                                 {
-                                    game.players.iter().map(|player| {
+                                    game.players.iter().map(|player| {  
+
+                                        let name = player.name.clone();
+                                        let cb = ctx.link().callback( |msg| msg);
+                                        let oninput = Callback::from(move |event :InputEvent| {
+                                            if let Some(input) = event.target_dyn_into::<HtmlInputElement>() {
+                                                // log(&format!("Input: {:#?}", input.value()));
+                                                cb.emit(Msg::ScoreInput((name.clone(), input.value())));
+                                            } else {
+                                                log("Failed Player Score Input");
+                                            }
+                                        });
+
                                         html!{
                                             // <div class="control">
                                                 <div class="field">
                                                     <label class="label">{&player.name}</label>
                                                     <div class="control">
-                                                        <input class="input" type="number" step="50" placeholder="0"/>
+                                                        <input class="input" type="number" step="50" placeholder="0" {oninput}/>
                                                     </div>
                                                 </div>
                                             // </div>
@@ -115,12 +156,12 @@ impl Component for ScoreComp {
                             <div class="field is-grouped">
                                 <div class="field">
                                     <div class="control is-expanded">
-                                        <input class="input" type="text" placeholder="Note"/>
+                                        <input class="input" type="text" placeholder="Note" oninput={onnote}/>
                                     </div>
                                 </div>
                                 <div class="field">
                                     <div class="control">
-                                        <button class="button">{"Save"}</button>
+                                        <button class="button" onclick={onsave}>{"Save"}</button>
                                     </div>
                                 </div>
                             </div>
@@ -198,7 +239,54 @@ impl Component for ScoreComp {
                 });
                 false
             }
+            Msg::ScoreInput((name, score)) => {
+                self.score_input.insert(name, score);
+                false
+            }
+            Msg::NoteInput(note) => {
+                self.note_input = note;
+                false
+            }
+            Msg::Save => {
+
+                match self.create_score() {
+                    Ok(scores) => {
+
+                        spawn_local(async move {
+                            match add_score(scores).await {
+                                Ok(_) => (),
+                                Err(err) => log(&format!("Add Score Error: {err}")),
+                            }
+                        });
+                        true
+                    }
+                    Err(err) => {
+                        log(&format!("Create Score Error: {err:?}"));
+                        false
+                    }
+                }
+
+            }
         }
+    }
+
+
+}
+
+
+impl ScoreComp {
+
+    fn create_score(&self) -> Result<Vec<Score>> {
+
+        //TODO remove old vals?
+        let game = self.game.clone().ok_or(UIError::General("No active game".to_string()))?;
+
+        self.score_input.iter().map(|(name, score)| {
+            let score = score.parse::<i32>()?;
+            let player = game.players.iter().find(|player| player.name.eq(name)).ok_or(UIError::General("Player not found".to_string()))?.clone();
+            Ok(Score::new(game.clone(), player, score, self.note_input.clone()))
+        }).collect()
+
     }
 
 }

@@ -113,11 +113,13 @@ impl Component for TimingComp {
                 <tbody>
                     { self.timestamps.iter().map(move |ts| {
 
-                        let ts_del = ts.clone();
-                        let cb_del = callback.clone();
-                        let onclick = Callback::from(move |_| {
-                            cb_del.emit(Msg::Delete(ts_del.clone()));
-                        });
+                        let onclick = {
+                            let ts = ts.clone();
+                            let cb = callback.clone();
+                            Callback::from(move |_| {
+                                cb.emit(Msg::Delete(ts.clone()));
+                            })
+                        };
                         
                         html! {
                             <tr>

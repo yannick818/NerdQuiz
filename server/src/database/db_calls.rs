@@ -1,7 +1,8 @@
 use std::sync::Arc;
 
 use axum::{response::IntoResponse, Json, extract::State, http::StatusCode};
-use nq_logic::db_items::Game;
+use nq_logic::db_items::*;
+use tokio::sync::futures;
 use crate::{database::surreal_db::*, websocket::notify_score};
 
 type DbWrapper = State<Arc<Database>>;
@@ -51,8 +52,18 @@ pub async fn get_scores(State(db): DbWrapper) -> impl IntoResponse {
 
 }
 
-pub async fn add_score(State(db): DbWrapper) -> impl IntoResponse {
+pub async fn add_scores(State(db): DbWrapper, Json(scores): Json<Vec<Score>>) -> impl IntoResponse {
+
+    for score in scores {
+        match db.add_score(score).await {
+            Ok(_) => (),
+            Err(err) => {
+                eprintln!("Save Score Error: {err}");
+            }
+        }
+    }
 
     notify_score("new score added".to_string());
-    StatusCode::UNPROCESSABLE_ENTITY
+
+    StatusCode::OK
 }
