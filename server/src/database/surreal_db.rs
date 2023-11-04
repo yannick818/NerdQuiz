@@ -1,7 +1,7 @@
 use crate::prelude::*;
 use nq_logic::db_items::*;
 use serde::Deserialize;
-use surrealdb::engine::local::{RocksDb, Db, Mem};
+use surrealdb::engine::local::*;
 use surrealdb::Surreal;
 use surrealdb::sql::Thing;
 use rand::prelude::*;
@@ -39,7 +39,7 @@ async fn test_db(db: &Database) -> Result<()> {
 
     let mut rng = rand::thread_rng();
 
-    for i in 0..10 {
+    for _ in 0..10 {
         let game = &game2;
         let players = &game.players;
         let player = &players[rand::random::<usize>() % players.len()];
@@ -51,8 +51,8 @@ async fn test_db(db: &Database) -> Result<()> {
     // let score = Score::new(game.clone(), player.clone(), 100, "Notiz".to_string());
     // db.add_score(score).await?;
 
-    let scores = db.get_scores(&game2).await?;
-    dbg!(scores);
+    // let scores = db.get_scores(&game2).await?;
+    // dbg!(scores);
 
     Ok(())
 
@@ -61,7 +61,7 @@ async fn test_db(db: &Database) -> Result<()> {
 
 impl Database {
 
-    pub async fn new(path: &str) -> Result<Database> {
+    pub async fn new(_path: &str) -> Result<Database> {
         let db = Database {
             // db: Surreal::new::<RocksDb>(path).await?
             db: Surreal::new::<Mem>(()).await?

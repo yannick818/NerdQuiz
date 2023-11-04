@@ -27,7 +27,7 @@ pub async fn add_timestamp(Json(payload): Json<Timestamp>) ->  impl IntoResponse
     vec.sort();
 
     //TODO only notify if something changed
-    tokio::spawn(notify_timestamp("timestamp added"));
+    notify_timestamp("timestamp added".to_string());
     StatusCode::OK
 }
 
@@ -40,7 +40,7 @@ pub async fn del_timestamp(Json(timestamp): Json<Timestamp>) -> impl IntoRespons
 
     vec.sort();
 
-    tokio::spawn(notify_timestamp("timestamp removed"));
+    notify_timestamp("timestamp removed".to_string());
     StatusCode::OK
 }
 
@@ -48,7 +48,7 @@ pub async fn clear_timestamp() -> impl IntoResponse {
     let mut vec = TIMESTAMPS.write().await;
     vec.clear();
 
-    tokio::spawn(notify_timestamp("timestamps cleared"));
+    notify_timestamp("timestamps cleared".to_string());
     StatusCode::OK
 }
 

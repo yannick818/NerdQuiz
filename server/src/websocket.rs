@@ -30,20 +30,20 @@ async fn handle_socket(sockets: &SocketList, socket: WebSocket) {
     sockets.lock().await.push(socket);
 }
 
-pub async fn notify_score(message: &str) {
-    notify(&SCORE_SOCKETS, message).await;
+pub fn notify_score(message: String) {
+    tokio::spawn(notify(&SCORE_SOCKETS, message));
 }
 
-pub async fn notify_timestamp(message: &str) {
-    notify(&TIMESTAMP_SOCKETS, message).await;
+pub fn notify_timestamp(message: String) {
+    tokio::spawn(notify(&TIMESTAMP_SOCKETS, message));
 }
 
-async fn notify(sockets: &SocketList, message: &str) {
+async fn notify(sockets: &SocketList, message: String) {
     let mut sockets = sockets.lock().await;
 
     let mut to_remove = HashSet::new();
     for (i, socket) in sockets.iter_mut().enumerate() {
-        match socket.send(Message::Text(message.to_string())).await {
+        match socket.send(Message::Text(message.clone())).await {
             Ok(_) => {},
             Err(e) => {
                 println!("Error sending message: {e:#?}");

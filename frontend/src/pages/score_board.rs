@@ -1,7 +1,6 @@
 use crate::{
     prelude::*,
     ws_handler::WsHandler,
-    link::Link,
     pages::background::*
 };
 use nq_logic::{
@@ -25,17 +24,6 @@ pub struct ScoreComp {
 pub enum Msg {
     UpdateScore((Option<Game>, Vec<Score>)),
     Refresh,
-}
-
-struct Summery {
-    sum: i32,
-    name: String,
-}
-
-impl From<Player> for Summery {
-    fn from(player: Player) -> Self {
-        Summery { sum: 0, name: player.name }
-    }
 }
 
 impl Component for ScoreComp {
@@ -71,10 +59,10 @@ impl Component for ScoreComp {
                 let mut vec: Vec<(&String, &i32)> = summery.iter().collect();
                 vec.sort_by(|a, b| a.1.cmp(b.1).reverse());
 
-                //TODO nice optic
+                let container_style = "display: flex; flex-direction: column; align-items: center;";
                 let overview = html!{
-                    <div>
-                        <h3>{format!("Game: {}", game.name)}</h3>
+                    <div class="container" style={container_style}>
+                        <h1 class="title">{&game.name}</h1>
                         <table class="table">
                             <thead>
                                 <tr>
@@ -85,12 +73,37 @@ impl Component for ScoreComp {
                             </thead>
                             <tbody>
                                 {
+                                    //TODO fix place if even
                                     vec.iter().enumerate().map(|(i, (name, sum))| {
                                         html!{
                                             <tr>
                                                 <td>{i+1}</td>
                                                 <td>{name}</td>
                                                 <td>{sum}</td>
+                                            </tr>
+                                        }
+                                    }).collect::<Html>()
+                                }
+                            </tbody>
+                        </table>
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>{"Player"}</th>
+                                    <th>{"Score"}</th>
+                                    <th>{"Time"}</th>
+                                    <th>{"Note"}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {
+                                    self.scores.iter().map(|score| {
+                                        html!{
+                                            <tr>
+                                                <td>{&score.player.name}</td>
+                                                <td>{&score.points}</td>
+                                                <td>{&score.time}</td>
+                                                <td>{&score.note}</td>
                                             </tr>
                                         }
                                     }).collect::<Html>()
@@ -117,6 +130,8 @@ impl Component for ScoreComp {
     fn update(&mut self, ctx: &Context<Self>, msg: Self::Message) -> bool {
         match msg {
             Msg::UpdateScore((game, scores)) => {
+                let mut scores = scores;
+                scores.sort_by(|a,b| b.cmp(a));
                 self.game = game;
                 self.scores = scores;
                 true
