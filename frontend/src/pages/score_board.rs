@@ -197,7 +197,7 @@ impl Component for ScoreComp {
                                                 <td>{&score.time}</td>
                                                 <td>{&score.note}</td>
                                                 <td style={"text-align: center"}>
-                                                    <button class="delete" {onclick}></button>
+                                                    <button class="delete" {onclick} style="vertical-align: text-top"></button>
                                                 </td>
                                             </tr>
                                         }

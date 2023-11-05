@@ -28,11 +28,12 @@ body {
     flex-wrap: wrap;
 }
 
-//TODO edit image to be repeatable
 .nqBackground {
     background-image: url('/images/NqBackground.png');
-    background-repeat: repeat;
-    // background- center / cover; 
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-attachment: fixed;
+    background-position: center;
 }
 
 .buttons {
