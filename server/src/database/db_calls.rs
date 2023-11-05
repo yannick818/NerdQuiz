@@ -41,7 +41,7 @@ pub async fn get_scores(State(db): DbWrapper) -> impl IntoResponse {
             match db.get_scores(&game).await {
                 Ok(scores) => Json(scores),
                 Err(err) => {
-                    dbg!(err);
+                    dbg!(format!("Get Scores Error: {err}"));
                     Json(vec![])
                 }
             }

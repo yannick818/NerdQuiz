@@ -8,6 +8,7 @@ use rand::prelude::*;
 
 //TODO cyclic backup
 //TODO schemafull tables
+//TODO use check insted of Record
 
 #[derive(Debug, Deserialize)]
 struct Record {
@@ -78,7 +79,7 @@ impl Database {
         Ok(db)
     }
 
-    pub async fn add_player(&self, player: Player) -> Result<()> {
+    pub async fn add_player(&self, player: Player<NoId>) -> Result<()> {
         // TODO check if player already exists
         let _: Vec<Record> = self.db
             .create("player")
@@ -88,12 +89,18 @@ impl Database {
         Ok(())
     }
 
-    pub async fn get_players(&self) -> Result<Vec<Player>> {
-        let players: Vec<Player> = self.db.select("player").await?;
+    pub async fn get_players(&self) -> Result<Vec<Player<Id>>> {
+        let players: Vec<Player<Thing>> = self.db.select("player").await?;
+        let players = players
+            .into_iter().map(|player| {
+                let id = player.id.to_string();
+                player.set_id(id)
+            }).collect();
+
         Ok(players)
     }
 
-    async fn get_player_id(&self, player: &Player) -> Result<Thing> {
+    async fn get_player_id(&self, player: &Player<NoId>) -> Result<Thing> {
         let mut response = self.db
             .query("SELECT * FROM player WHERE name = $name")
             .bind(("name", &player.name))
@@ -105,10 +112,10 @@ impl Database {
 
     pub async fn create_game(&self, game: &Game) -> Result<()> {
 
-        let mut ids = vec![];
+        let mut ids: Vec<Thing> = vec![];
         for player in &game.players {
-            let id = self.get_player_id(player).await?;
-            ids.push(id);
+            // let id = self.get_player_id(player).await?;
+            // ids.push(id);
         }
 
         let mut res = self.db
@@ -145,7 +152,8 @@ impl Database {
 
     pub async fn add_score(&self, score: Score) -> Result<()> {
         let game_id = self.get_game_id(&score.game).await?;
-        let player_id = self.get_player_id(&score.player).await?;
+        // let player_id = self.get_player_id(&score.player).await?;
+        // let player_id = todo!(); 
 
         let sql = "CREATE score SET \
                         points = $points, \
@@ -155,7 +163,7 @@ impl Database {
                         note = $note;";
         let mut response = self.db
             .query(sql)
-            .bind(("player", player_id))
+            .bind(("player", score.player.id))
             .bind(("game", game_id))
             .bind(("points", score.points))
             .bind(("note", score.note))

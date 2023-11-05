@@ -7,7 +7,7 @@ use nq_logic::{
         timestamp::Timestamp,
         api_links::*
     }, 
-    db_items::Player
+    db_items::*
 };
 use yew::{prelude::*, platform::spawn_local};
 use wasm_bindgen::prelude::*;
@@ -19,13 +19,13 @@ pub struct Props {
 
 pub struct BuzzerComp {
     name: String,
-    player: Option<Player>,
+    player: Option<Player<Id>>,
     #[allow(dead_code)]
     ws: WsHandler
 }
 
 pub enum Msg {
-    Refresh(Player),
+    Refresh(Player<Id>),
     GetPlayer,
 }
 
@@ -119,7 +119,7 @@ impl Component for BuzzerComp {
     }
 }
 
-fn send(date: js_sys::Date, player: &Player) -> Result<()> {
+fn send(date: js_sys::Date, player: &Player<Id>) -> Result<()> {
     let timestamp = date.to_iso_string().as_string()
         .ok_or(UIError::General("No Timestamp".to_string()))?;
 
@@ -170,7 +170,7 @@ fn vibrate() {
     }
 }
 
-async fn get_player(name: &str) -> Result<Player> {
+async fn get_player(name: &str) -> Result<Player<Id>> {
     get_game().await?
     .ok_or(UIError::General("No game selected".to_string()))?
     .players.iter()

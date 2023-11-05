@@ -92,7 +92,7 @@ impl Component for PlayerForm {
 
 }
 
-fn build_link(player: &Player) -> String {
+fn build_link(player: &Player<Id>) -> String {
     Link::Buzzer {
         name: player.name.clone(),
     }

@@ -2,16 +2,16 @@ use std::cmp::Ordering;
 
 use serde::{Deserialize, Serialize};
 
-use crate::db_items::Player;
+use crate::db_items::*;
 
 #[derive(Debug, Serialize, Deserialize, Clone, PartialEq, Eq)]
 pub struct Timestamp {
-    pub player: Player,
+    pub player: Player<Id>,
     pub timestamp: String,
 }
 
 impl Timestamp {
-    pub fn new(player: Player, timestamp: String) -> Self {
+    pub fn new(player: Player<Id>, timestamp: String) -> Self {
         Self { player, timestamp }
     }
 }
