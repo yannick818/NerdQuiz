@@ -33,15 +33,14 @@ impl NewPlayer {
     }
 }
 
-//TODO move to DB?
-impl<I> Player<I> {
-    pub fn set_id(self, id: String) -> ActivePlayer {
+impl<I: ToString> Player<I> {
+    pub fn convert_id(self) -> ActivePlayer {
         Player {
             name: self.name,
             color: self.color,
             sound: self.sound,
             order: self.order,
-            id,
+            id: self.id.to_string(),
         }
     }
 }
@@ -77,6 +76,21 @@ impl Game<NoId, Id> {
     }
 }
 
+impl<I: ToString> Game<I, I> {
+    pub fn convert_id(self) -> ActiveGame {
+        let players = self.players.into_iter().map(|player| {
+            player.convert_id()
+        }).collect();
+
+        Game {
+            name: self.name,
+            date: self.date,
+            players,
+            id: self.id.to_string(),
+        }
+    }
+}
+
 impl<I:Ord, PlayerId: Ord> PartialOrd for Game<I, PlayerId> {
     fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
         Some(self.cmp(other))
@@ -108,6 +122,19 @@ impl Score<NoId, Id> {
             note,
             time: String::default(), //gets overwritten from DB
             id: NoId,
+        }
+    }
+}
+
+impl<I: ToString> Score<I, I> {
+    pub fn convert_id(self) -> ActiveScore {
+        Score {
+            game: self.game.convert_id(),
+            player: self.player.convert_id(),
+            points: self.points,
+            note: self.note,
+            time: self.time,
+            id: self.id.to_string(),
         }
     }
 }

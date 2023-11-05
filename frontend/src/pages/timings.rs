@@ -12,6 +12,8 @@ use yew::{
     platform::spawn_local
 };
 
+//TODO remove update callbacks bcs of ws?
+
 pub struct TimingComp {
     timestamps: Vec<Timestamp>,
     #[allow(dead_code)]
