@@ -30,7 +30,7 @@ use crate::database::db_calls::*;
 #[clap(name = "server", about = "A server for our wasm project!")]
 struct Opt {
     /// set the log level
-    #[clap(short = 'l', long = "log", default_value = "debug")]
+    #[clap(short = 'l', long = "log", default_value = "Info")]
     log_level: String,
 
     // TODO macOS Firewall

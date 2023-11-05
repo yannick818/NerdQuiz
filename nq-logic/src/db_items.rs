@@ -1,16 +1,16 @@
-use std::{usize, marker::PhantomData};
-
 use serde::{Deserialize, Serialize};
-// use surrealdb::sql::Thing;
 
 
-//TODO add id to all structs? may be needed for edits
-
-#[derive(Default, Clone, Debug, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
-pub struct Id(String);
-#[derive(Default, Clone, Debug, Serialize, Deserialize)]
+pub type Id = String;
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct NoId;
 
+pub type NewPlayer = Player<NoId>;
+pub type NewGame = Game<NoId, Id>;
+pub type NewScore = Score<NoId, Id>;
+pub type ActivePlayer = Player<Id>;
+pub type ActiveGame = Game<Id, Id>;
+pub type ActiveScore = Score<Id, Id>;
 
 #[derive(Debug, Deserialize, Serialize, Clone, PartialEq, Eq)]
 pub struct Player<I> {
@@ -21,7 +21,7 @@ pub struct Player<I> {
     pub id: I,
 }
 
-impl Player<NoId> {
+impl NewPlayer {
     pub fn new(name: &str, color: &str, sound: &str, order: usize) -> Self {
         Self { 
             name: name.to_string(), 
@@ -33,14 +33,15 @@ impl Player<NoId> {
     }
 }
 
+//TODO move to DB?
 impl<I> Player<I> {
-    pub fn set_id(self, id: String) -> Player<Id> {
+    pub fn set_id(self, id: String) -> ActivePlayer {
         Player {
             name: self.name,
             color: self.color,
             sound: self.sound,
             order: self.order,
-            id: Id(id),
+            id,
         }
     }
 }
@@ -58,62 +59,66 @@ impl<I: Ord> Ord for Player<I> {
 }
 
 #[derive(Debug, Deserialize, Serialize, Clone, PartialEq, Eq)]
-pub struct Game {
+pub struct Game<GameId, PlayerId> {
     pub name: String,
     pub date: String,
-    pub players: Vec<Player<Id>>,
+    pub players: Vec<Player<PlayerId>>,
+    pub id: GameId,
 }
 
-impl Game {
-    pub fn new(name: String, players: Vec<Player<Id>>) -> Game {
+impl Game<NoId, Id> {
+    pub fn new(name: String, players: Vec<ActivePlayer>) -> Game<NoId, Id> {
         Game {
             name,
-            date: "".to_string(), //gets overwritten from DB
+            date: String::default(), //gets overwritten from DB
             players,
+            id: NoId,
         }
     }
 }
 
-impl PartialOrd for Game {
+impl<I:Ord, PlayerId: Ord> PartialOrd for Game<I, PlayerId> {
     fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
         Some(self.cmp(other))
     }
 }
 
-impl Ord for Game {
+impl<I:Ord, PlayerId: Ord> Ord for Game<I, PlayerId> {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
         self.date.cmp(&other.date)
     }
 }
 
 #[derive(Debug, Serialize, Deserialize, PartialEq, Eq, Clone)]
-pub struct Score {
-    pub game: Game,
-    pub player: Player<Id>,
+pub struct Score<ScoreId, InnerId> {
+    pub game: Game<InnerId, InnerId>,
+    pub player: Player<InnerId>,
     pub points: i32,
     pub time: String,
     pub note: String,
+    pub id: ScoreId,
 }
 
-impl Score {
-    pub fn new(game: Game, player: Player<Id>, points: i32, note: String) -> Score {
+impl Score<NoId, Id> {
+    pub fn new(game: ActiveGame, player: ActivePlayer, points: i32, note: String) -> Score<NoId, Id> {
         Score {
             game,
             player,
             points,
             note,
             time: String::default(), //gets overwritten from DB
+            id: NoId,
         }
     }
 }
 
-impl PartialOrd for Score {
+impl<I:Ord, InnerId: Ord> PartialOrd for Score<I, InnerId> {
     fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
         Some(self.cmp(other))
     }
 }
 
-impl Ord for Score {
+impl<I:Ord, InnerId: Ord> Ord for Score<I, InnerId> {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
         self.time.cmp(&other.time)
     }

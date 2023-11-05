@@ -14,13 +14,13 @@ use yew::{
 };
 
 pub struct PlayerForm {
-    game: Option<Game>,
+    game: Option<ActiveGame>,
     #[allow(dead_code)]
     ws: WsHandler
 }
 
 pub enum Msg {
-    Refresh(Option<Game>),
+    Refresh(Option<ActiveGame>),
     GetGame,
 }
 
@@ -92,7 +92,7 @@ impl Component for PlayerForm {
 
 }
 
-fn build_link(player: &Player<Id>) -> String {
+fn build_link(player: &ActivePlayer) -> String {
     Link::Buzzer {
         name: player.name.clone(),
     }

@@ -8,6 +8,8 @@ use tokio::sync::Mutex;
 use std::collections::HashSet;
 use once_cell::sync::Lazy;
 
+use crate::dbgfmt;
+
 type SocketList = Lazy<Mutex<Vec<WebSocket>>>;
 
 static TIMESTAMP_SOCKETS: SocketList = Lazy::new(|| Mutex::new(Vec::new()));
@@ -46,7 +48,7 @@ async fn notify(sockets: &SocketList, message: String) {
         match socket.send(Message::Text(message.clone())).await {
             Ok(_) => {},
             Err(e) => {
-                println!("Error sending message: {e:#?}");
+                dbgfmt!("Error sending message: {}", e);
                 to_remove.insert(i);
             }
         }

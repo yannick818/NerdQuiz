@@ -106,25 +106,25 @@ pub async fn del_timing(timestamp: Timestamp) -> Result<Response> {
 
 }
 
-pub async fn get_game() -> Result<Option<Game>> {
+pub async fn get_game() -> Result<Option<ActiveGame>> {
 
     reqwest::get(ApiLink::GetGame.abs_url())
     .await?
-    .json::<Option<Game>>()
+    .json()
     .await
 
 }
 
-pub async fn get_scores() -> Result<Vec<Score>> {
+pub async fn get_scores() -> Result<Vec<ActiveScore>> {
 
     reqwest::get(ApiLink::GetScores.abs_url())
     .await?
-    .json::<Vec<Score>>()
+    .json()
     .await
 
 }
 
-pub async fn add_score(score: Vec<Score>) -> Result<Response> {
+pub async fn add_score(score: Vec<Score<NoId, Id>>) -> Result<Response> {
 
     reqwest::Client::new()
     .post(ApiLink::AddScores.abs_url())

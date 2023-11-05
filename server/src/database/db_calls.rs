@@ -2,11 +2,11 @@ use std::sync::Arc;
 
 use axum::{response::IntoResponse, Json, extract::State, http::StatusCode};
 use nq_logic::db_items::*;
-use crate::{database::surreal_db::*, websocket::notify_score};
+use crate::{database::surreal_db::*, websocket::notify_score, dbgfmt};
 
 type DbWrapper = State<Arc<Database>>;
 
-async fn get_game(db: &Database) -> Option<Game> {
+async fn get_game(db: &Database) -> Option<ActiveGame> {
 
     match db.get_games().await {
         Ok(mut games) => {
@@ -20,7 +20,7 @@ async fn get_game(db: &Database) -> Option<Game> {
 
         },
         Err(err) => {
-            dbg!(err);
+            dbgfmt!("Get Game Error: {}",err);
             None
         }
     }
@@ -41,7 +41,7 @@ pub async fn get_scores(State(db): DbWrapper) -> impl IntoResponse {
             match db.get_scores(&game).await {
                 Ok(scores) => Json(scores),
                 Err(err) => {
-                    dbg!(format!("Get Scores Error: {err}"));
+                    dbgfmt!("Get Scores Error: {}",err);
                     Json(vec![])
                 }
             }
@@ -51,13 +51,13 @@ pub async fn get_scores(State(db): DbWrapper) -> impl IntoResponse {
 
 }
 
-pub async fn add_scores(State(db): DbWrapper, Json(scores): Json<Vec<Score>>) -> impl IntoResponse {
+pub async fn add_scores(State(db): DbWrapper, Json(scores): Json<Vec<NewScore>>) -> impl IntoResponse {
 
     for score in scores {
         match db.add_score(score).await {
             Ok(_) => (),
             Err(err) => {
-                eprintln!("Save Score Error: {err}");
+                dbgfmt!("Save Score Error: {}", err);
             }
         }
     }

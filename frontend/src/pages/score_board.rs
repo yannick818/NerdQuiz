@@ -18,8 +18,8 @@ use yew::{
 //TODO edit scores?
 
 pub struct ScoreComp {
-    game: Option<Game>,
-    scores: Vec<Score>,
+    game: Option<ActiveGame>,
+    scores: Vec<ActiveScore>,
     #[allow(dead_code)]
     ws: WsHandler,
     score_input: HashMap<PlayerName, HtmlInputElement>,
@@ -29,10 +29,10 @@ pub struct ScoreComp {
 type PlayerName = String;
 
 pub enum Msg {
-    UpdateScore((Option<Game>, Vec<Score>)),
+    UpdateScore((Option<ActiveGame>, Vec<ActiveScore>)),
     ScoreInput((PlayerName, HtmlInputElement)),
     NoteInput(HtmlInputElement),
-    DelScore(Score),
+    DelScore(ActiveScore),
     Refresh,
     Save,
 }
@@ -300,7 +300,7 @@ impl Component for ScoreComp {
 
 impl ScoreComp {
 
-    fn create_score(&mut self) -> Result<Vec<Score>> {
+    fn create_score(&mut self) -> Result<Vec<NewScore>> {
 
         let game = self.game.clone().ok_or(UIError::General("No active game".to_string()))?;
         let note = self.note_input.clone().map(|input| input.value()).unwrap_or_default();

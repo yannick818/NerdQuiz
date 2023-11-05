@@ -8,7 +8,6 @@ static TIMESTAMPS: Lazy<RwLock<Vec<Timestamp>>> = Lazy::new(|| RwLock::new(Vec::
 
 
 pub async fn add_timestamp(Json(payload): Json<Timestamp>) ->  impl IntoResponse {
-    println!("{payload:?}");
 
     let mut vec = TIMESTAMPS.write().await;
 

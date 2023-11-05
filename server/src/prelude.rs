@@ -9,5 +9,13 @@ pub enum BackendError {
     DbError(String)
 }
 
-
 pub type Result<T> = std::result::Result<T, BackendError>;
+
+#[macro_export]
+macro_rules! dbgfmt {
+    ($msg:expr, $($arg:expr),*) => {
+        {
+            dbg!(format!($msg, $($arg),*));
+        }
+    };
+}
