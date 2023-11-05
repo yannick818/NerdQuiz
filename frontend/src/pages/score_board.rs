@@ -8,7 +8,7 @@ use nq_logic::{
     db_items::*
 };
 use web_sys::HtmlInputElement;
-use std::collections::HashMap;
+use std::{collections::HashMap, cmp::Ordering};
 
 use yew::{
     prelude::*,
@@ -17,26 +17,23 @@ use yew::{
 
 //TODO fix on mobile
 //FIXME expanding background
-//TODO clear input after save
 //TODO delete/edit scores
-//TODO consume inputs on save
 
 pub struct ScoreComp {
     game: Option<Game>,
     scores: Vec<Score>,
     #[allow(dead_code)]
     ws: WsHandler,
-    score_input: HashMap<PlayerName, ScoreVal>,
-    note_input: String,
+    score_input: HashMap<PlayerName, HtmlInputElement>,
+    note_input: Option<HtmlInputElement>,
 }
 
 type PlayerName = String;
-type ScoreVal = String;
 
 pub enum Msg {
     UpdateScore((Option<Game>, Vec<Score>)),
-    ScoreInput((PlayerName, ScoreVal)),
-    NoteInput(String),
+    ScoreInput((PlayerName, HtmlInputElement)),
+    NoteInput(HtmlInputElement),
     Refresh,
     Save,
 }
@@ -52,7 +49,7 @@ impl Component for ScoreComp {
             scores: Vec::new(),
             ws: WsHandler::new(ApiLink::WSScore, ctx.link().callback(|_| Msg::Refresh)),
             score_input: HashMap::new(),
-            note_input: String::new(),
+            note_input: None,
         }
     }
 
@@ -74,7 +71,14 @@ impl Component for ScoreComp {
                 }
 
                 let mut vec: Vec<(&String, &i32)> = summery.iter().collect();
-                vec.sort_by(|a, b| a.1.cmp(b.1).reverse());
+                vec.sort_by(|a, b| {
+                    let cmp = a.1.cmp(b.1).reverse();
+                    if cmp == Ordering::Equal {
+                        a.0.cmp(b.0)
+                    } else {
+                        cmp
+                    }
+                });
 
                 //(place, sum)
                 let mut last = (usize::MIN, i32::MAX);
@@ -84,7 +88,7 @@ impl Component for ScoreComp {
                     let cb = ctx.link().callback(|msg| msg);
                     Callback::from(move |event :InputEvent| {
                         if let Some(input) = event.target_dyn_into::<HtmlInputElement>() {
-                            cb.emit(Msg::NoteInput(input.value()));
+                            cb.emit(Msg::NoteInput(input));
                         } else {
                             log("Failed Note Input");
                         }
@@ -134,7 +138,7 @@ impl Component for ScoreComp {
                                         let oninput = Callback::from(move |event :InputEvent| {
                                             if let Some(input) = event.target_dyn_into::<HtmlInputElement>() {
                                                 // log(&format!("Input: {:#?}", input.value()));
-                                                cb.emit(Msg::ScoreInput((name.clone(), input.value())));
+                                                cb.emit(Msg::ScoreInput((name.clone(), input)));
                                             } else {
                                                 log("Failed Player Score Input");
                                             }
@@ -244,12 +248,13 @@ impl Component for ScoreComp {
                 false
             }
             Msg::NoteInput(note) => {
-                self.note_input = note;
+                self.note_input = Some(note);
                 false
             }
             Msg::Save => {
 
                 match self.create_score() {
+
                     Ok(scores) => {
 
                         spawn_local(async move {
@@ -258,6 +263,10 @@ impl Component for ScoreComp {
                                 Err(err) => log(&format!("Add Score Error: {err}")),
                             }
                         });
+                        self.note_input.iter().for_each(|input| input.set_value(""));
+                        self.note_input = None;
+                        self.score_input.iter().for_each(|(_, input)| input.set_value(""));
+                        self.score_input.clear();
                         true
                     }
                     Err(err) => {
@@ -276,15 +285,28 @@ impl Component for ScoreComp {
 
 impl ScoreComp {
 
-    fn create_score(&self) -> Result<Vec<Score>> {
+    fn create_score(&mut self) -> Result<Vec<Score>> {
 
-        //TODO remove old vals?
         let game = self.game.clone().ok_or(UIError::General("No active game".to_string()))?;
+        let note = self.note_input.clone().map(|input| input.value()).unwrap_or_default();
 
-        self.score_input.iter().map(|(name, score)| {
-            let score = score.parse::<i32>()?;
+        self.score_input.iter()
+        .filter_map(|(name, input)| {
+
+            let score = input.value().parse::<i32>();
+            if score.clone().is_ok_and(|val| val != 0) {
+                Some((name, score))
+            } else {
+                None
+            }
+
+        })
+        .map(|(name, input)| {
+
+            let score = input?;
             let player = game.players.iter().find(|player| player.name.eq(name)).ok_or(UIError::General("Player not found".to_string()))?.clone();
-            Ok(Score::new(game.clone(), player, score, self.note_input.clone()))
+            Ok(Score::new(game.clone(), player, score, note.clone()))
+
         }).collect()
 
     }

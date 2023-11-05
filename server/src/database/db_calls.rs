@@ -2,7 +2,6 @@ use std::sync::Arc;
 
 use axum::{response::IntoResponse, Json, extract::State, http::StatusCode};
 use nq_logic::db_items::*;
-use tokio::sync::futures;
 use crate::{database::surreal_db::*, websocket::notify_score};
 
 type DbWrapper = State<Arc<Database>>;
