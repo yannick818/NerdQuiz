@@ -24,11 +24,15 @@ body {
 .hero-body {
     // justify-content: flex-start;
     flex-direction: column;
+    align-content: center;
+    flex-wrap: wrap;
 }
 
+//TODO edit image to be repeatable
 .nqBackground {
-    background: url('/images/NqBackground.png') center / cover; 
-    // padding-bottom: 50px
+    background-image: url('/images/NqBackground.png');
+    background-repeat: repeat;
+    // background- center / cover; 
 }
 
 .buttons {

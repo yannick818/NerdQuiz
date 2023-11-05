@@ -64,7 +64,7 @@ impl Ord for Game {
     }
 }
 
-#[derive(Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Serialize, Deserialize, PartialEq, Eq, Clone)]
 pub struct Score {
     pub game: Game,
     pub player: Player,

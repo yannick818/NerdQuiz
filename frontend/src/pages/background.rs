@@ -1,5 +1,7 @@
 use yew::prelude::*;
 
+//TODO Home Button
+
 pub fn add_background(child: Html, show_img: bool) -> Html {
     let img = if show_img {
         html! {

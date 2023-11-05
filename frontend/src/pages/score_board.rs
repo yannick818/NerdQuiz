@@ -15,9 +15,7 @@ use yew::{
     platform::spawn_local
 };
 
-//TODO fix on mobile
-//FIXME expanding background
-//TODO delete/edit scores
+//TODO edit scores?
 
 pub struct ScoreComp {
     game: Option<Game>,
@@ -34,6 +32,7 @@ pub enum Msg {
     UpdateScore((Option<Game>, Vec<Score>)),
     ScoreInput((PlayerName, HtmlInputElement)),
     NoteInput(HtmlInputElement),
+    DelScore(Score),
     Refresh,
     Save,
 }
@@ -70,11 +69,11 @@ impl Component for ScoreComp {
                     }
                 }
 
-                let mut vec: Vec<(&String, &i32)> = summery.iter().collect();
+                let mut vec: Vec<(String, i32)> = summery.into_iter().collect();
                 vec.sort_by(|a, b| {
-                    let cmp = a.1.cmp(b.1).reverse();
+                    let cmp = a.1.cmp(&b.1).reverse();
                     if cmp == Ordering::Equal {
-                        a.0.cmp(b.0)
+                        a.0.cmp(&b.0)
                     } else {
                         cmp
                     }
@@ -110,12 +109,12 @@ impl Component for ScoreComp {
                             <tbody>
                                 {
                                     vec.iter().enumerate().map(|(i, (name, sum))| {
-                                        let place = if **sum < last.1 {
+                                        let place = if *sum < last.1 {
                                             i+1
                                         } else {
                                             last.0
                                         };
-                                        last = (place, **sum);
+                                        last = (place, *sum);
                                         // log(&format!("Place:{} Sum:{}", last.0, last.1));
                                         html!{
                                             <tr>
@@ -177,17 +176,29 @@ impl Component for ScoreComp {
                                     <th>{"Score"}</th>
                                     <th>{"Time"}</th>
                                     <th>{"Note"}</th>
+                                    <th>{"Delete"}</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {
                                     self.scores.iter().map(|score| {
+                                        let onclick = {
+                                            let score = score.clone();
+                                            let cb = ctx.link().callback(Msg::DelScore);
+                                            Callback::from(move |_| {
+                                                cb.emit(score.clone());
+                                            })
+                                        };
+
                                         html!{
                                             <tr>
                                                 <td>{&score.player.name}</td>
                                                 <td>{&score.points}</td>
                                                 <td>{&score.time}</td>
                                                 <td>{&score.note}</td>
+                                                <td style={"text-align: center"}>
+                                                    <button class="delete" {onclick}></button>
+                                                </td>
                                             </tr>
                                         }
                                     }).collect::<Html>()
@@ -276,6 +287,10 @@ impl Component for ScoreComp {
                 }
 
             }
+            Msg::DelScore(score) => {
+                log("del score...");
+                false
+            },
         }
     }
 
