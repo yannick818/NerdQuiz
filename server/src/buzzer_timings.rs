@@ -1,14 +1,13 @@
 use tokio::sync::RwLock;
 use axum::{Json, response::IntoResponse, http::StatusCode};
 use nq_logic::logic::timestamp::Timestamp;
-use crate::websocket::notify;
+use crate::websocket::notify_timestamp;
 use once_cell::sync::Lazy;
 
 static TIMESTAMPS: Lazy<RwLock<Vec<Timestamp>>> = Lazy::new(|| RwLock::new(Vec::new()));
 
 
 pub async fn add_timestamp(Json(payload): Json<Timestamp>) ->  impl IntoResponse {
-    println!("{payload:?}");
 
     let mut vec = TIMESTAMPS.write().await;
 
@@ -27,7 +26,7 @@ pub async fn add_timestamp(Json(payload): Json<Timestamp>) ->  impl IntoResponse
     vec.sort();
 
     //TODO only notify if something changed
-    tokio::spawn(notify("timestamp added"));
+    notify_timestamp("timestamp added".to_string());
     StatusCode::OK
 }
 
@@ -40,7 +39,7 @@ pub async fn del_timestamp(Json(timestamp): Json<Timestamp>) -> impl IntoRespons
 
     vec.sort();
 
-    tokio::spawn(notify("timestamp removed"));
+    notify_timestamp("timestamp removed".to_string());
     StatusCode::OK
 }
 
@@ -48,7 +47,7 @@ pub async fn clear_timestamp() -> impl IntoResponse {
     let mut vec = TIMESTAMPS.write().await;
     vec.clear();
 
-    tokio::spawn(notify("timestamps cleared"));
+    notify_timestamp("timestamps cleared".to_string());
     StatusCode::OK
 }
 

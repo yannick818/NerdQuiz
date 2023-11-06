@@ -1,3 +1,5 @@
+use std::num::ParseIntError;
+
 use wasm_bindgen::JsValue;
 use web_sys::console;
 use thiserror::Error;
@@ -10,8 +12,11 @@ pub enum UIError {
     #[error("Error: {0}")]
     General(String),
 
-    #[error("ApiError: {0:?}")]
+    #[error("ApiError: {0}")]
     Api(#[from] ApiError),
+
+    #[error("ParseIntError: {0}")]
+    Parse(#[from] ParseIntError),
 }
 
 

@@ -22,12 +22,15 @@ mod prelude;
 use crate::prelude::*;
 use crate::database::db_calls::*;
 
+//TODO Organize imports plugin
+//TODO export router
+
 // Setup the command line interface with clap.
 #[derive(Parser, Debug)]
 #[clap(name = "server", about = "A server for our wasm project!")]
 struct Opt {
     /// set the log level
-    #[clap(short = 'l', long = "log", default_value = "debug")]
+    #[clap(short = 'l', long = "log", default_value = "Info")]
     log_level: String,
 
     // TODO macOS Firewall
@@ -63,8 +66,12 @@ async fn main() -> Result<()> {
         .route(ApiLink::GetTimestamp.rel_url(), get(get_timestamps))
         .route(ApiLink::DelTimestamp.rel_url(), post(del_timestamp))
         .route(ApiLink::ClearTimestamps.rel_url(), post(clear_timestamp))
-        .route(ApiLink::WSTimestamp.rel_url(), get(ws_handler))
+        .route(ApiLink::WSTimestamp.rel_url(), get(ws_handler_timestamps))
+        .route(ApiLink::WSScore.rel_url(), get(ws_handler_score))
         .route(ApiLink::GetGame.rel_url(), get( get_active_game).with_state(db.clone()))
+        .route(ApiLink::GetScores.rel_url(), get( get_scores).with_state(db.clone()))
+        .route(ApiLink::AddScores.rel_url(), post( add_scores).with_state(db.clone()))
+        .route(ApiLink::DelScore.rel_url(), post( del_score).with_state(db.clone()))
         .fallback_service(get(|req: Request<Body>| async move {
             let res = ServeDir::new(&opt.static_dir).oneshot(req).await.expect("serve dir is infallible");
             let status = res.status();

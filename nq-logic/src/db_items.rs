@@ -1,92 +1,151 @@
 use serde::{Deserialize, Serialize};
 
-//TODO test EQ
+
+pub type Id = String;
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct NoId;
+
+pub type NewPlayer = Player<NoId>;
+pub type NewGame = Game<NoId, Id>;
+pub type NewScore = Score<NoId, Id>;
+pub type ActivePlayer = Player<Id>;
+pub type ActiveGame = Game<Id, Id>;
+pub type ActiveScore = Score<Id, Id>;
+
 #[derive(Debug, Deserialize, Serialize, Clone, PartialEq, Eq)]
-pub struct Player {
+pub struct Player<I> {
     pub name: String,
     pub color: String,
-    pub sound: String //TODO path?
+    pub sound: String, //TODO path?
+    order: usize,
+    pub id: I,
 }
 
-impl Player {
-    pub fn new(name: &str, color: &str, sound: &str) -> Player {
-        Player { 
+impl NewPlayer {
+    pub fn new(name: &str, color: &str, sound: &str, order: usize) -> Self {
+        Self { 
             name: name.to_string(), 
             color: color.to_string(),
-            sound: sound.to_string()
+            sound: sound.to_string(),
+            order,
+            id: NoId,
         }
     }
 }
 
-impl PartialOrd for Player {
+impl<I: ToString> Player<I> {
+    pub fn convert_id(self) -> ActivePlayer {
+        Player {
+            name: self.name,
+            color: self.color,
+            sound: self.sound,
+            order: self.order,
+            id: self.id.to_string(),
+        }
+    }
+}
+
+impl<I: Ord> PartialOrd for Player<I> {
     fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
         Some(self.cmp(other))
     }
 }
 
-impl Ord for Player {
+impl<I: Ord> Ord for Player<I> {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
-        self.name.cmp(&other.name)
+        self.order.cmp(&other.order)
     }
 }
 
 #[derive(Debug, Deserialize, Serialize, Clone, PartialEq, Eq)]
-pub struct Game {
+pub struct Game<GameId, PlayerId> {
     pub name: String,
     pub date: String,
-    pub players: Vec<Player>,
+    pub players: Vec<Player<PlayerId>>,
+    pub id: GameId,
 }
 
-impl Game {
-    pub fn new(name: String, players: Vec<Player>) -> Game {
+impl Game<NoId, Id> {
+    pub fn new(name: String, players: Vec<ActivePlayer>) -> Game<NoId, Id> {
         Game {
             name,
-            date: "".to_string(), //gets overwritten from DB
+            date: String::default(), //gets overwritten from DB
             players,
+            id: NoId,
         }
     }
 }
 
-impl PartialOrd for Game {
+impl<I: ToString> Game<I, I> {
+    pub fn convert_id(self) -> ActiveGame {
+        let players = self.players.into_iter().map(|player| {
+            player.convert_id()
+        }).collect();
+
+        Game {
+            name: self.name,
+            date: self.date,
+            players,
+            id: self.id.to_string(),
+        }
+    }
+}
+
+impl<I:Ord, PlayerId: Ord> PartialOrd for Game<I, PlayerId> {
     fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
         Some(self.cmp(other))
     }
 }
 
-impl Ord for Game {
+impl<I:Ord, PlayerId: Ord> Ord for Game<I, PlayerId> {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
         self.date.cmp(&other.date)
     }
 }
 
-#[derive(Debug, Serialize, Deserialize, PartialEq, Eq)]
-pub struct Score {
-    pub game: Game,
-    pub player: Player,
+#[derive(Debug, Serialize, Deserialize, PartialEq, Eq, Clone)]
+pub struct Score<ScoreId, InnerId> {
+    pub game: Game<InnerId, InnerId>,
+    pub player: Player<InnerId>,
     pub points: i32,
     pub time: String,
-    pub note: String
+    pub note: String,
+    pub id: ScoreId,
 }
 
-impl Score {
-    pub fn new(game: Game, player: Player, points: i32, note: String) -> Score {
+impl Score<NoId, Id> {
+    pub fn new(game: ActiveGame, player: ActivePlayer, points: i32, note: String) -> Score<NoId, Id> {
         Score {
             game,
             player,
             points,
             note,
-            time: "".to_string(), //gets overwritten from DB
+            time: String::default(), //gets overwritten from DB
+            id: NoId,
         }
     }
 }
 
-impl PartialOrd for Score {
+impl<I: ToString> Score<I, I> {
+    pub fn convert_id(self) -> ActiveScore {
+        Score {
+            game: self.game.convert_id(),
+            player: self.player.convert_id(),
+            points: self.points,
+            note: self.note,
+            time: self.time,
+            id: self.id.to_string(),
+        }
+    }
+}
+
+impl<I:Ord, InnerId: Ord> PartialOrd for Score<I, InnerId> {
     fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
         Some(self.cmp(other))
     }
 }
 
-impl Ord for Score {
+impl<I:Ord, InnerId: Ord> Ord for Score<I, InnerId> {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
         self.time.cmp(&other.time)
     }

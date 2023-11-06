@@ -1,23 +1,21 @@
-use crate::prelude::*;
+use crate::{
+    prelude::*,
+    pages::background::add_background,
+    ws_handler::WsHandler
+};
 use nq_logic::logic::{
     timestamp::Timestamp,
     api_links::*,
 };
-use crate::pages::background::*;
 use yew::{
     prelude::*, 
     platform::spawn_local
 };
-use web_sys::WebSocket;
-use wasm_bindgen::{
-    closure::Closure,
-    JsValue,
-    JsCast
-};
 
 pub struct TimingComp {
     timestamps: Vec<Timestamp>,
-    ws: WebSocket
+    #[allow(dead_code)]
+    ws: WsHandler
 }
 
 pub enum Msg {
@@ -33,24 +31,12 @@ impl Component for TimingComp {
 
     fn create(ctx: &Context<Self>) -> Self {
         ctx.link().send_message(Msg::UpdateTable);
-        let comp = TimingComp {  
+        let update_cb = ctx.link().callback(|_| Msg::UpdateTable);
+
+        Self {  
             timestamps: Vec::new(), 
-            ws: WebSocket::new(&ApiLink::WSTimestamp.abs_url()).expect("Websocket not opened") 
-        };
-
-        let update_cb = ctx.link().callback(|msg: Msg| msg);
-
-        let on_message = Closure::wrap(Box::new(move |event: web_sys::MessageEvent| {
-            let data: JsValue = event.data();
-            log(&format!("WS Log: {data:?}"));
-            update_cb.emit(Msg::UpdateTable);
-
-        }) as Box<dyn FnMut(_)>);
-
-        comp.ws.set_onmessage(Some(on_message.as_ref().unchecked_ref()));
-        on_message.forget();
-        comp
-        
+            ws: WsHandler::new(ApiLink::WSTimestamp, update_cb) 
+        }
     }
 
     fn update(&mut self, ctx: &Context<Self>, msg: Self::Message) -> bool {
@@ -60,13 +46,10 @@ impl Component for TimingComp {
                 true
             }
             Msg::Clear => {
-                let callback = ctx.link().callback(|_| -> Self::Message { 
-                    Self::Message::UpdateTable
-                });
 
                 spawn_local(async move {
                     match clear_timings().await {  
-                        Ok(_) => callback.emit(()),
+                        Ok(_) => (),
                         Err(err) => log(&format!("Clear Timings Error: {err:?}")),
                     };
                 } );
@@ -87,13 +70,10 @@ impl Component for TimingComp {
                 false
             }
             Msg::Delete(timestamp) => {
-                let callback = ctx.link().callback(|_| -> Self::Message { 
-                    Self::Message::UpdateTable
-                });
 
                 spawn_local(async move {
                     match del_timing(timestamp).await {
-                        Ok(_) => callback.emit(()),
+                        Ok(_) => (),
                         Err(err) => log(&format!("DelTimingError: {err:?}")),
                     }
                 });
@@ -127,20 +107,21 @@ impl Component for TimingComp {
                 <tbody>
                     { self.timestamps.iter().map(move |ts| {
 
-                        let ts_del = ts.clone();
-                        let cb_del = callback.clone();
-                        let onclick = Callback::from(move |_| {
-                            cb_del.emit(Msg::Delete(ts_del.clone()));
-                        });
+                        let onclick = {
+                            let ts = ts.clone();
+                            let cb = callback.clone();
+                            Callback::from(move |_| {
+                                cb.emit(Msg::Delete(ts.clone()));
+                            })
+                        };
                         
                         html! {
                             <tr>
                                 <td>{&ts.player.name}</td>
                                 <td>{ts.timestamp.clone()}</td>
-                                <td>                
-                                    <button class="button"
+                                <td style="text-align: center">                
+                                    <button class="delete is-medium" style="vertical-align: text-top"
                                         {onclick}>
-                                        {"Delete"}
                                     </button>
                                 </td>
                             </tr>
@@ -152,7 +133,7 @@ impl Component for TimingComp {
             </table>
             </div>
         };
-        add_background(table)
+        add_background(table, true)
     }
 
 

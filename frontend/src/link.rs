@@ -14,7 +14,9 @@ pub enum Link {
     #[at("/nerdquiz/timings")]
     Timings,
     #[at("/nerdquiz/buzzerqueue")]
-    BuzzerQueue
+    BuzzerQueue,
+    #[at("/nerdquiz/scoreboard")]
+    ScoreBoard,
 }
 
 impl Link {

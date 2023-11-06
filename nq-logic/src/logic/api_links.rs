@@ -1,5 +1,5 @@
 use reqwest::Response;
-use crate::db_items::Game;
+use crate::db_items::*;
 use super::timestamp::Timestamp;
 pub use reqwest::Error;
 
@@ -21,7 +21,8 @@ pub enum ApiLink {
 
     GetGame,
 
-    AddScore,
+    GetScores,
+    AddScores,
     DelScore,
 
     WSTimestamp,
@@ -36,7 +37,8 @@ impl ApiLink {
             ApiLink::ClearTimestamps => HTTP,
             ApiLink::GetTimestamp => HTTP,
             ApiLink::DelTimestamp => HTTP,
-            ApiLink::AddScore => HTTP,
+            ApiLink::GetScores => HTTP,
+            ApiLink::AddScores => HTTP,
             ApiLink::DelScore => HTTP,
             ApiLink::GetGame => HTTP,
             ApiLink::WSTimestamp => WS,
@@ -51,10 +53,11 @@ impl ApiLink {
             ApiLink::GetTimestamp => "/api/timestamp/get",
             ApiLink::DelTimestamp => "/api/timestamp/delete",
             ApiLink::WSTimestamp => "/api/ws/timestamp",
-            ApiLink::AddScore => "/api/score/add",
+            ApiLink::AddScores => "/api/score/add",
             ApiLink::DelScore => "/api/score/delete",
             ApiLink::WSScore => "/api/ws/score",
             ApiLink::GetGame => "/api/game/get",
+            ApiLink::GetScores => "/api/score/get",
         }
     }
 
@@ -103,11 +106,40 @@ pub async fn del_timing(timestamp: Timestamp) -> Result<Response> {
 
 }
 
-pub async fn get_game() -> Result<Option<Game>> {
+pub async fn get_game() -> Result<Option<ActiveGame>> {
 
     reqwest::get(ApiLink::GetGame.abs_url())
     .await?
-    .json::<Option<Game>>()
+    .json()
+    .await
+
+}
+
+pub async fn get_scores() -> Result<Vec<ActiveScore>> {
+
+    reqwest::get(ApiLink::GetScores.abs_url())
+    .await?
+    .json()
+    .await
+
+}
+
+pub async fn add_score(score: Vec<NewScore>) -> Result<Response> {
+
+    reqwest::Client::new()
+    .post(ApiLink::AddScores.abs_url())
+    .json(&score)
+    .send()
+    .await
+
+}
+
+pub async fn del_score(score: ActiveScore) -> Result<Response> {
+
+    reqwest::Client::new()
+    .post(ApiLink::DelScore.abs_url())
+    .json(&score)
+    .send()
     .await
 
 }

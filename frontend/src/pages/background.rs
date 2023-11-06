@@ -1,13 +1,23 @@
 use yew::prelude::*;
 
-pub fn add_background(child: Html) -> Html {
+//TODO Home Button
+
+pub fn add_background(child: Html, show_img: bool) -> Html {
+    let img = if show_img {
+        html! {
+            <figure class="image">
+                <img src="/images/NqLogo.png" alt="NqLogo"/>
+            </figure>
+        }
+    } else {
+        html! {}
+    };
+
     html! {
 
         <section class="hero is-fullheight nqBackground">
             <dev class="hero-body">
-                <figure class="image">
-                    <img src="/images/NqLogo.png" alt="NqLogo"/>
-                </figure>
+                {img}
                 {child}
                 // <div></div>
                 // <div class="footer"></div>

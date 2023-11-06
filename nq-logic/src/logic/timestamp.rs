@@ -2,16 +2,16 @@ use std::cmp::Ordering;
 
 use serde::{Deserialize, Serialize};
 
-use crate::db_items::Player;
+use crate::db_items::*;
 
 #[derive(Debug, Serialize, Deserialize, Clone, PartialEq, Eq)]
 pub struct Timestamp {
-    pub player: Player,
+    pub player: ActivePlayer,
     pub timestamp: String,
 }
 
 impl Timestamp {
-    pub fn new(player: Player, timestamp: String) -> Self {
+    pub fn new(player: ActivePlayer, timestamp: String) -> Self {
         Self { player, timestamp }
     }
 }
@@ -25,7 +25,5 @@ impl PartialOrd for Timestamp {
 impl Ord for Timestamp {
     fn cmp(&self, other: &Self) -> Ordering {
        self.timestamp.cmp(&other.timestamp)
-        // println!("Ordering: {order:#?} {self:#?} {other:#?}");
-        // order
     }
 }

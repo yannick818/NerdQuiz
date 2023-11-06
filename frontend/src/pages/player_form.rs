@@ -1,19 +1,26 @@
-use crate::prelude::*;
-use nq_logic::logic::api_links::get_game;
-use yew::platform::spawn_local;
-use yew::prelude::*;
-use crate::link::Link;
-use crate::pages::background::*;
-use nq_logic::db_items::*;
+use crate::{
+    prelude::*,
+    ws_handler::WsHandler,
+    link::Link,
+    pages::background::*
+};
+use nq_logic::{
+    logic::api_links::*,
+    db_items::*
+};
+use yew::{
+    prelude::*,
+    platform::spawn_local
+};
 
 pub struct PlayerForm {
-    game: Option<Game>
+    game: Option<ActiveGame>,
+    #[allow(dead_code)]
+    ws: WsHandler
 }
 
-//TODO update DB WS?
-
 pub enum Msg {
-    Refresh(Option<Game>),
+    Refresh(Option<ActiveGame>),
     GetGame,
 }
 
@@ -25,6 +32,7 @@ impl Component for PlayerForm {
         ctx.link().send_message(Msg::GetGame);
         Self {
             game: None,
+            ws: WsHandler::new(ApiLink::WSScore, ctx.link().callback(|_| Msg::GetGame)),
         }
     }
 
@@ -55,7 +63,7 @@ impl Component for PlayerForm {
             }
         };
 
-        add_background(form)
+        add_background(form, true)
     }
 
     fn update(&mut self, ctx: &Context<Self>, msg: Self::Message) -> bool {
@@ -84,7 +92,7 @@ impl Component for PlayerForm {
 
 }
 
-fn build_link(player: &Player) -> String {
+fn build_link(player: &ActivePlayer) -> String {
     Link::Buzzer {
         name: player.name.clone(),
     }

@@ -1,9 +1,14 @@
-use crate::prelude::*;
-use nq_logic::{logic::{
-    timestamp::Timestamp,
-    api_links::*
-}, db_items::Player};
-use js_sys;
+use crate::{
+    prelude::*,
+    ws_handler::WsHandler
+};
+use nq_logic::{
+    logic::{
+        timestamp::Timestamp,
+        api_links::*
+    }, 
+    db_items::*
+};
 use yew::{prelude::*, platform::spawn_local};
 use wasm_bindgen::prelude::*;
 
@@ -12,15 +17,15 @@ pub struct Props {
     pub name: String,
 }
 
-//TODO update DB WS?
-
 pub struct BuzzerComp {
     name: String,
-    player: Option<Player>
+    player: Option<ActivePlayer>,
+    #[allow(dead_code)]
+    ws: WsHandler
 }
 
 pub enum Msg {
-    Refresh(Player),
+    Refresh(ActivePlayer),
     GetPlayer,
 }
 
@@ -30,9 +35,12 @@ impl Component for BuzzerComp {
 
     fn create(ctx: &Context<Self>) -> Self {
         ctx.link().send_message(Msg::GetPlayer);
+        let cb = ctx.link().callback(|_| Msg::GetPlayer);
+
         Self {
             name: ctx.props().name.clone(),
             player: None,
+            ws: WsHandler::new(ApiLink::WSScore, cb)
         }
     }
 
@@ -111,7 +119,7 @@ impl Component for BuzzerComp {
     }
 }
 
-fn send(date: js_sys::Date, player: &Player) -> Result<()> {
+fn send(date: js_sys::Date, player: &ActivePlayer) -> Result<()> {
     let timestamp = date.to_iso_string().as_string()
         .ok_or(UIError::General("No Timestamp".to_string()))?;
 
@@ -162,7 +170,7 @@ fn vibrate() {
     }
 }
 
-async fn get_player(name: &str) -> Result<Player> {
+async fn get_player(name: &str) -> Result<ActivePlayer> {
     get_game().await?
     .ok_or(UIError::General("No game selected".to_string()))?
     .players.iter()
