@@ -169,4 +169,15 @@ impl Database {
         Ok(scores)
     }
 
+    pub async fn del_score(&self, score: ActiveScore) -> Result<()> {
+        let sql = "DELETE $id";
+        self.db
+            .query(sql)
+            .bind(("id", thing(&score.id)?))
+            .await?
+            .check()?;
+
+        Ok(())
+    }
+
 }

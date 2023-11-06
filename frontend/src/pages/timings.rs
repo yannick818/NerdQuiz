@@ -12,8 +12,6 @@ use yew::{
     platform::spawn_local
 };
 
-//TODO remove update callbacks bcs of ws?
-
 pub struct TimingComp {
     timestamps: Vec<Timestamp>,
     #[allow(dead_code)]
@@ -48,13 +46,10 @@ impl Component for TimingComp {
                 true
             }
             Msg::Clear => {
-                let callback = ctx.link().callback(|_| -> Self::Message { 
-                    Self::Message::UpdateTable
-                });
 
                 spawn_local(async move {
                     match clear_timings().await {  
-                        Ok(_) => callback.emit(()),
+                        Ok(_) => (),
                         Err(err) => log(&format!("Clear Timings Error: {err:?}")),
                     };
                 } );
@@ -75,13 +70,10 @@ impl Component for TimingComp {
                 false
             }
             Msg::Delete(timestamp) => {
-                let callback = ctx.link().callback(|_| -> Self::Message { 
-                    Self::Message::UpdateTable
-                });
 
                 spawn_local(async move {
                     match del_timing(timestamp).await {
-                        Ok(_) => callback.emit(()),
+                        Ok(_) => (),
                         Err(err) => log(&format!("DelTimingError: {err:?}")),
                     }
                 });
@@ -127,10 +119,9 @@ impl Component for TimingComp {
                             <tr>
                                 <td>{&ts.player.name}</td>
                                 <td>{ts.timestamp.clone()}</td>
-                                <td>                
-                                    <button class="button"
+                                <td style="text-align: center">                
+                                    <button class="delete is-medium" style="vertical-align: text-top"
                                         {onclick}>
-                                        {"Delete"}
                                     </button>
                                 </td>
                             </tr>

@@ -48,7 +48,7 @@ async fn notify(sockets: &SocketList, message: String) {
         match socket.send(Message::Text(message.clone())).await {
             Ok(_) => {},
             Err(e) => {
-                dbgfmt!("Error sending message: {}", e);
+                dbgfmt!("Client disconnected: {}", e);
                 to_remove.insert(i);
             }
         }

@@ -124,10 +124,20 @@ pub async fn get_scores() -> Result<Vec<ActiveScore>> {
 
 }
 
-pub async fn add_score(score: Vec<Score<NoId, Id>>) -> Result<Response> {
+pub async fn add_score(score: Vec<NewScore>) -> Result<Response> {
 
     reqwest::Client::new()
     .post(ApiLink::AddScores.abs_url())
+    .json(&score)
+    .send()
+    .await
+
+}
+
+pub async fn del_score(score: ActiveScore) -> Result<Response> {
+
+    reqwest::Client::new()
+    .post(ApiLink::DelScore.abs_url())
     .json(&score)
     .send()
     .await

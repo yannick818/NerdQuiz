@@ -196,8 +196,8 @@ impl Component for ScoreComp {
                                                 <td>{&score.points}</td>
                                                 <td>{&score.time}</td>
                                                 <td>{&score.note}</td>
-                                                <td style={"text-align: center"}>
-                                                    <button class="delete" {onclick} style="vertical-align: text-top"></button>
+                                                <td style="text-align: center">
+                                                    <button class="delete is-medium" {onclick} style="vertical-align: text-top"></button>
                                                 </td>
                                             </tr>
                                         }
@@ -287,8 +287,13 @@ impl Component for ScoreComp {
                 }
 
             }
-            Msg::DelScore(score) => {
-                log("del score...");
+            Msg::DelScore(score ) => {
+                spawn_local(async move {
+                    match del_score(score).await {
+                        Ok(_) => (),
+                        Err(err) => log(&format!("Del Score Error: {err}")),
+                    }
+                });
                 false
             },
         }

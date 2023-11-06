@@ -66,3 +66,17 @@ pub async fn add_scores(State(db): DbWrapper, Json(scores): Json<Vec<NewScore>>)
 
     StatusCode::OK
 }
+
+pub async fn del_score(State(db): DbWrapper, Json(score): Json<ActiveScore>) -> impl IntoResponse {
+
+    match db.del_score(score).await {
+        Ok(_) => (),
+        Err(err) => {
+            dbgfmt!("Delete Score Error: {}", err);
+        }
+    }
+
+    notify_score("score deleted".to_string());
+
+    StatusCode::OK
+}

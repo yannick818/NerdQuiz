@@ -71,6 +71,7 @@ async fn main() -> Result<()> {
         .route(ApiLink::GetGame.rel_url(), get( get_active_game).with_state(db.clone()))
         .route(ApiLink::GetScores.rel_url(), get( get_scores).with_state(db.clone()))
         .route(ApiLink::AddScores.rel_url(), post( add_scores).with_state(db.clone()))
+        .route(ApiLink::DelScore.rel_url(), post( del_score).with_state(db.clone()))
         .fallback_service(get(|req: Request<Body>| async move {
             let res = ServeDir::new(&opt.static_dir).oneshot(req).await.expect("serve dir is infallible");
             let status = res.status();
