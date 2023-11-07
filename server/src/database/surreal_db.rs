@@ -9,6 +9,7 @@ use rand::prelude::*;
 //TODO cyclic backup
 //TODO schemafull tables
 //TODO use check insted of Record
+//TODO write deletes on console for delete accidents
 
 /* SurrealDB Notes
 FETCH must be named after field not table

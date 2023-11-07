@@ -16,7 +16,8 @@ pub type Result<T> = std::result::Result<T, BackendError>;
 macro_rules! dbgfmt {
     ($msg:expr, $($arg:expr),*) => {
         {
-            dbg!(format!($msg, $($arg),*));
+            dbg!();
+            eprintln!($msg, $($arg),*);
         }
     };
 }

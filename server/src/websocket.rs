@@ -5,7 +5,6 @@ use axum::{
     response::IntoResponse
 };
 use tokio::sync::Mutex;
-use std::collections::HashSet;
 use once_cell::sync::Lazy;
 
 use crate::dbgfmt;
@@ -43,17 +42,20 @@ pub fn notify_timestamp(message: String) {
 async fn notify(sockets: &SocketList, message: String) {
     let mut sockets = sockets.lock().await;
 
-    let mut to_remove = HashSet::new();
+    //alternative: use future::join_all 
+    let mut to_remove = Vec::new();
     for (i, socket) in sockets.iter_mut().enumerate() {
         match socket.send(Message::Text(message.clone())).await {
             Ok(_) => {},
             Err(e) => {
-                dbgfmt!("Client disconnected: {}", e);
-                to_remove.insert(i);
+                dbgfmt!("Client {} disconnected: {}",i,e);
+                to_remove.push(i);
             }
         }
     }
-    for i in to_remove {
+
+    //reverse order to not mess up indices
+    to_remove.into_iter().rev().for_each(|i| {
         sockets.remove(i);
-    }
+    });
 }
