@@ -127,8 +127,8 @@ impl Component for ScoreComp {
                                 }
                             </tbody>
                         </table>
-                        <div>
-                            <div class="field is-grouped">
+                        <div class="content">
+                            <div class="columns">
                                 {
                                     game.players.iter().map(|player| {  
 
@@ -144,28 +144,20 @@ impl Component for ScoreComp {
                                         });
 
                                         html!{
-                                            // <div class="control">
-                                                <div class="field">
-                                                    <label class="title is-5">{&player.name}</label>
-                                                    <div class="control">
-                                                        <input class="input" type="number" step="50" placeholder="0" {oninput}/>
-                                                    </div>
-                                                </div>
-                                            // </div>
+                                            <div class="column">
+                                                <label class="title is-5">{&player.name}</label>
+                                                <input class="input" type="number" step="50" placeholder="0" {oninput}/>
+                                            </div>
                                         }
                                     }).collect::<Html>()
                                 }
                             </div>
-                            <div class="field is-grouped">
-                                <div class="field">
-                                    <div class="control is-expanded">
-                                        <input class="input" type="text" placeholder="Note" oninput={onnote}/>
-                                    </div>
+                            <div class="columns is-centered">
+                                <div class="column is-half">
+                                    <input class="input" type="text" placeholder="Note" oninput={onnote}/>
                                 </div>
-                                <div class="field">
-                                    <div class="control">
-                                        <button class="button" onclick={onsave}>{"Save"}</button>
-                                    </div>
+                                <div class="column is-narrow">
+                                    <button class="button" onclick={onsave}>{"Save"}</button>
                                 </div>
                             </div>
                         </div>
