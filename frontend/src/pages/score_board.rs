@@ -97,7 +97,7 @@ impl Component for ScoreComp {
                 let container_style = "display: flex; flex-direction: column; align-items: center;";
                 let overview = html!{
                     <div class="container" style={container_style}>
-                        <h1 class="title">{&game.name}</h1>
+                        <h1 class="title is-1">{&game.name}</h1>
                         <table class="table">
                             <thead>
                                 <tr>
@@ -146,7 +146,7 @@ impl Component for ScoreComp {
                                         html!{
                                             // <div class="control">
                                                 <div class="field">
-                                                    <label class="label">{&player.name}</label>
+                                                    <label class="title is-5">{&player.name}</label>
                                                     <div class="control">
                                                         <input class="input" type="number" step="50" placeholder="0" {oninput}/>
                                                     </div>
