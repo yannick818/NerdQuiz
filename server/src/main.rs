@@ -22,7 +22,6 @@ mod prelude;
 use crate::prelude::*;
 use crate::database::db_calls::*;
 
-//TODO Organize imports plugin
 //TODO export router
 
 // Setup the command line interface with clap.

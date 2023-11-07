@@ -5,7 +5,7 @@ This is a browser app to play Nerd Quiz with friends
 ## Features
 
 - Buzzer & Timestamps
-- TODO Points
+- Scoreboard
 
 ## Challenges
 

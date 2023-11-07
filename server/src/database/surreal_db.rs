@@ -1,6 +1,5 @@
 use crate::{prelude::*, dbgfmt};
 use nq_logic::db_items::*;
-use serde::Deserialize;
 use surrealdb::engine::local::*;
 use surrealdb::Surreal;
 use surrealdb::sql::{thing, Thing};
@@ -8,18 +7,10 @@ use rand::prelude::*;
 
 //TODO cyclic backup
 //TODO schemafull tables
-//TODO use check insted of Record
-//TODO write deletes on console for delete accidents
 
 /* SurrealDB Notes
 FETCH must be named after field not table
  */
-
-#[derive(Debug, Deserialize)]
-struct Record {
-    #[allow(dead_code)]
-    id: Thing
-}
 
 pub struct Database {
     db: Surreal<Db>,
@@ -87,11 +78,14 @@ impl Database {
 
     pub async fn add_player(&self, player: NewPlayer) -> Result<()> {
         // TODO check if player already exists
-        let _: Vec<Record> = self.db
-            .create("player")
-            .content(player)
-            .await?;
-        // dbg!(record);
+        self.db.query("CREATE player SET name = $name, color = $color, sound = $sound, order = $order")
+            .bind(("name", &player.name))
+            .bind(("color", &player.color))
+            .bind(("sound", &player.sound))
+            .bind(("order", &player.order))
+            .await?
+            .check()?;
+
         Ok(())
     }
 
@@ -171,6 +165,8 @@ impl Database {
     }
 
     pub async fn del_score(&self, score: ActiveScore) -> Result<()> {
+        dbgfmt!("Delete Score: {} Points from {}. ({})", score.points, score.player.name, score.note);
+
         let sql = "DELETE $id";
         self.db
             .query(sql)
