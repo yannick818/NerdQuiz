@@ -27,6 +27,8 @@ pub enum ApiLink {
 
     WSTimestamp,
     WSScore,
+
+    SendLog,
 }
 
 impl ApiLink {
@@ -41,6 +43,7 @@ impl ApiLink {
             ApiLink::AddScores => HTTP,
             ApiLink::DelScore => HTTP,
             ApiLink::GetGame => HTTP,
+            ApiLink::SendLog => HTTP,
             ApiLink::WSTimestamp => WS,
             ApiLink::WSScore => WS,
         }
@@ -58,6 +61,7 @@ impl ApiLink {
             ApiLink::WSScore => "/api/ws/score",
             ApiLink::GetGame => "/api/game/get",
             ApiLink::GetScores => "/api/score/get",
+            ApiLink::SendLog => "/api/log",
         }
     }
 
@@ -142,6 +146,15 @@ pub async fn del_score(score: ActiveScore) -> Result<Response> {
     .send()
     .await
 
+}
+
+pub async fn send_log(log: String) -> Result<Response> {
+    
+    reqwest::Client::new()
+    .post(ApiLink::SendLog.abs_url())
+    .body(log)
+    .send()
+    .await
 }
 
 

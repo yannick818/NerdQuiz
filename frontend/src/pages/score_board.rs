@@ -66,7 +66,7 @@ impl Component for ScoreComp {
                         Some(sum) => {
                             *sum += score.points;
                         }
-                        None => log(&format!("Player {} not found", &score.player.name)),
+                        None => error!("Player {} not found", &score.player.name),
                     }
                 }
 
@@ -90,7 +90,7 @@ impl Component for ScoreComp {
                         if let Some(input) = event.target_dyn_into::<HtmlInputElement>() {
                             cb.emit(Msg::NoteInput(input));
                         } else {
-                            log("Failed Note Input");
+                            error!("Failed Note Input");
                         }
                     })
                 };
@@ -140,7 +140,7 @@ impl Component for ScoreComp {
                                                 // log(&format!("Input: {:#?}", input.value()));
                                                 cb.emit(Msg::ScoreInput((name.clone(), input)));
                                             } else {
-                                                log("Failed Player Score Input");
+                                                error!("Failed Player Score Input");
                                             }
                                         });
 
@@ -234,13 +234,13 @@ impl Component for ScoreComp {
                             match get_scores().await {
                                 Ok(scores) => callback.emit(Msg::UpdateScore((game, scores))),
                                 Err(err) => {
-                                    log(&format!("Get Scores: {err:?}"));
+                                    error!("Get Scores: {err}");
                                     callback.emit(Msg::Refresh);
                                 }
                             }
                         }
                         Err(err) => {
-                            log(&format!("Get Game : {err:?}"));
+                            error!("Get Game : {err}");
                             callback.emit(Msg::Refresh);
                         }
                     };
@@ -264,7 +264,7 @@ impl Component for ScoreComp {
                         spawn_local(async move {
                             match add_score(scores).await {
                                 Ok(_) => (),
-                                Err(err) => log(&format!("Add Score Error: {err}")),
+                                Err(err) => error!("Add Score Error: {err}"),
                             }
                         });
                         self.note_input.iter().for_each(|input| input.set_value(""));
@@ -274,7 +274,7 @@ impl Component for ScoreComp {
                         true
                     }
                     Err(err) => {
-                        log(&format!("Create Score Error: {err:?}"));
+                        error!("Create Score Error: {err}");
                         false
                     }
                 }
@@ -284,7 +284,7 @@ impl Component for ScoreComp {
                 spawn_local(async move {
                     match del_score(score).await {
                         Ok(_) => (),
-                        Err(err) => log(&format!("Del Score Error: {err}")),
+                        Err(err) => error!("Del Score Error: {err}"),
                     }
                 });
                 false

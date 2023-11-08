@@ -58,6 +58,9 @@ pub async fn start_server(db: Arc<Database>) -> Result<()> {
         .route(
             ApiLink::DelScore.rel_url(),
              post( del_score).with_state(db.clone()))
+        .route(
+            ApiLink::SendLog.rel_url(),
+             post( frontend_log))
         .fallback_service(get(|req: Request<Body>| async move {
             let res = ServeDir::new(DEFAULT_STATIC_DIR).oneshot(req).await.expect("serve dir is infallible");
             let status = res.status();
@@ -71,7 +74,7 @@ pub async fn start_server(db: Arc<Database>) -> Result<()> {
                         .await
                         .map(|index_content| (StatusCode::OK, Html(index_content)).into_response())
                         .unwrap_or_else(|err| {
-                            dbgfmt!("index.html not found: {}", err);
+                            error!("index.html not found: {}", err);
                             (StatusCode::INTERNAL_SERVER_ERROR, "index.html not found")
                                 .into_response()
                         })
@@ -88,7 +91,7 @@ pub async fn start_server(db: Arc<Database>) -> Result<()> {
         IpAddr::from_str("0.0.0.0").expect("IP should be correct"), 8080,
     ));
 
-    println!("\nlistening on http://{}", sock_addr);
+    tracing::info!("listening on http://{}", sock_addr);
 
     axum::Server::bind(&sock_addr)
         .serve(app.into_make_service())
@@ -96,4 +99,9 @@ pub async fn start_server(db: Arc<Database>) -> Result<()> {
         .expect("Server should bind");
 
     Ok(())
+}
+
+async fn frontend_log(log: String) -> impl IntoResponse {
+    error!("Frontend Error: {}", log);
+    StatusCode::OK
 }

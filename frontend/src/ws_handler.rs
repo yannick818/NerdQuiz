@@ -16,7 +16,7 @@ impl WsHandler {
 
         let on_message = Closure::wrap(Box::new(move |event: web_sys::MessageEvent| {
             let data = event.data();
-            log(&format!("WS Log: {data:?}"));
+            info!("WS Log: {data:?}");
             callback.emit(());
 
         }) as Box<dyn FnMut(_)>);

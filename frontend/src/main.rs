@@ -30,11 +30,8 @@ fn App() -> Html {
     }
 }
 
-//TODO Ping for disconnect view?
-
 fn main() {
-    //TODO Send log to server, also remove printlns and errors not as formated...
-    wasm_logger::init(wasm_logger::Config::new(log::Level::Trace));
-    console_error_panic_hook::set_once();
+    console_log::init_with_level(log::Level::Trace).expect("Failed to initialize logging");
+    std::panic::set_hook(Box::new(prelude::hook));
     yew::Renderer::<App>::new().render();
 }

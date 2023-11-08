@@ -1,5 +1,5 @@
 use thiserror::Error;
-pub use crate::dbgfmt;
+pub use crate::error;
 
 #[derive(Error, Debug)]
 pub enum BackendError {
@@ -14,7 +14,7 @@ pub enum BackendError {
 pub type Result<T> = std::result::Result<T, BackendError>;
 
 #[macro_export]
-macro_rules! dbgfmt {
+macro_rules! error {
     ($msg:expr, $($arg:expr),*) => {
         {
             dbg!();

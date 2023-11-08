@@ -7,7 +7,7 @@ use axum::{
 use tokio::sync::Mutex;
 use once_cell::sync::Lazy;
 
-use crate::dbgfmt;
+use crate::prelude::*;
 
 type SocketList = Lazy<Mutex<Vec<WebSocket>>>;
 
@@ -48,7 +48,7 @@ async fn notify(sockets: &SocketList, message: String) {
         match socket.send(Message::Text(message.clone())).await {
             Ok(_) => {},
             Err(e) => {
-                dbgfmt!("Client {} disconnected: {}",i,e);
+                error!("Client {} disconnected: {}",i,e);
                 to_remove.push(i);
             }
         }

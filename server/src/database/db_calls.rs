@@ -2,7 +2,8 @@ use std::sync::Arc;
 
 use axum::{response::IntoResponse, Json, extract::State, http::StatusCode};
 use nq_logic::db_items::*;
-use crate::{database::surreal_db::*, websocket::notify_score, dbgfmt};
+use crate::prelude::*;
+use crate::{database::surreal_db::*, websocket::notify_score};
 
 type DbWrapper = State<Arc<Database>>;
 
@@ -20,7 +21,7 @@ async fn get_game(db: &Database) -> Option<ActiveGame> {
 
         },
         Err(err) => {
-            dbgfmt!("Get Game Error: {}",err);
+            error!("Get Game Error: {}",err);
             None
         }
     }
@@ -41,7 +42,7 @@ pub async fn get_scores(State(db): DbWrapper) -> impl IntoResponse {
             match db.get_scores(&game).await {
                 Ok(scores) => Json(scores),
                 Err(err) => {
-                    dbgfmt!("Get Scores Error: {}",err);
+                    error!("Get Scores Error: {}",err);
                     Json(vec![])
                 }
             }
@@ -57,7 +58,7 @@ pub async fn add_scores(State(db): DbWrapper, Json(scores): Json<Vec<NewScore>>)
         match db.add_score(score).await {
             Ok(_) => (),
             Err(err) => {
-                dbgfmt!("Save Score Error: {}", err);
+                error!("Save Score Error: {}", err);
             }
         }
     }
@@ -72,7 +73,7 @@ pub async fn del_score(State(db): DbWrapper, Json(score): Json<ActiveScore>) -> 
     match db.del_score(score).await {
         Ok(_) => (),
         Err(err) => {
-            dbgfmt!("Delete Score Error: {}", err);
+            error!("Delete Score Error: {}", err);
         }
     }
 

@@ -51,7 +51,7 @@ impl Component for BuzzerQueueComp {
                 spawn_local(async move {
                     match get_timestamps().await {
                         Ok(vec) => callback.emit(vec),
-                        Err(err) => log(&format!("Get Timestamps: {err}")),
+                        Err(err) => error!("Get Timestamps: {}", err),
                     };
                 });
                 false

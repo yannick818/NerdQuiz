@@ -59,8 +59,8 @@ impl Component for BuzzerComp {
                     vibrate();
         
                     match send(timestamp, &player) {
-                        Ok(_) => log(&format!("Send Timestamp: {print_ts:?}")),
-                        Err(err) => log(&format!("Send Timestamp: {err:?}")),
+                        Ok(_) => info!("Send Timestamp: {print_ts:?}"),
+                        Err(err) => error!("Send Timestamp: {err}"),
                     };
         
                 });
@@ -107,7 +107,7 @@ impl Component for BuzzerComp {
                     match get_player(&name).await {
                         Ok(player) => callback.emit(Msg::Refresh(player)),
                         Err(err) => {
-                            log(&format!("Get Player Error: {err:?}"));
+                            error!("Get Player Error: {err}");
                             callback.emit(Msg::GetPlayer);
                         }
                     }
@@ -128,7 +128,7 @@ fn send(date: js_sys::Date, player: &ActivePlayer) -> Result<()> {
 
         match add_timestamp(timestamp).await {
             Ok(_) => (),
-            Err(err) =>log(&format!("Err Timestamp: {err:?}")),
+            Err(err) =>error!("Err Send Timestamp: {err}"),
         }
 
     });
@@ -143,14 +143,14 @@ fn play_audio(sound: &str) {
         Ok(promise) => {
             let on_fulfill = Closure::wrap(Box::new(move |result| {
                 // Log the result of the promise
-                log(&format!("Audio OK: {result:?}"));
+                info!("Audio OK: {result:?}");
             }) as Box<dyn FnMut(JsValue)>);
         
             let _ = promise.then(&on_fulfill);
             on_fulfill.forget();
 
         },
-        Err(err) => log(&format!("Audio Error: {err:?}")),
+        Err(err) => error!("Audio Error: {err:?}"),
     }
 }
 
@@ -163,10 +163,10 @@ fn vibrate() {
             let can_vibrate = navigator.has_own_property(&JsValue::from_str("vibrate"));
             if can_vibrate {
                 let vibration = navigator.vibrate_with_duration(1000);
-                log(&format!("Vibration: {vibration}"));
+                info!("Vibration: {}", vibration);
             }
         },
-        None => log("Window Error"),
+        None => error!("No Window"),
     }
 }
 

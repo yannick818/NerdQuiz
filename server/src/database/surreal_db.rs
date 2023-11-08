@@ -1,4 +1,4 @@
-use crate::{prelude::*, dbgfmt};
+use crate::prelude::*;
 use nq_logic::db_items::*;
 use surrealdb::engine::local::*;
 use surrealdb::Surreal;
@@ -71,7 +71,7 @@ impl Database {
         match test_db(&db).await {
             Ok(_) => (),
             Err(err) => {
-                dbgfmt!("DB init error: {}", err);
+                error!("DB init error: {}", err);
             }
         };
         Ok(db)
@@ -166,7 +166,7 @@ impl Database {
     }
 
     pub async fn del_score(&self, score: ActiveScore) -> Result<()> {
-        dbgfmt!("Delete Score: {} Points from {}. ({})", score.points, score.player.name, score.note);
+        tracing::info!("Delete Score: {} Points from {}. ({})", score.points, score.player.name, score.note);
 
         let sql = "DELETE $id";
         self.db
