@@ -16,10 +16,11 @@ use tower_http::trace::TraceLayer;
 
 use nq_logic::logic::api_links::ApiLink;
 
+
+use crate::prelude::*;
 use crate::buzzer_timings::*;
 use crate::websocket::*;
 use crate::database::surreal_db::*;
-use crate::prelude::*;
 use crate::database::db_calls::*;
 
 const DEFAULT_STATIC_DIR: &str = "dist";
@@ -70,7 +71,7 @@ pub async fn start_server(db: Arc<Database>) -> Result<()> {
                         .await
                         .map(|index_content| (StatusCode::OK, Html(index_content)).into_response())
                         .unwrap_or_else(|err| {
-                            tracing::error!("index.html not found: {err:#?}");
+                            dbgfmt!("index.html not found: {}", err);
                             (StatusCode::INTERNAL_SERVER_ERROR, "index.html not found")
                                 .into_response()
                         })
@@ -87,7 +88,7 @@ pub async fn start_server(db: Arc<Database>) -> Result<()> {
         IpAddr::from_str("0.0.0.0").expect("IP should be correct"), 8080,
     ));
 
-    tracing::info!("listening on http://{}", sock_addr);
+    println!("\nlistening on http://{}", sock_addr);
 
     axum::Server::bind(&sock_addr)
         .serve(app.into_make_service())

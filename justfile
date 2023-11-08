@@ -12,3 +12,4 @@ watch: build
 run: build
     cargo run
 
+# TODO release build

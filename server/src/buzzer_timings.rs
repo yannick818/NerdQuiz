@@ -7,11 +7,13 @@ use once_cell::sync::Lazy;
 static TIMESTAMPS: Lazy<RwLock<Vec<Timestamp>>> = Lazy::new(|| RwLock::new(Vec::new()));
 
 
-pub async fn add_timestamp(Json(payload): Json<Timestamp>) ->  impl IntoResponse {
+pub async fn add_timestamp(Json(timestamp): Json<Timestamp>) ->  impl IntoResponse {
 
     let mut vec = TIMESTAMPS.write().await;
 
-    vec.push(payload);
+    let last_vec = vec.clone();
+
+    vec.push(timestamp);
     let mut best_vec: Vec<Timestamp> = vec![];
 
     vec.sort();
@@ -25,8 +27,10 @@ pub async fn add_timestamp(Json(payload): Json<Timestamp>) ->  impl IntoResponse
     vec.append(&mut best_vec);
     vec.sort();
 
-    //TODO only notify if something changed
-    notify_timestamp("timestamp added".to_string());
+    if last_vec != vec.clone() {
+        notify_timestamp("timestamp added".to_string());
+    }
+
     StatusCode::OK
 }
 

@@ -78,7 +78,7 @@ impl Database {
     }
 
     pub async fn add_player(&self, player: NewPlayer) -> Result<()> {
-        // TODO check if player already exists
+
         self.db.query("CREATE player SET name = $name, color = $color, sound = $sound, order = $order")
             .bind(("name", &player.name))
             .bind(("color", &player.color))

@@ -1,4 +1,5 @@
 use thiserror::Error;
+pub use crate::dbgfmt;
 
 #[derive(Error, Debug)]
 pub enum BackendError {
@@ -17,7 +18,7 @@ macro_rules! dbgfmt {
     ($msg:expr, $($arg:expr),*) => {
         {
             dbg!();
-            eprintln!($msg, $($arg),*);
+            tracing::error!($msg, $($arg),*);
         }
     };
 }
