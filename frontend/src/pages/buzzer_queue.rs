@@ -51,7 +51,7 @@ impl Component for BuzzerQueueComp {
                 spawn_local(async move {
                     match get_timestamps().await {
                         Ok(vec) => callback.emit(vec),
-                        Err(err) => log(&format!("Get Timestamps: {err:?}")),
+                        Err(err) => log(&format!("Get Timestamps: {err}")),
                     };
                 });
                 false
@@ -62,7 +62,6 @@ impl Component for BuzzerQueueComp {
 
 
     fn view(&self, _ctx: &Context<Self>) -> Html {
-        
 
         let first = self.timestamps.first().map_or(
             html! {

@@ -5,8 +5,9 @@ use surrealdb::Surreal;
 use surrealdb::sql::{thing, Thing};
 use rand::prelude::*;
 
-//TODO cyclic backup
+//TODO cyclic backup, trigger on change
 //TODO schemafull tables
+//TODO DB UI (web)
 
 /* SurrealDB Notes
 FETCH must be named after field not table

@@ -6,3 +6,6 @@ members = [
   "nq-logic"
 ]
 default-members = ["server"]
+
+
+# TODO check dependencies

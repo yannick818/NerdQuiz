@@ -16,6 +16,7 @@ use yew::{
 };
 
 //TODO edit scores?
+//TODO save on enter
 
 pub struct ScoreComp {
     game: Option<ActiveGame>,
