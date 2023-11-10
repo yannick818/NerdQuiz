@@ -38,6 +38,9 @@ pub async fn start_server(db: Arc<Database>) -> Result<()> {
             ApiLink::DelTimestamp.rel_url(), 
             post(del_timestamp))
         .route(
+            ApiLink::DelTimestampPlayer.rel_url(), 
+            post(del_timestamp_player))
+        .route(
             ApiLink::ClearTimestamps.rel_url(), 
             post(clear_timestamp))
         .route(

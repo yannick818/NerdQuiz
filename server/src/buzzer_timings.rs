@@ -47,6 +47,27 @@ pub async fn del_timestamp(Json(timestamp): Json<Timestamp>) -> impl IntoRespons
     StatusCode::OK
 }
 
+pub async fn del_timestamp_player(name: String) -> impl IntoResponse {
+    let mut vec = TIMESTAMPS.write().await;
+
+    let mut to_delete = Vec::new();
+    for (index, ts) in vec.iter().enumerate() {
+        if ts.player.name == name {
+            to_delete.push(index);
+        }
+    }
+
+    //reverse order to not mess up indices
+    for index in to_delete.into_iter().rev() {
+        vec.remove(index);
+    }
+
+    vec.sort();
+
+    notify_timestamp("player removed timestamp".to_string());
+    StatusCode::OK
+}
+
 pub async fn clear_timestamp() -> impl IntoResponse {
     let mut vec = TIMESTAMPS.write().await;
     vec.clear();

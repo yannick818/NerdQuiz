@@ -18,6 +18,7 @@ pub enum ApiLink {
     ClearTimestamps, //Deletes all Timestamps
     GetTimestamp,
     DelTimestamp, //Deletes one Timestamp
+    DelTimestampPlayer, //Deletes all Timestamps of one Player
 
     GetGame,
 
@@ -44,6 +45,7 @@ impl ApiLink {
             ApiLink::DelScore => HTTP,
             ApiLink::GetGame => HTTP,
             ApiLink::SendLog => HTTP,
+            ApiLink::DelTimestampPlayer => HTTP,
             ApiLink::WSTimestamp => WS,
             ApiLink::WSScore => WS,
         }
@@ -62,6 +64,7 @@ impl ApiLink {
             ApiLink::GetGame => "/api/game/get",
             ApiLink::GetScores => "/api/score/get",
             ApiLink::SendLog => "/api/log",
+            ApiLink::DelTimestampPlayer => "/api/timestamp/delete-player",
         }
     }
 
@@ -155,6 +158,16 @@ pub async fn send_log(log: String) -> Result<Response> {
     .body(log)
     .send()
     .await
+}
+
+pub async fn del_timestamp_player(player: String) -> Result<Response> {
+
+    reqwest::Client::new()
+    .post(ApiLink::DelTimestampPlayer.abs_url())
+    .body(player)
+    .send()
+    .await
+
 }
 
 
