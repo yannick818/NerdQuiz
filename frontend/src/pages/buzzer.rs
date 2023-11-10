@@ -74,12 +74,17 @@ impl Component for BuzzerComp {
 
                 let onclick = ctx.link().callback(|_| Msg::DeleteTimestamp);
         
-                //TODO click animation of delete button?
+                //TODO click animation of delete button? or a message
                 html! {
                     <div>
                         <div style="position: absolute; z-index: 1; width: 100%; margin-top: 0.5rem">
                             <div style="display: flex; color: white; flex-direction: row; justify-content: space-around;">
-                                <label class="label" style="color: white">{ name }</label>
+                                <span class="icon-text">
+                                    <span class="icon">
+                                        <img src="icons/person.svg"/>
+                                    </span>
+                                    <span>{name}</span>
+                                </span>
                                 <span class="icon-text" {onclick}>
                                     <span class="icon">
                                         <img src="icons/delete.svg"/>

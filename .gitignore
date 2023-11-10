@@ -12,3 +12,4 @@ Cargo.lock
 dist/
 /frontend/bulma
 /database
+.VSCodeCounter
