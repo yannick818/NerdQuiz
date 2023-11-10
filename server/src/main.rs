@@ -13,16 +13,18 @@ use server::start_server;
 
 #[tokio::main]
 async fn main() -> Result<()> {
-    //TODO DB Path
-    let db = Arc::new(Database::new("db").await?);
-
+    
     // Setup logging & RUST_LOG from args
+    let level = tracing::Level::INFO;
     if std::env::var("RUST_LOG").is_err() {
-        std::env::set_var("RUST_LOG", format!("{},hyper=info,mio=info", "Info"))
+        std::env::set_var("RUST_LOG", format!("{},hyper=info,mio=info", level.as_str()))
     }
-
+    
     // enable console logging
     tracing_subscriber::fmt::init();
+    
+    //TODO DB Path
+    let db = Arc::new(Database::new("db").await?);
 
     start_server(db).await?;
 

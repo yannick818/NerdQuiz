@@ -16,7 +16,6 @@ use yew::{
 };
 
 //TODO edit scores?
-//TODO save on enter
 
 pub struct ScoreComp {
     game: Option<ActiveGame>,
@@ -84,6 +83,14 @@ impl Component for ScoreComp {
                 let mut last = (usize::MIN, i32::MAX);
 
                 let onsave = ctx.link().callback(|_| Msg::Save);
+                let onkeyup = {
+                    let cb =  ctx.link().callback(|_| Msg::Save);
+                    Callback::from(move |event :KeyboardEvent| {
+                        if event.key() == "Enter" {
+                            cb.emit(());
+                        }
+                    })
+                };
                 let onnote = {
                     let cb = ctx.link().callback(|msg| msg);
                     Callback::from(move |event :InputEvent| {
@@ -147,7 +154,8 @@ impl Component for ScoreComp {
                                         html!{
                                             <div class="column">
                                                 <label class="title is-5">{&player.name}</label>
-                                                <input class="input" type="number" step="50" placeholder="0" {oninput}/>
+                                                <input class="input" type="number" step="50" placeholder="0" 
+                                                    {oninput} onkeyup={onkeyup.clone()}/>
                                             </div>
                                         }
                                     }).collect::<Html>()
@@ -261,12 +269,15 @@ impl Component for ScoreComp {
 
                     Ok(scores) => {
 
-                        spawn_local(async move {
-                            match add_score(scores).await {
-                                Ok(_) => (),
-                                Err(err) => error!("Add Score Error: {err}"),
-                            }
-                        });
+                        // info!("Scores: {:#?}", scores);
+                        if !scores.is_empty() {
+                            spawn_local(async move {
+                                match add_score(scores).await {
+                                    Ok(_) => (),
+                                    Err(err) => error!("Add Score Error: {err}"),
+                                }
+                            });
+                        }
                         self.note_input.iter().for_each(|input| input.set_value(""));
                         self.note_input = None;
                         self.score_input.iter().for_each(|(_, input)| input.set_value(""));

@@ -166,7 +166,7 @@ impl Database {
     }
 
     pub async fn del_score(&self, score: ActiveScore) -> Result<()> {
-        tracing::info!("Delete Score: {} Points from {}. ({})", score.points, score.player.name, score.note);
+        info!("Delete Score: {} Points from {}. ({})", score.points, score.player.name, score.note);
 
         let sql = "DELETE $id";
         self.db

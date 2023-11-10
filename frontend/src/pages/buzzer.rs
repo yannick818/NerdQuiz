@@ -12,6 +12,8 @@ use nq_logic::{
 use yew::{prelude::*, platform::spawn_local};
 use wasm_bindgen::prelude::*;
 
+//TODO Delete own timestamp
+
 #[derive(Properties, PartialEq, Clone)]
 pub struct Props {
     pub name: String,
