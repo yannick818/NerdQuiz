@@ -17,6 +17,8 @@ pub enum Link {
     BuzzerQueue,
     #[at("/nerdquiz/scoreboard")]
     ScoreBoard,
+    #[at("/nerdquiz/statistics")]
+    Statistics,
 }
 
 impl Link {

@@ -32,7 +32,8 @@ What I want to learn or get in touch with:
 - Statistics
   - KD rate (also by category)
   - Point graph
-- Screenshots or Video
+- Screenshots or Video for the readme
 - Online features / docker
 - ABCD Buzzer
 - Note submit
+- Consider native web frameworks like leptos

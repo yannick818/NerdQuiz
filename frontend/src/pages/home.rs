@@ -13,7 +13,7 @@ struct Selection {
 #[function_component]
 pub fn HomeComp() -> Html {
 
-    let links: [Selection; 4] = [
+    let links: [Selection; 5] = [
         Selection {
             path: Link::PlayerForm,
             name: "Buzzer",
@@ -32,6 +32,11 @@ pub fn HomeComp() -> Html {
         Selection {
             path: Link::ScoreBoard,
             name: "Score Board",
+            hidden: true,
+        },
+        Selection {
+            path: Link::Statistics,
+            name: "Statistics",
             hidden: true,
         },
     ];
