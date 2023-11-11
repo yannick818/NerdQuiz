@@ -118,6 +118,15 @@ body {
     background-color: $orangetextlight;
 }
 
+.home {
+    background-color: $orangetextlight;
+    position: absolute;
+    z-index: 1;
+    right: 0;
+    line-height: 0;
+    top: 0;
+}
+
 // .input {
 //     // color: white;
 //     // background-color: $orangetextlight;
