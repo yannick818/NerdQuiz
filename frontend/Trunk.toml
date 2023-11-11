@@ -1,7 +1,4 @@
 [build]
 target = "index.html"
 dist = "../dist"
-# static = "images"
 
-[[proxy]]
-backend = "http://[::1]:8081/api/"

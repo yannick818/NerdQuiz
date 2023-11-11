@@ -16,8 +16,8 @@ pub type ActiveScore = Score<Id, Id>;
 pub struct Player<I> {
     pub name: String,
     pub color: String,
-    pub sound: String, //TODO path?
-    order: usize,
+    pub sound: String,
+    pub order: usize,
     pub id: I,
 }
 

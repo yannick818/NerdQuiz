@@ -7,27 +7,32 @@ use crate::pages::background::*;
 struct Selection {
     path: Link,
     name: &'static str,
+    hidden: bool,
 }
 
 #[function_component]
 pub fn HomeComp() -> Html {
-    //TODO selection depending of display size: admin or player view
+
     let links: [Selection; 4] = [
         Selection {
             path: Link::PlayerForm,
             name: "Buzzer",
+            hidden: false,
         },
         Selection {
             path: Link::BuzzerQueue,
             name: "Buzzer Queue",
+            hidden: true,
         },
         Selection {
             path: Link::Timings,
             name: "Timings",
+            hidden: true,
         },
         Selection {
             path: Link::ScoreBoard,
             name: "Score Board",
+            hidden: true,
         },
     ];
 
@@ -35,8 +40,14 @@ pub fn HomeComp() -> Html {
         <div class="buttons are-medium is-centered">
             {
                 links.iter().map(|link| {
+                    let class = if link.hidden {
+                        "button is-hidden-mobile"
+                    } else {
+                        "button"
+                    };
+                    
                     html! {
-                        <a class="button"
+                        <a {class}
                             href={link.path.to_path()}>{link.name}</a>
                     }
                 } ).collect::<Html>()

@@ -1,6 +1,7 @@
 use crate::{
     prelude::*, 
-    ws_handler::WsHandler
+    ws_handler::WsHandler, 
+    link::Link
 };
 use nq_logic::logic::{
     timestamp::Timestamp,
@@ -51,7 +52,7 @@ impl Component for BuzzerQueueComp {
                 spawn_local(async move {
                     match get_timestamps().await {
                         Ok(vec) => callback.emit(vec),
-                        Err(err) => log(&format!("Get Timestamps: {err:?}")),
+                        Err(err) => error!("Get Timestamps: {}", err),
                     };
                 });
                 false
@@ -62,7 +63,6 @@ impl Component for BuzzerQueueComp {
 
 
     fn view(&self, _ctx: &Context<Self>) -> Html {
-        
 
         let first = self.timestamps.first().map_or(
             html! {
@@ -95,6 +95,11 @@ impl Component for BuzzerQueueComp {
 
         html! {
             <div class="queue">
+                <a href={Link::Home.route()} class="home">
+                    <span class="icon is-large">
+                        <img src="icons/home.svg"/>
+                    </span>
+                </a>
             { first }
             { rest.unwrap_or(html!{<div></div>}) }
             </div>

@@ -1,9 +1,10 @@
 use std::num::ParseIntError;
-
-use wasm_bindgen::JsValue;
-use web_sys::console;
 use thiserror::Error;
-use nq_logic::logic::api_links::Error as ApiError;
+use nq_logic::logic::api_links;
+
+
+pub use crate::error;
+pub use log::info;
 
 pub type Result<T> = std::result::Result<T, UIError>;
 
@@ -13,13 +14,31 @@ pub enum UIError {
     General(String),
 
     #[error("ApiError: {0}")]
-    Api(#[from] ApiError),
+    Api(#[from] api_links::Error),
 
     #[error("ParseIntError: {0}")]
     Parse(#[from] ParseIntError),
 }
 
 
-pub fn log(msg: &str) {
-    console::log_1(&JsValue::from_str(msg));
+#[macro_export]
+macro_rules! error {
+    ($msg:expr $(, $arg:expr)* $(,)?) => {
+        {
+            let log = format!($msg $(, $arg)*);
+            log::error!("{log}");
+            yew::platform::spawn_local(async move {
+                let res = nq_logic::logic::api_links::send_log(log).await;
+                if let Err(err) = res {
+                    log::error!("Error sending log: {err}");
+                }
+            });
+        }
+    };
 }
+
+pub fn hook(info: &std::panic::PanicInfo) {
+    error!("panic occurred: {}", info);
+}
+
+

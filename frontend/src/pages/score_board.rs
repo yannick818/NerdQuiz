@@ -65,7 +65,7 @@ impl Component for ScoreComp {
                         Some(sum) => {
                             *sum += score.points;
                         }
-                        None => log(&format!("Player {} not found", &score.player.name)),
+                        None => error!("Player {} not found", &score.player.name),
                     }
                 }
 
@@ -83,13 +83,21 @@ impl Component for ScoreComp {
                 let mut last = (usize::MIN, i32::MAX);
 
                 let onsave = ctx.link().callback(|_| Msg::Save);
+                let onkeyup = {
+                    let cb =  ctx.link().callback(|_| Msg::Save);
+                    Callback::from(move |event :KeyboardEvent| {
+                        if event.key() == "Enter" {
+                            cb.emit(());
+                        }
+                    })
+                };
                 let onnote = {
                     let cb = ctx.link().callback(|msg| msg);
                     Callback::from(move |event :InputEvent| {
                         if let Some(input) = event.target_dyn_into::<HtmlInputElement>() {
                             cb.emit(Msg::NoteInput(input));
                         } else {
-                            log("Failed Note Input");
+                            error!("Failed Note Input");
                         }
                     })
                 };
@@ -97,7 +105,7 @@ impl Component for ScoreComp {
                 let container_style = "display: flex; flex-direction: column; align-items: center;";
                 let overview = html!{
                     <div class="container" style={container_style}>
-                        <h1 class="title">{&game.name}</h1>
+                        <h1 class="title is-1">{&game.name}</h1>
                         <table class="table">
                             <thead>
                                 <tr>
@@ -127,8 +135,8 @@ impl Component for ScoreComp {
                                 }
                             </tbody>
                         </table>
-                        <div>
-                            <div class="field is-grouped">
+                        <div class="content">
+                            <div class="columns">
                                 {
                                     game.players.iter().map(|player| {  
 
@@ -139,33 +147,26 @@ impl Component for ScoreComp {
                                                 // log(&format!("Input: {:#?}", input.value()));
                                                 cb.emit(Msg::ScoreInput((name.clone(), input)));
                                             } else {
-                                                log("Failed Player Score Input");
+                                                error!("Failed Player Score Input");
                                             }
                                         });
 
                                         html!{
-                                            // <div class="control">
-                                                <div class="field">
-                                                    <label class="label">{&player.name}</label>
-                                                    <div class="control">
-                                                        <input class="input" type="number" step="50" placeholder="0" {oninput}/>
-                                                    </div>
-                                                </div>
-                                            // </div>
+                                            <div class="column">
+                                                <label class="title is-5">{&player.name}</label>
+                                                <input class="input" type="number" step="50" placeholder="0" 
+                                                    {oninput} onkeyup={onkeyup.clone()}/>
+                                            </div>
                                         }
                                     }).collect::<Html>()
                                 }
                             </div>
-                            <div class="field is-grouped">
-                                <div class="field">
-                                    <div class="control is-expanded">
-                                        <input class="input" type="text" placeholder="Note" oninput={onnote}/>
-                                    </div>
+                            <div class="columns is-centered">
+                                <div class="column is-half">
+                                    <input class="input" type="text" placeholder="Note" oninput={onnote}/>
                                 </div>
-                                <div class="field">
-                                    <div class="control">
-                                        <button class="button" onclick={onsave}>{"Save"}</button>
-                                    </div>
+                                <div class="column is-narrow">
+                                    <button class="button" onclick={onsave}>{"Save"}</button>
                                 </div>
                             </div>
                         </div>
@@ -241,13 +242,13 @@ impl Component for ScoreComp {
                             match get_scores().await {
                                 Ok(scores) => callback.emit(Msg::UpdateScore((game, scores))),
                                 Err(err) => {
-                                    log(&format!("Get Scores: {err:?}"));
+                                    error!("Get Scores: {err}");
                                     callback.emit(Msg::Refresh);
                                 }
                             }
                         }
                         Err(err) => {
-                            log(&format!("Get Game : {err:?}"));
+                            error!("Get Game : {err}");
                             callback.emit(Msg::Refresh);
                         }
                     };
@@ -268,12 +269,15 @@ impl Component for ScoreComp {
 
                     Ok(scores) => {
 
-                        spawn_local(async move {
-                            match add_score(scores).await {
-                                Ok(_) => (),
-                                Err(err) => log(&format!("Add Score Error: {err}")),
-                            }
-                        });
+                        // info!("Scores: {:#?}", scores);
+                        if !scores.is_empty() {
+                            spawn_local(async move {
+                                match add_score(scores).await {
+                                    Ok(_) => (),
+                                    Err(err) => error!("Add Score Error: {err}"),
+                                }
+                            });
+                        }
                         self.note_input.iter().for_each(|input| input.set_value(""));
                         self.note_input = None;
                         self.score_input.iter().for_each(|(_, input)| input.set_value(""));
@@ -281,7 +285,7 @@ impl Component for ScoreComp {
                         true
                     }
                     Err(err) => {
-                        log(&format!("Create Score Error: {err:?}"));
+                        error!("Create Score Error: {err}");
                         false
                     }
                 }
@@ -291,7 +295,7 @@ impl Component for ScoreComp {
                 spawn_local(async move {
                     match del_score(score).await {
                         Ok(_) => (),
-                        Err(err) => log(&format!("Del Score Error: {err}")),
+                        Err(err) => error!("Del Score Error: {err}"),
                     }
                 });
                 false

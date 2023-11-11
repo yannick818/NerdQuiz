@@ -80,7 +80,7 @@ impl Component for PlayerForm {
                     match get_game().await {
                         Ok(game) => callback.emit(Msg::Refresh(game)),
                         Err(err) => {
-                            log(&format!("Get Game : {err:?}"));
+                            error!("Get Game : {err}");
                             callback.emit(Msg::GetGame);
                         }
                     };

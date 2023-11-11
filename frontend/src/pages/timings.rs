@@ -50,7 +50,7 @@ impl Component for TimingComp {
                 spawn_local(async move {
                     match clear_timings().await {  
                         Ok(_) => (),
-                        Err(err) => log(&format!("Clear Timings Error: {err:?}")),
+                        Err(err) => error!("Clear Timings Error: {err}"),
                     };
                 } );
                 false
@@ -64,7 +64,7 @@ impl Component for TimingComp {
                 spawn_local(async move {
                     match get_timestamps().await {
                         Ok(data) => callback.emit(data),
-                        Err(err) => log(&format!("GetTimestampsError: {err:?}")),
+                        Err(err) => error!("GetTimestampsError: {err}"),
                     }
                 });
                 false
@@ -74,7 +74,7 @@ impl Component for TimingComp {
                 spawn_local(async move {
                     match del_timing(timestamp).await {
                         Ok(_) => (),
-                        Err(err) => log(&format!("DelTimingError: {err:?}")),
+                        Err(err) => error!("DelTimingError: {err}"),
                     }
                 });
                 false

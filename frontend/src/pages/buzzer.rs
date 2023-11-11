@@ -1,6 +1,7 @@
 use crate::{
     prelude::*,
-    ws_handler::WsHandler
+    ws_handler::WsHandler,
+    link::Link,
 };
 use nq_logic::{
     logic::{
@@ -11,6 +12,7 @@ use nq_logic::{
 };
 use yew::{prelude::*, platform::spawn_local};
 use wasm_bindgen::prelude::*;
+
 
 #[derive(Properties, PartialEq, Clone)]
 pub struct Props {
@@ -26,6 +28,7 @@ pub struct BuzzerComp {
 
 pub enum Msg {
     Refresh(ActivePlayer),
+    DeleteTimestamp,
     GetPlayer,
 }
 
@@ -44,7 +47,7 @@ impl Component for BuzzerComp {
         }
     }
 
-    fn view(&self, _: &Context<Self>) -> Html {
+    fn view(&self, ctx: &Context<Self>) -> Html {
 
         match &self.player {
             Some(player) => {
@@ -55,30 +58,51 @@ impl Component for BuzzerComp {
                     let timestamp = js_sys::Date::new_0();
                     let print_ts = timestamp.to_iso_string();
         
+                    //TODO should this be in a own Msg?
                     play_audio(&player.sound);
                     vibrate();
         
                     match send(timestamp, &player) {
-                        Ok(_) => log(&format!("Send Timestamp: {print_ts:?}")),
-                        Err(err) => log(&format!("Send Timestamp: {err:?}")),
+                        Ok(_) => info!("Send Timestamp: {print_ts:?}"),
+                        Err(err) => error!("Send Timestamp: {err}"),
                     };
         
                 });
+
         
-                let style = format!("
-                    width: 100%; 
-                    height: 100vh; 
-                    background-color: {}; 
-                    color: white;
-                    display: flex;
-                    font-size: 2rem;", 
-                    color);
+                let style = format!("background-color: {}; width: 100%; height: 100vh;", color);
+
+                let onclick = ctx.link().callback(|_| Msg::DeleteTimestamp);
         
+                //TODO click animation of delete button? or a message
                 html! {
-                    <button
-                        {onmousedown}
-                        {style}
-                    >{ name }</button>
+                    <div>
+                        <div style="position: absolute; z-index: 1; width: 100%; margin-top: 0.5rem">
+                            <div style="display: flex; color: white; flex-direction: row; justify-content: space-around;">
+                                <span class="icon-text">
+                                    <span class="icon">
+                                        <img src="icons/person.svg"/>
+                                    </span>
+                                    <span>{name}</span>
+                                </span>
+                                <span class="icon-text" {onclick}>
+                                    <span class="icon">
+                                        <img src="icons/delete.svg"/>
+                                    </span>
+                                    <span>{"Delete"}</span>
+                                </span>
+                                <a href={Link::Home.route()} style="color: white">
+                                    <span class="icon-text">
+                                        <span class="icon">
+                                            <img src="icons/home.svg"/>
+                                        </span>
+                                        <span>{"Home"}</span>
+                                    </span>
+                                </a>
+                            </div>
+                        </div>
+                        <button {onmousedown} {style}></button>
+                    </div>
                 }
             }
             None => {
@@ -107,12 +131,23 @@ impl Component for BuzzerComp {
                     match get_player(&name).await {
                         Ok(player) => callback.emit(Msg::Refresh(player)),
                         Err(err) => {
-                            log(&format!("Get Player Error: {err:?}"));
+                            error!("Get Player Error: {err}");
                             callback.emit(Msg::GetPlayer);
                         }
                     }
                 });
-
+                false
+            }
+            Msg::DeleteTimestamp => {
+                if let Some(player) = self.player.clone() {
+                    let name = player.name;
+                    spawn_local(async move {
+                        match del_timestamp_player(name).await {
+                            Ok(_) => (),
+                            Err(err) => error!("Err Delete Timestamp: {err}"),
+                        }
+                    });
+                }
                 false
             }
         }
@@ -128,7 +163,7 @@ fn send(date: js_sys::Date, player: &ActivePlayer) -> Result<()> {
 
         match add_timestamp(timestamp).await {
             Ok(_) => (),
-            Err(err) =>log(&format!("Err Timestamp: {err:?}")),
+            Err(err) =>error!("Err Send Timestamp: {err}"),
         }
 
     });
@@ -143,14 +178,14 @@ fn play_audio(sound: &str) {
         Ok(promise) => {
             let on_fulfill = Closure::wrap(Box::new(move |result| {
                 // Log the result of the promise
-                log(&format!("Audio OK: {result:?}"));
+                info!("Audio OK: {result:?}");
             }) as Box<dyn FnMut(JsValue)>);
         
             let _ = promise.then(&on_fulfill);
             on_fulfill.forget();
 
         },
-        Err(err) => log(&format!("Audio Error: {err:?}")),
+        Err(err) => error!("Audio Error: {err:?}"),
     }
 }
 
@@ -163,10 +198,10 @@ fn vibrate() {
             let can_vibrate = navigator.has_own_property(&JsValue::from_str("vibrate"));
             if can_vibrate {
                 let vibration = navigator.vibrate_with_duration(1000);
-                log(&format!("Vibration: {vibration}"));
+                info!("Vibration: {}", vibration);
             }
         },
-        None => log("Window Error"),
+        None => error!("No Window"),
     }
 }
 

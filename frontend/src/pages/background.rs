@@ -1,6 +1,6 @@
 use yew::prelude::*;
 
-//TODO Home Button
+use crate::link::Link;
 
 pub fn add_background(child: Html, show_img: bool) -> Html {
     let img = if show_img {
@@ -19,9 +19,12 @@ pub fn add_background(child: Html, show_img: bool) -> Html {
             <dev class="hero-body">
                 {img}
                 {child}
-                // <div></div>
-                // <div class="footer"></div>
             </dev>
+            <a href={Link::Home.route()} class="home">
+                <span class="icon is-large">
+                    <img src="icons/home.svg"/>
+                </span>
+            </a>
         </section>
 
     }
