@@ -7,6 +7,7 @@ use crate::link::Link;
 mod pages;
 use crate::pages::{buzzer::*, home::*, player_form::*, timings::*, buzzer_queue::*, score_board::*, statistics::*};
 mod ws_handler;
+mod element;
 
 fn switch(routes: Link) -> Html {
     match routes {

@@ -2,7 +2,7 @@ use crate::{
     prelude::*,
     ws_handler::WsHandler,
     link::Link,
-    pages::background::*
+    element::background::*
 };
 use nq_logic::{
     logic::api_links::*,

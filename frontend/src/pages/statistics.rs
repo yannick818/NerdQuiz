@@ -1,13 +1,15 @@
 use std::collections::HashMap;
 
-use crate::{prelude::*, ws_handler::WsHandler};
+use crate::{prelude::*, ws_handler::WsHandler, element::background::*};
 use yew::{prelude::*, platform::spawn_local};
 use nq_logic::{logic::api_links::*, db_items::*};
 use charming::{component::*, element::*, series::Line, Chart, WasmRenderer};
 
-use super::background::add_background;
+
 
 //TODO render in own thread
+//TODO show sum of scores
+//TODO KD rate
 
 pub struct Statistics {
     #[allow(dead_code)]
@@ -90,7 +92,7 @@ impl Statistics {
         let chart_data = cal_chart(game, scores);
 
         let chart = Chart::new()
-        .title(Title::new().text("Score Chart"))
+        // .title(Title::new().text("Score Chart"))
         .x_axis(
             Axis::new()
             // .show(false)
@@ -108,8 +110,7 @@ impl Statistics {
                 .data(scores)
                 .name(name)
                 .item_style(ItemStyle::new().color(color.clone()))
-                .line_style(LineStyle::new().color(color))
-                // .smooth(true)
+                .line_style(LineStyle::new().color(color))  
             )
         });
 
@@ -120,6 +121,8 @@ impl Statistics {
 
         //TODO callback?
     }
+
+
 }
 
 struct ChartData {

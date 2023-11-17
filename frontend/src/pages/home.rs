@@ -2,7 +2,7 @@ use yew::prelude::*;
 use yew_router::Routable;
 
 use crate::link::Link;
-use crate::pages::background::*;
+use crate::element::background::*;
 
 struct Selection {
     path: Link,
