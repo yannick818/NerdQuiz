@@ -3,13 +3,12 @@ use std::collections::HashMap;
 use crate::{prelude::*, ws_handler::WsHandler, element::{background::*, leaderboard::create_leaderboard}};
 use yew::{prelude::*, platform::spawn_local};
 use nq_logic::{logic::api_links::*, db_items::*};
-use charming::{component::*, element::*, series::Line, Chart, WasmRenderer};
+use charming::{component::*, element::*, series::{Line, Bar}, Chart, WasmRenderer};
 
 
 
 //TODO render in own thread
-//TODO show sum of scores
-//TODO KD rate
+//TODO impl Into traits for data
 
 pub struct Statistics {
     #[allow(dead_code)]
@@ -50,11 +49,13 @@ impl Component for Statistics {
                 ctx.link().send_future(async move {
                     Msg::DrawChart
                 });
+                // this wont work because its sent before the view update
                 // ctx.link().send_message(msg)
                 true
             }
             Msg::DrawChart => {
                 info!("Draw Chart");
+                self.draw_ratings();
                 self.draw_chart();
                 true
             }
@@ -105,7 +106,12 @@ impl Component for Statistics {
                     html! {
                         <div class="container">
                             { create_leaderboard(game, &self.scores) } 
-                            <div id="chart" style="background-color: white"></div>
+                            <div class="content">
+                                <div id="chart" style="background-color: white"></div>
+                            </div>
+                            <div class="content">
+                                <div id="rating" style="background-color: white"></div>
+                            </div>
                         </div>
                     }
                 }
@@ -124,6 +130,37 @@ impl Component for Statistics {
 
 impl Statistics {
 
+    fn draw_ratings(&self) {
+
+        let rating_data = cal_ratings(&self.game.clone().unwrap(), &self.scores);
+
+        let chart = Chart::new()
+        .title(Title::new().text("Right / Wrong Ratio"))
+        .x_axis(
+            Axis::new()
+            .type_(AxisType::Category)
+            .data(rating_data.player.iter().map(|p| p.name.clone()).collect())
+        )
+        .y_axis(Axis::new().type_(AxisType::Value))
+        .series(
+                Bar::new()
+                .data(rating_data.rating)
+                // .item_style(ItemStyle::new().color(color.clone()))
+                // .item_style(ItemStyle::new().color(color))
+                //TODO color by player
+                .color_by(ColorBy::Data)
+                // .line_style(LineStyle::new().color(rating_data.player.iter().map(|p| p.color).collect::<Vec<_>>()))  
+        );
+
+        //TODO get size from div
+        let renderer = WasmRenderer::new(600, 400);
+        // .theme(Theme::Chalk);
+        renderer.render("rating", &chart).unwrap();
+
+        //TODO callback?
+
+    }
+
     fn draw_chart(&mut self) {
 
         //TODO refactor this
@@ -139,6 +176,8 @@ impl Statistics {
             .data(chart_data.axis)
         )
         .y_axis(Axis::new().type_(AxisType::Value))
+        //TODO right color for tooltip
+        .tooltip(Tooltip::new().trigger(Trigger::Axis))
         .legend(Legend::new().data(chart_data.names).show(true));
 
         let chart = chart_data.scores.into_iter()
@@ -163,6 +202,38 @@ impl Statistics {
 
 }
 
+struct RatingData {
+    player: Vec<ActivePlayer>,
+    rating: Vec<f64>,
+}
+
+fn cal_ratings(game: &ActiveGame, scores: &[ActiveScore]) -> RatingData {
+    let mut player = game.players.clone();
+    player.sort();
+
+    let rating = player.iter().map(|p| {
+
+        let right = scores.iter()
+        .filter(|s| s.player.name == p.name)
+        .filter(|s| s.points > 0)
+        .count();
+        let wrong = scores.iter()
+        .filter(|s| s.player.name == p.name)
+        .filter(|s| s.points < 0)
+        .count();
+
+        if wrong == 0 {
+            right as f64
+        } else {
+            right as f64 / wrong as f64
+        }
+
+    }).collect::<Vec<_>>();
+
+    info!("{:#?}", &rating);
+
+    RatingData { player, rating }
+}
 struct ChartData {
     names: Vec<String>,
     scores: HashMap<String, (String, Vec<i32>)>, //name, color, cum_scores
