@@ -3,8 +3,7 @@ use std::collections::HashMap;
 use crate::{prelude::*, ws_handler::WsHandler, element::{background::*, leaderboard::create_leaderboard}};
 use yew::{prelude::*, platform::spawn_local};
 use nq_logic::{logic::api_links::*, db_items::*};
-use charming::{component::*, element::*, series::{Line, Bar}, Chart, WasmRenderer};
-
+use charming::{component::*, element::*, series::{Line, Bar}, Chart, WasmRenderer, datatype::DataPointItem};
 
 
 //TODO render in own thread
@@ -142,14 +141,10 @@ impl Statistics {
             .data(rating_data.player.iter().map(|p| p.name.clone()).collect())
         )
         .y_axis(Axis::new().type_(AxisType::Value))
+        .tooltip(Tooltip::new().trigger(Trigger::Axis))
         .series(
-                Bar::new()
-                .data(rating_data.rating)
-                // .item_style(ItemStyle::new().color(color.clone()))
-                // .item_style(ItemStyle::new().color(color))
-                //TODO color by player
-                .color_by(ColorBy::Data)
-                // .line_style(LineStyle::new().color(rating_data.player.iter().map(|p| p.color).collect::<Vec<_>>()))  
+            Bar::new()
+            .data(rating_data.rating)
         );
 
         //TODO get size from div
@@ -176,7 +171,6 @@ impl Statistics {
             .data(chart_data.axis)
         )
         .y_axis(Axis::new().type_(AxisType::Value))
-        //TODO right color for tooltip
         .tooltip(Tooltip::new().trigger(Trigger::Axis))
         .legend(Legend::new().data(chart_data.names).show(true));
 
@@ -204,7 +198,7 @@ impl Statistics {
 
 struct RatingData {
     player: Vec<ActivePlayer>,
-    rating: Vec<f64>,
+    rating: Vec<DataPointItem>,
 }
 
 fn cal_ratings(game: &ActiveGame, scores: &[ActiveScore]) -> RatingData {
@@ -230,7 +224,11 @@ fn cal_ratings(game: &ActiveGame, scores: &[ActiveScore]) -> RatingData {
 
     }).collect::<Vec<_>>();
 
-    info!("{:#?}", &rating);
+    // info!("{:#?}", &rating);
+
+    let rating = rating.into_iter().enumerate().map(|(i, r)| {
+        DataPointItem::new(r).item_style(ItemStyle::new().color(player[i].color.clone()))
+    }).collect::<Vec<_>>();
 
     RatingData { player, rating }
 }
