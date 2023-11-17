@@ -28,6 +28,12 @@ body {
     flex-wrap: wrap;
 }
 
+.container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
 .nqBackground {
     background-image: url('/images/NqBackground.png');
     background-repeat: no-repeat;

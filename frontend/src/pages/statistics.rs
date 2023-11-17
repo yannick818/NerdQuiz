@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use crate::{prelude::*, ws_handler::WsHandler, element::background::*};
+use crate::{prelude::*, ws_handler::WsHandler, element::{background::*, leaderboard::create_leaderboard}};
 use yew::{prelude::*, platform::spawn_local};
 use nq_logic::{logic::api_links::*, db_items::*};
 use charming::{component::*, element::*, series::Line, Chart, WasmRenderer};
@@ -14,10 +14,13 @@ use charming::{component::*, element::*, series::Line, Chart, WasmRenderer};
 pub struct Statistics {
     #[allow(dead_code)]
     ws: WsHandler,
+    game: Option<ActiveGame>,
+    scores: Vec<ActiveScore>,
 }
 
 pub enum Msg {
     UpdateScore((ActiveGame, Vec<ActiveScore>)),
+    DrawChart,
     Refresh,
 }
 
@@ -29,17 +32,34 @@ impl Component for Statistics {
         ctx.link().send_message(Msg::Refresh);
         Self {
             ws: WsHandler::new(ApiLink::WSScore, ctx.link().callback(|_| Msg::Refresh)),
+            game: None,
+            scores: Vec::new(),
         }
     }
 
     fn update(&mut self, ctx: &Context<Self>, msg: Self::Message) -> bool {
+        // info!("Update");
         match msg {
             Msg::UpdateScore((game, scores)) => {
+                info!("Update Score");
                 //TODO spawn thread
-                self.draw_chart(game, scores);
-                false
+                self.game = Some(game);
+                self.scores = scores;
+
+                //TODO shitty update, draw order state thing...
+                ctx.link().send_future(async move {
+                    Msg::DrawChart
+                });
+                // ctx.link().send_message(msg)
+                true
+            }
+            Msg::DrawChart => {
+                info!("Draw Chart");
+                self.draw_chart();
+                true
             }
             Msg::Refresh => {
+                info!("Refresh");
                 let callback = ctx.link().callback(|msg| -> Self::Message {
                     msg
                 });
@@ -75,10 +95,27 @@ impl Component for Statistics {
     }
 
     fn view(&self, _: &Context<Self>) -> Html {
-
+        
+        info!("view");
         let chart = html! {
-            <div id="chart" style="background-color: white"></div>
+
+            match self.game {
+                Some(ref game) => {
+
+                    html! {
+                        <div class="container">
+                            { create_leaderboard(game, &self.scores) } 
+                            <div id="chart" style="background-color: white"></div>
+                        </div>
+                    }
+                }
+                None => {
+                    html!{<div>{"Loading..."}</div>}
+                }
+            
+            }
         };
+
 
         add_background(chart, false)
     }
@@ -87,9 +124,10 @@ impl Component for Statistics {
 
 impl Statistics {
 
-    fn draw_chart(&self, game: ActiveGame, scores: Vec<ActiveScore>) {
+    fn draw_chart(&mut self) {
 
-        let chart_data = cal_chart(game, scores);
+        //TODO refactor this
+        let chart_data = cal_chart(&self.game.clone().unwrap(), &mut self.scores);
 
         let chart = Chart::new()
         // .title(Title::new().text("Score Chart"))
@@ -131,22 +169,23 @@ struct ChartData {
     axis: Vec<String>,
 }
 
-fn cal_chart(game: ActiveGame, mut db_scores: Vec<ActiveScore>) -> ChartData {
+fn cal_chart(game: &ActiveGame, db_scores: &mut[ActiveScore]) -> ChartData {
 
     let names = game.players.iter().map(|player| {
         player.name.clone()
     }).collect::<Vec<_>>();
 
     db_scores.sort();
+    let db_scores: &[ActiveScore] = db_scores;
 
-    let mut scores = game.players.into_iter().map(|player| {
-        let name = player.name;
-        let color = player.color;
+    let mut scores = game.players.iter().map(|player| {
+        let name = player.name.clone();
+        let color = player.color.clone();
         (name, (color, vec![0]))
     }).collect::<HashMap<String,(String, Vec<i32>)>>();
 
     //TODO combine same timestamps
-    db_scores.into_iter().for_each(|score| {
+    db_scores.iter().for_each(|score| {
         scores.iter_mut().for_each(|(name, (_, vec))| {
             if name == &score.player.name {
                 vec.push(vec.last().unwrap() + score.points);

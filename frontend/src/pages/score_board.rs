@@ -1,14 +1,14 @@
 use crate::{
     prelude::*,
     ws_handler::WsHandler,
-    element::background::*
+    element::{background::*, leaderboard::create_leaderboard}
 };
 use nq_logic::{
     logic::api_links::*,
     db_items::*
 };
 use web_sys::HtmlInputElement;
-use std::{collections::HashMap, cmp::Ordering};
+use std::collections::HashMap;
 
 use yew::{
     prelude::*,
@@ -57,32 +57,6 @@ impl Component for ScoreComp {
         let form = match &self.game {
             Some(game) => {
 
-                let mut summery: HashMap<String, i32> = game.players.iter()
-                .map(|p| (p.name.clone(), 0))
-                .collect::<HashMap<String, i32>>();
-
-                for score in &self.scores {
-                    match summery.get_mut(&score.player.name) {
-                        Some(sum) => {
-                            *sum += score.points;
-                        }
-                        None => error!("Player {} not found", &score.player.name),
-                    }
-                }
-
-                let mut vec: Vec<(String, i32)> = summery.into_iter().collect();
-                vec.sort_by(|a, b| {
-                    let cmp = a.1.cmp(&b.1).reverse();
-                    if cmp == Ordering::Equal {
-                        a.0.cmp(&b.0)
-                    } else {
-                        cmp
-                    }
-                });
-
-                //(place, sum)
-                let mut last = (usize::MIN, i32::MAX);
-
                 let onsave = ctx.link().callback(|_| Msg::Save);
                 let onkeyup = {
                     let cb =  ctx.link().callback(|_| Msg::Save);
@@ -103,39 +77,10 @@ impl Component for ScoreComp {
                     })
                 };
 
-                let container_style = "display: flex; flex-direction: column; align-items: center;";
+                // let container_style = "display: flex; flex-direction: column; align-items: center;";
                 let overview = html!{
-                    <div class="container" style={container_style}>
-                        <h1 class="title is-1">{&game.name}</h1>
-                        <table class="table">
-                            <thead>
-                                <tr>
-                                    <th>{"Place"}</th>
-                                    <th>{"Player"}</th>
-                                    <th>{"Score"}</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {
-                                    vec.iter().enumerate().map(|(i, (name, sum))| {
-                                        let place = if *sum < last.1 {
-                                            i+1
-                                        } else {
-                                            last.0
-                                        };
-                                        last = (place, *sum);
-                                        // log(&format!("Place:{} Sum:{}", last.0, last.1));
-                                        html!{
-                                            <tr>
-                                                <td>{place}</td>
-                                                <td>{name}</td>
-                                                <td>{sum}</td>
-                                            </tr>
-                                        }
-                                    }).collect::<Html>()
-                                }
-                            </tbody>
-                        </table>
+                    <div class="container">
+                        { create_leaderboard(game, &self.scores) } 
                         <div class="content">
                             <div class="columns">
                                 {
