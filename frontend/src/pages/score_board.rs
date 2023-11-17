@@ -15,6 +15,7 @@ use yew::{
     platform::spawn_local
 };
 
+//TODO save on enter on note field
 //TODO edit scores?
 
 pub struct ScoreComp {

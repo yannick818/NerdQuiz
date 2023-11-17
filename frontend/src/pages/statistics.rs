@@ -1,7 +1,9 @@
-use crate::{prelude::*, pages::background, ws_handler::WsHandler};
+use std::collections::HashMap;
+
+use crate::{prelude::*, ws_handler::WsHandler};
 use yew::{prelude::*, platform::spawn_local};
 use nq_logic::{logic::api_links::*, db_items::*};
-use charming::{component::{Axis, Title, Legend}, element::{AxisType, Label, LineStyle, LineStyleType}, series::Line, Chart, WasmRenderer, theme::Theme};
+use charming::{component::*, element::*, series::Line, Chart, WasmRenderer};
 
 use super::background::add_background;
 
@@ -31,6 +33,7 @@ impl Component for Statistics {
     fn update(&mut self, ctx: &Context<Self>, msg: Self::Message) -> bool {
         match msg {
             Msg::UpdateScore((game, scores)) => {
+                //TODO spawn thread
                 self.draw_chart(game, scores);
                 false
             }
@@ -84,21 +87,31 @@ impl Statistics {
 
     fn draw_chart(&self, game: ActiveGame, scores: Vec<ActiveScore>) {
 
+        let chart_data = cal_chart(game, scores);
+
         let chart = Chart::new()
         .title(Title::new().text("Score Chart"))
         .x_axis(
             Axis::new()
-            .show(false)
+            // .show(false)
+            .type_(AxisType::Category)
             // .type_(AxisType::Value)
-            .data(vec!["1", "2", "3", "4", "5", "6", "7"])
-                // .type_(AxisType::Time)
-                // .data(vec!["2023-11-01T08:00:00Z", "2023-11-01T09:00:00Z", "2023-11-01T10:00:00Z"])
-                // .data(vec!["10:00", "2", "3", "4", "5", "6", "7"]),
+            .data(chart_data.axis)
         )
         .y_axis(Axis::new().type_(AxisType::Value))
-        .legend(Legend::new().data(vec!["name"]).show(true))
-        // .series(Line::new().id("ID").label(Label::new().show(true)).data(vec![135, 147, 260, 150, 230, 224, 218]))
-        .series(Line::new().data(vec![150, 230, 224, 218, 135, 147, 260]).name("name"));
+        .legend(Legend::new().data(chart_data.names).show(true));
+
+        let chart = chart_data.scores.into_iter()
+        .fold(chart, |acc_chart, (name, (color, scores))| {
+            acc_chart.series(
+                Line::new()
+                .data(scores)
+                .name(name)
+                .item_style(ItemStyle::new().color(color.clone()))
+                .line_style(LineStyle::new().color(color))
+                // .smooth(true)
+            )
+        });
 
         //TODO get size from div
         let renderer = WasmRenderer::new(600, 400);
@@ -107,4 +120,44 @@ impl Statistics {
 
         //TODO callback?
     }
+}
+
+struct ChartData {
+    names: Vec<String>,
+    scores: HashMap<String, (String, Vec<i32>)>, //name, color, cum_scores
+    axis: Vec<String>,
+}
+
+fn cal_chart(game: ActiveGame, mut db_scores: Vec<ActiveScore>) -> ChartData {
+
+    let names = game.players.iter().map(|player| {
+        player.name.clone()
+    }).collect::<Vec<_>>();
+
+    db_scores.sort();
+
+    let mut scores = game.players.into_iter().map(|player| {
+        let name = player.name;
+        let color = player.color;
+        (name, (color, vec![0]))
+    }).collect::<HashMap<String,(String, Vec<i32>)>>();
+
+    //TODO combine same timestamps
+    db_scores.into_iter().for_each(|score| {
+        scores.iter_mut().for_each(|(name, (_, vec))| {
+            if name == &score.player.name {
+                vec.push(vec.last().unwrap() + score.points);
+            } else {
+                vec.push(*vec.last().unwrap());
+            }
+        });
+    });
+
+    // info!("{:#?}", &scores);
+
+    let axis = (1..scores.values().len()).map(|i| {
+        i.to_string()
+    }).collect();
+
+    ChartData{names, scores, axis}
 }
