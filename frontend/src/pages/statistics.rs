@@ -138,10 +138,15 @@ impl Statistics {
         let pie_data = cal_pie(&self.game.clone().unwrap(), &self.scores);
 
         let chart = Chart::new()
-        .title(Title::new().text("Sum of Scores"))
+        .title(
+            Title::new()
+            .text("Sum of Scores")
+            .left("center")
+        )
         .tooltip(Tooltip::new().trigger(Trigger::Item))
         .series(
             Pie::new()
+            // .rose_type(PieRoseType::Radius)
             .data(pie_data.points)
         );
 
@@ -159,7 +164,11 @@ impl Statistics {
         let rating_data = cal_ratings(&self.game.clone().unwrap(), &self.scores);
 
         let chart = Chart::new()
-        .title(Title::new().text("Right / Wrong Ratio"))
+        .title(
+            Title::new()
+            .text("Right / Wrong Ratio")
+            .left("center")
+        )
         .x_axis(
             Axis::new()
             .type_(AxisType::Category)
@@ -186,9 +195,12 @@ impl Statistics {
         //TODO refactor this
         let chart_data = cal_chart(&self.game.clone().unwrap(), &mut self.scores);
 
-        //TODO fix title position
         let chart = Chart::new()
-        .title(Title::new().text("Score History"))
+        .title(
+            Title::new()
+            .text("Score History")
+            .left("center")
+        )
         .x_axis(
             Axis::new()
             // .show(false)
@@ -198,7 +210,12 @@ impl Statistics {
         )
         .y_axis(Axis::new().type_(AxisType::Value))
         .tooltip(Tooltip::new().trigger(Trigger::Axis))
-        .legend(Legend::new().data(chart_data.names).show(true));
+        .legend(
+            Legend::new()
+            .data(chart_data.names)
+            .show(true)
+            .top("bottom")
+        );
 
         let chart = chart_data.scores.into_iter()
         .fold(chart, |acc_chart, (name, (color, scores))| {
@@ -238,7 +255,9 @@ fn cal_pie(game: &ActiveGame, scores: &[ActiveScore]) -> PieData {
         .max(0);
         
 
-        DataPointItem::new(sum).name(name).item_style(ItemStyle::new().color(color))
+        DataPointItem::new(sum)
+        .name(name)
+        .item_style(ItemStyle::new().color(color))
         
     }).collect::<Vec<_>>();
 
@@ -316,7 +335,7 @@ fn cal_chart(game: &ActiveGame, db_scores: &mut[ActiveScore]) -> ChartData {
 
     // info!("{:#?}", &scores);
 
-    let axis = (1..scores.values().len()).map(|i| {
+    let axis = (0..scores.values().len()).map(|i| {
         i.to_string()
     }).collect();
 
