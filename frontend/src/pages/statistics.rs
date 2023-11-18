@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use crate::{prelude::*, ws_handler::WsHandler, element::{background::*, leaderboard::create_leaderboard}};
 use yew::{prelude::*, platform::spawn_local};
 use nq_logic::{logic::api_links::*, db_items::*};
-use charming::{component::*, element::*, series::{Line, Bar}, Chart, WasmRenderer, datatype::DataPointItem};
+use charming::{component::*, element::*, series::{Line, Bar, Pie}, Chart, WasmRenderer, datatype::DataPointItem};
 
 
 //TODO render in own thread
@@ -55,6 +55,7 @@ impl Component for Statistics {
             Msg::DrawChart => {
                 info!("Draw Chart");
                 self.draw_ratings();
+                self.draw_pie();
                 self.draw_chart();
                 true
             }
@@ -106,6 +107,9 @@ impl Component for Statistics {
                         <div class="container">
                             { create_leaderboard(game, &self.scores) } 
                             <div class="content">
+                                <div id="pie" style="background-color: white"></div>
+                            </div>
+                            <div class="content">
                                 <div id="chart" style="background-color: white"></div>
                             </div>
                             <div class="content">
@@ -128,6 +132,27 @@ impl Component for Statistics {
 }
 
 impl Statistics {
+
+    fn draw_pie(&self) {
+
+        let pie_data = cal_pie(&self.game.clone().unwrap(), &self.scores);
+
+        let chart = Chart::new()
+        .title(Title::new().text("Sum of Scores"))
+        .tooltip(Tooltip::new().trigger(Trigger::Item))
+        .series(
+            Pie::new()
+            .data(pie_data.points)
+        );
+
+        //TODO get size from div
+        let renderer = WasmRenderer::new(600, 400);
+        // .theme(Theme::Chalk);
+        renderer.render("pie", &chart).unwrap();
+
+        //TODO callback?
+
+    }
 
     fn draw_ratings(&self) {
 
@@ -161,8 +186,9 @@ impl Statistics {
         //TODO refactor this
         let chart_data = cal_chart(&self.game.clone().unwrap(), &mut self.scores);
 
+        //TODO fix title position
         let chart = Chart::new()
-        // .title(Title::new().text("Score Chart"))
+        .title(Title::new().text("Score History"))
         .x_axis(
             Axis::new()
             // .show(false)
@@ -194,6 +220,30 @@ impl Statistics {
     }
 
 
+}
+
+struct PieData {
+    points: Vec<DataPointItem>,
+}
+
+fn cal_pie(game: &ActiveGame, scores: &[ActiveScore]) -> PieData {
+
+    let points = game.players.iter().map(|player| {
+
+        let name = player.name.clone();
+        let color = player.color.clone();
+        let sum = scores.iter()
+        .filter(|s| s.player.name == player.name)
+        .fold(0, |acc, s| acc + s.points)
+        .max(0);
+        
+
+        DataPointItem::new(sum).name(name).item_style(ItemStyle::new().color(color))
+        
+    }).collect::<Vec<_>>();
+
+
+    PieData { points }
 }
 
 struct RatingData {
