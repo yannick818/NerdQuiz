@@ -36,7 +36,6 @@ pub fn create_leaderboard(game: &ActiveGame, scores: &Vec<ActiveScore>) -> Html 
     
     html!{
         <>
-            <h1 class="title is-1">{&game.name}</h1>
                 <table class="table">
                     <thead>
                         <tr>

@@ -95,7 +95,8 @@ impl Component for ScoreComp {
                 // let container_style = "display: flex; flex-direction: column; align-items: center;";
                 let overview = html!{
                     <div class="container">
-                        <div class="content">
+                        <h1 class="title is-1">{&game.name}</h1>
+                        <div style={"width: 100%; display: flex; justify-content: space-around; flex-wrap: wrap; flex-direction: row"}>
                             { create_leaderboard(game, &self.scores) } 
                             <div>
                                 <div class="buttons are-medium is-centered">
