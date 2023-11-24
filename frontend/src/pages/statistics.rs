@@ -5,12 +5,9 @@ use yew::{prelude::*, platform::spawn_local};
 use nq_logic::{logic::api_links::*, db_items::*};
 use charming::{component::*, element::*, series::{Line, Bar, Pie}, Chart, WasmRenderer, datatype::DataPointItem};
 
-
-//TODO render in own thread
-//TODO impl Into traits for data
-//TODO remove notes
-//TODO bar diagramm point sum
-//TODO how to zoom brave
+//TODO get size from div??? is this possible?
+const WIDTH: u32 = 600;
+const HEIGHT: u32 = 400;
 
 pub struct Statistics {
     #[allow(dead_code)]
@@ -39,11 +36,10 @@ impl Component for Statistics {
     }
 
     fn update(&mut self, ctx: &Context<Self>, msg: Self::Message) -> bool {
-        // info!("Update");
         match msg {
             Msg::UpdateScore((game, scores)) => {
                 info!("Update Score");
-                //TODO spawn thread
+
                 self.game = Some(game);
                 self.scores = scores;
 
@@ -57,10 +53,19 @@ impl Component for Statistics {
             }
             Msg::DrawChart => {
                 info!("Draw Chart");
-                self.draw_bar();
-                self.draw_ratings();
-                self.draw_pie();
-                self.draw_chart();
+                //TODO as thread?
+                let draw = || -> Result<()> {
+                    self.draw_bar()?;
+                    self.draw_ratings()?;
+                    self.draw_pie()?;
+                    self.draw_chart()?;
+                    Ok(())
+                };
+
+                if let Err(err) = draw() {
+                    error!("Draw Error: {err}");
+                }
+
                 true
             }
             Msg::Refresh => {
@@ -114,10 +119,10 @@ impl Component for Statistics {
                                 <div id="bar" style="background-color: white"></div>
                             </div>
                             <div class="content">
-                                <div id="pie" style="background-color: white"></div>
+                                <div id="chart" style="background-color: white"></div>
                             </div>
                             <div class="content">
-                                <div id="chart" style="background-color: white"></div>
+                                <div id="pie" style="background-color: white"></div>
                             </div>
                             <div class="content">
                                 <div id="rating" style="background-color: white"></div>
@@ -132,7 +137,6 @@ impl Component for Statistics {
             }
         };
 
-
         add_background(chart, false)
     }
 
@@ -140,7 +144,7 @@ impl Component for Statistics {
 
 impl Statistics {
 
-    fn draw_pie(&self) {
+    fn draw_pie(&self) -> Result<()> {
 
         let pie_data = cal_pie(&self.game.clone().unwrap(), &self.scores);
 
@@ -157,16 +161,13 @@ impl Statistics {
             .data(pie_data.points)
         );
 
-        //TODO get size from div
         let renderer = WasmRenderer::new(600, 400);
-        // .theme(Theme::Chalk);
-        renderer.render("pie", &chart).unwrap();
+        renderer.render("pie", &chart)?;   
 
-        //TODO callback?
-
+        Ok(())
     }
 
-    fn draw_bar(&self) {
+    fn draw_bar(&self) -> Result<()> {
 
         let bar_data = cal_bar(&self.game.clone().unwrap(), &self.scores);
 
@@ -188,16 +189,13 @@ impl Statistics {
             .data(bar_data.points)
         );
 
-        //TODO get size from div
-        let renderer = WasmRenderer::new(600, 400);
-        // .theme(Theme::Chalk);
-        renderer.render("bar", &chart).unwrap();
+        let renderer = WasmRenderer::new(WIDTH, HEIGHT);
+        renderer.render("bar", &chart)?;
 
-        //TODO callback?
-
+        Ok(())
     }
 
-    fn draw_ratings(&self) {
+    fn draw_ratings(&self) -> Result<()> {
 
         let rating_data = cal_ratings(&self.game.clone().unwrap(), &self.scores);
 
@@ -219,19 +217,16 @@ impl Statistics {
             .data(rating_data.rating)
         );
 
-        //TODO get size from div
-        let renderer = WasmRenderer::new(600, 400);
-        // .theme(Theme::Chalk);
-        renderer.render("rating", &chart).unwrap();
+        let renderer = WasmRenderer::new(WIDTH, HEIGHT);
+        renderer.render("rating", &chart)?;
 
-        //TODO callback?
+        Ok(())
 
     }
 
-    fn draw_chart(&mut self) {
+    fn draw_chart(&self) -> Result<()> {
 
-        //TODO refactor this
-        let chart_data = cal_chart(&self.game.clone().unwrap(), &mut self.scores);
+        let chart_data = cal_chart(&self.game.clone().unwrap(), &self.scores);
 
         // info!("{:#?}", &chart_data);
 
@@ -268,12 +263,11 @@ impl Statistics {
             )
         });
 
-        //TODO get size from div
-        let renderer = WasmRenderer::new(600, 400);
-        // .theme(Theme::Chalk);
-        renderer.render("chart", &chart).unwrap();
+        let renderer = WasmRenderer::new(WIDTH, HEIGHT);
+        renderer.render("chart", &chart)?;
 
-        //TODO callback?
+        Ok(())
+
     }
 
 
@@ -381,13 +375,12 @@ struct ChartData {
     axis: Vec<String>,
 }
 
-fn cal_chart(game: &ActiveGame, db_scores: &mut[ActiveScore]) -> ChartData {
+fn cal_chart(game: &ActiveGame, db_scores: &[ActiveScore]) -> ChartData {
 
     let names = game.players.iter().map(|player| {
         player.name.clone()
     }).collect::<Vec<_>>();
 
-    db_scores.sort();
     let db_scores: &[ActiveScore] = db_scores;
 
     let mut scores = game.players.iter().map(|player| {

@@ -159,9 +159,11 @@ impl Database {
 
         // dbg!(&response);
         let scores: Vec<Score<Thing, Thing>> = response.take(0)?;
-        let scores = scores.into_iter().map(|score| {
+        let mut scores = scores.into_iter().map(|score| {
             score.convert_id()
-        }).collect();
+        }).collect::<Vec<_>>();
+
+        scores.sort();
 
         Ok(scores)
     }
