@@ -12,11 +12,9 @@ pub enum Link {
     #[at("/nerdquiz/playerForm")]
     PlayerForm,
     #[at("/nerdquiz/timings")]
-    Timings,
-    #[at("/nerdquiz/buzzerqueue")]
     BuzzerQueue,
     #[at("/nerdquiz/scoreboard")]
-    ScoreBoard,
+    AdminBoard,
     #[at("/nerdquiz/statistics")]
     Statistics,
 }

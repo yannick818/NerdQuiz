@@ -4,7 +4,7 @@ use crate::{
     element::{background::*, leaderboard::create_leaderboard}
 };
 use nq_logic::{
-    logic::api_links::*,
+    logic::{api_links::*, timestamp::Timestamp},
     db_items::*
 };
 use web_sys::HtmlInputElement;
@@ -21,8 +21,11 @@ use yew::{
 pub struct ScoreComp {
     game: Option<ActiveGame>,
     scores: Vec<ActiveScore>,
+    timestamps: Vec<Timestamp>,
     #[allow(dead_code)]
-    ws: WsHandler,
+    ws_score: WsHandler,
+    #[allow(dead_code)]
+    ws_timestamp: WsHandler,
     score_input: HashMap<PlayerName, HtmlInputElement>,
     note_input: Option<HtmlInputElement>,
 }
@@ -34,8 +37,13 @@ pub enum Msg {
     ScoreInput((PlayerName, HtmlInputElement)),
     NoteInput(HtmlInputElement),
     DelScore(ActiveScore),
-    Refresh,
+    GetScores,
     Save,
+
+    GetTimestamps,
+    DelTimestamps,
+    Delete(Timestamp),
+    SetTimestamps(Vec<Timestamp>),
 }
 
 impl Component for ScoreComp {
@@ -43,11 +51,15 @@ impl Component for ScoreComp {
     type Properties = ();
 
     fn create(ctx: &Context<Self>) -> Self {
-        ctx.link().send_message(Msg::Refresh);
+        ctx.link().send_message(Msg::GetScores);
         Self {
             game: None,
             scores: Vec::new(),
-            ws: WsHandler::new(ApiLink::WSScore, ctx.link().callback(|_| Msg::Refresh)),
+            timestamps: Vec::new(),
+            ws_score: WsHandler::new(ApiLink::WSScore, 
+                ctx.link().callback(|_| Msg::GetScores)),
+            ws_timestamp: WsHandler::new(ApiLink::WSTimestamp, 
+                ctx.link().callback(|_| Msg::GetTimestamps)),
             score_input: HashMap::new(),
             note_input: None,
         }
@@ -77,10 +89,59 @@ impl Component for ScoreComp {
                     })
                 };
 
+                let cb_clear_timestamps = ctx.link().callback(|_| Msg::DelTimestamps);
+                let callback = ctx.link().callback(|msg| msg);
+
                 // let container_style = "display: flex; flex-direction: column; align-items: center;";
                 let overview = html!{
                     <div class="container">
-                        { create_leaderboard(game, &self.scores) } 
+                        <div class="content">
+                            { create_leaderboard(game, &self.scores) } 
+                            <div>
+                                <div class="buttons are-medium is-centered">
+                                    <button class="button is-bold has-text-weight-bold"
+                                        onclick={cb_clear_timestamps}>
+                                        {"Clear All"}
+                                    </button>
+                                </div>
+                                <table class="table">
+                                    <thead>
+                                    <tr>
+                                        <th>{"Player"}</th>
+                                        <th>{"Timing"}</th>
+                                        <th>{"Delete"}</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                        { self.timestamps.iter().map(move |ts| {
+                    
+                                            let onclick = {
+
+                                                let ts = ts.clone();
+                                                let cb = callback.clone();
+                                                Callback::from(move |_| {
+                                                    cb.emit(Msg::Delete(ts.clone()));
+                                                })
+                                            };
+                                            
+                                            html! {
+                                                <tr>
+                                                    <td>{&ts.player.name}</td>
+                                                    <td>{ts.timestamp.clone()}</td>
+                                                    <td style="text-align: center">                
+                                                        <button class="delete is-medium" style="vertical-align: text-top"
+                                                            {onclick}>
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            }
+                                        } ).collect::<Html>()
+                                        }
+                    
+                                    </tbody>
+                                </table>
+                                </div>
+                        </div>
                         <div class="content">
                             <div class="columns">
                                 {
@@ -178,7 +239,7 @@ impl Component for ScoreComp {
                 self.scores = scores;
                 true
             }
-            Msg::Refresh => {
+            Msg::GetScores => {
                 let callback = ctx.link().callback(|msg| -> Self::Message {
                     msg
                 });
@@ -189,13 +250,13 @@ impl Component for ScoreComp {
                                 Ok(scores) => callback.emit(Msg::UpdateScore((game, scores))),
                                 Err(err) => {
                                     error!("Get Scores: {err}");
-                                    callback.emit(Msg::Refresh);
+                                    callback.emit(Msg::GetScores);
                                 }
                             }
                         }
                         Err(err) => {
                             error!("Get Game : {err}");
-                            callback.emit(Msg::Refresh);
+                            callback.emit(Msg::GetScores);
                         }
                     };
                 });
@@ -246,6 +307,44 @@ impl Component for ScoreComp {
                 });
                 false
             },
+            Msg::DelTimestamps => {
+
+                spawn_local(async move {
+                    match clear_timings().await {  
+                        Ok(_) => (),
+                        Err(err) => error!("Clear Timings Error: {err}"),
+                    };
+                } );
+                false
+            }
+            Msg::Delete(timestamp) => {
+
+                spawn_local(async move {
+                    match del_timing(timestamp).await {
+                        Ok(_) => (),
+                        Err(err) => error!("DelTimingError: {err}"),
+                    }
+                });
+                false
+            }
+            Msg::GetTimestamps => {
+
+                let callback = ctx.link().callback(|new_data| -> Self::Message { 
+                    Self::Message::SetTimestamps(new_data)
+                });
+
+                spawn_local(async move {
+                    match get_timestamps().await {
+                        Ok(data) => callback.emit(data),
+                        Err(err) => error!("GetTimestampsError: {err}"),
+                    }
+                });
+                false
+            }
+            Msg::SetTimestamps(new_vec) => {
+                self.timestamps = new_vec;
+                true
+            }
         }
     }
 

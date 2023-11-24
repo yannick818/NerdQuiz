@@ -15,25 +15,20 @@ struct Selection {
 #[function_component]
 pub fn HomeComp() -> Html {
 
-    let links: [Selection; 5] = [
+    let links: [Selection; 4] = [
         Selection {
             path: Link::PlayerForm,
             name: "Buzzer",
             hidden: false,
         },
         Selection {
+            path: Link::AdminBoard,
+            name: "Admin View",
+            hidden: true,
+        },
+        Selection {
             path: Link::BuzzerQueue,
             name: "Buzzer Queue",
-            hidden: true,
-        },
-        Selection {
-            path: Link::Timings,
-            name: "Timings",
-            hidden: true,
-        },
-        Selection {
-            path: Link::ScoreBoard,
-            name: "Score Board",
             hidden: true,
         },
         Selection {
