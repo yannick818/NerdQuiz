@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use crate::{prelude::*, ws_handler::WsHandler, element::{background::*, leaderboard::create_leaderboard}};
+use crate::{prelude::*, ws_handler::WsHandler, element::background::*};
 use yew::{prelude::*, platform::spawn_local};
 use nq_logic::{logic::api_links::*, db_items::*};
 use charming::{component::*, element::*, series::{Line, Bar, Pie}, Chart, WasmRenderer, datatype::DataPointItem};
@@ -57,6 +57,7 @@ impl Component for Statistics {
             }
             Msg::DrawChart => {
                 info!("Draw Chart");
+                self.draw_bar();
                 self.draw_ratings();
                 self.draw_pie();
                 self.draw_chart();
@@ -108,7 +109,10 @@ impl Component for Statistics {
 
                     html! {
                         <div class="container">
-                            { create_leaderboard(game, &self.scores) } 
+                            <h1 class="title is-1">{&game.name}</h1>
+                            <div class="content">
+                                <div id="bar" style="background-color: white"></div>
+                            </div>
                             <div class="content">
                                 <div id="pie" style="background-color: white"></div>
                             </div>
@@ -157,6 +161,37 @@ impl Statistics {
         let renderer = WasmRenderer::new(600, 400);
         // .theme(Theme::Chalk);
         renderer.render("pie", &chart).unwrap();
+
+        //TODO callback?
+
+    }
+
+    fn draw_bar(&self) {
+
+        let bar_data = cal_bar(&self.game.clone().unwrap(), &self.scores);
+
+        let chart = Chart::new()
+        .title(
+            Title::new()
+            .text("Leaderboard")
+            .left("center")
+        )
+        .y_axis(
+            Axis::new()
+            .type_(AxisType::Category)
+            .data(bar_data.players)
+        )
+        .x_axis(Axis::new().type_(AxisType::Value))
+        .tooltip(Tooltip::new().trigger(Trigger::Axis))
+        .series(
+            Bar::new()
+            .data(bar_data.points)
+        );
+
+        //TODO get size from div
+        let renderer = WasmRenderer::new(600, 400);
+        // .theme(Theme::Chalk);
+        renderer.render("bar", &chart).unwrap();
 
         //TODO callback?
 
@@ -244,6 +279,38 @@ impl Statistics {
 
 }
 
+struct BarData {
+    players: Vec<String>,
+    points: Vec<DataPointItem>,
+}
+
+fn cal_bar(game: &ActiveGame, scores: &[ActiveScore]) -> BarData {
+
+    let mut points = game.players.iter().map(|player| {
+
+        let name = player.name.clone();
+        let color = player.color.clone();
+        let sum = scores.iter()
+        .filter(|s| s.player.name == player.name)
+        .fold(0, |acc, s| acc + s.points);
+        
+
+        let item = DataPointItem::new(sum)
+        .name(name.clone())
+        .item_style(ItemStyle::new().color(color));
+
+        ((name, item), sum)
+        
+    }).collect::<Vec<_>>();
+
+    points.sort_by(|a, b| {
+        a.1.cmp(&b.1)
+    });
+
+    let ((players, points), _): ((Vec<String> , Vec<DataPointItem>), Vec<i32>) = points.into_iter().unzip();
+   
+    BarData {players, points}
+}
 struct PieData {
     points: Vec<DataPointItem>,
 }
