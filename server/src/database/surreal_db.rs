@@ -31,14 +31,14 @@ async fn test_db(db: &Database) -> Result<()> {
     db.add_player(Player::new("Donnie", 
         "#FFA500", //orange
         "audio/buzzer_orange.mpeg",
-        "images/avatar/Donnie Avatar", 3)).await?;
+        "images/avatar/Donnie Avatar.png", 3)).await?;
     db.add_player(Player::new("Lelleck", 
         "#32CD32", //green
         "audio/buzzer_green.mpeg",
         "images/avatar/Lelleck Avatar.png", 4)).await?;
     db.add_player(Player::new("Tobi", 
         "#89CFF0", //light blue
-        "/audio/bicycle-horn.mp3",
+        "/audio/airhorn.mpeg",
         "images/avatar/Tobi Avatar.png", 5)).await?;
     db.add_player(Player::new("Manu", 
         "#FFB6C1", //pink

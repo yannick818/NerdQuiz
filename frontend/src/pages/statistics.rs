@@ -5,9 +5,14 @@ use yew::{prelude::*, platform::spawn_local};
 use nq_logic::{logic::api_links::*, db_items::*};
 use charming::{component::*, element::*, series::{Line, Bar, Pie}, Chart, WasmRenderer, datatype::DataPointItem};
 
+
 //TODO get size from div??? is this possible?
-const WIDTH: u32 = 600;
-const HEIGHT: u32 = 400;
+const WIDTH: u32 = 900;
+const HEIGHT: u32 = 600; 
+
+const TITLE_SIZE: f64 = 30.0;
+const FONT_SIZE: f64 = 22.0;
+const FONT_WEIGHT: &str = "bold";
 
 pub struct Statistics {
     #[allow(dead_code)]
@@ -153,12 +158,25 @@ impl Statistics {
             Title::new()
             .text("Sum of Scores")
             .left("center")
+            .text_style(
+                TextStyle::new()
+                .font_size(TITLE_SIZE)
+                .font_weight(FONT_WEIGHT)
+            )
+            // .padding(Padding::Single(50.0))
         )
         .tooltip(Tooltip::new().trigger(Trigger::Item))
         .series(
             Pie::new()
             // .rose_type(PieRoseType::Radius)
             .data(pie_data.points)
+            .label(
+                Label::new()
+                .show(true)
+                .position(LabelPosition::Outside)
+                .font_size(18)
+                .font_weight(FONT_WEIGHT)
+            )
         );
 
         let renderer = WasmRenderer::new(600, 400);
@@ -176,17 +194,30 @@ impl Statistics {
             Title::new()
             .text("Leaderboard")
             .left("center")
+            .text_style(
+                TextStyle::new()
+                .font_size(TITLE_SIZE)
+                .font_weight(FONT_WEIGHT)
+            )
         )
         .y_axis(
             Axis::new()
             .type_(AxisType::Category)
             .data(bar_data.players)
+            .axis_label(AxisLabel::new().font_size(FONT_SIZE))
         )
-        .x_axis(Axis::new().type_(AxisType::Value))
+        .x_axis(Axis::new().type_(AxisType::Value).show(false))
         .tooltip(Tooltip::new().trigger(Trigger::Axis))
         .series(
             Bar::new()
             .data(bar_data.points)
+            .label(
+                Label::new()
+                .show(true)
+                .position(LabelPosition::Inside)
+                .font_size(FONT_SIZE)
+                .font_weight(FONT_WEIGHT)
+            )
         );
 
         let renderer = WasmRenderer::new(WIDTH, HEIGHT);
@@ -204,13 +235,19 @@ impl Statistics {
             Title::new()
             .text("Right / Wrong Ratio")
             .left("center")
+            .text_style(
+                TextStyle::new()
+                .font_size(TITLE_SIZE)
+                .font_weight(FONT_WEIGHT)
+            )
         )
         .x_axis(
             Axis::new()
             .type_(AxisType::Category)
             .data(rating_data.player.iter().map(|p| p.name.clone()).collect())
+            .axis_label(AxisLabel::new().font_size(FONT_SIZE))
         )
-        .y_axis(Axis::new().type_(AxisType::Value))
+        .y_axis(Axis::new().type_(AxisType::Value).axis_label(AxisLabel::new().font_size(FONT_SIZE)))
         .tooltip(Tooltip::new().trigger(Trigger::Axis))
         .series(
             Bar::new()
@@ -235,15 +272,19 @@ impl Statistics {
             Title::new()
             .text("Score History")
             .left("center")
+            .text_style(
+                TextStyle::new()
+                .font_size(TITLE_SIZE)
+                .font_weight(FONT_WEIGHT)
+            )
         )
         .x_axis(
             Axis::new()
-            // .show(false)
             .type_(AxisType::Category)
-            // .type_(AxisType::Value)
             .data(chart_data.axis)
+            .axis_label(AxisLabel::new().font_size(FONT_SIZE))
         )
-        .y_axis(Axis::new().type_(AxisType::Value))
+        .y_axis(Axis::new().type_(AxisType::Value).axis_label(AxisLabel::new().font_size(FONT_SIZE)))
         .tooltip(Tooltip::new().trigger(Trigger::Axis))
         .legend(
             Legend::new()
