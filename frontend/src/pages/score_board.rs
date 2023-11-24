@@ -15,8 +15,8 @@ use yew::{
     platform::spawn_local
 };
 
-//TODO save on enter on note field
 //TODO edit scores?
+//TODO also show timings and tab switcher (all in one)
 
 pub struct ScoreComp {
     game: Option<ActiveGame>,
@@ -109,7 +109,7 @@ impl Component for ScoreComp {
                             </div>
                             <div class="columns is-centered">
                                 <div class="column is-half">
-                                    <input class="input" type="text" placeholder="Note" oninput={onnote}/>
+                                    <input class="input" type="text" placeholder="Note" oninput={onnote} {onkeyup}/>
                                 </div>
                                 <div class="column is-narrow">
                                     <button class="button" onclick={onsave}>{"Save"}</button>

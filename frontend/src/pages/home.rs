@@ -10,6 +10,8 @@ struct Selection {
     hidden: bool,
 }
 
+//TODO change order of player chooser. first player, then tool
+
 #[function_component]
 pub fn HomeComp() -> Html {
 

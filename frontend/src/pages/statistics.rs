@@ -8,6 +8,9 @@ use charming::{component::*, element::*, series::{Line, Bar, Pie}, Chart, WasmRe
 
 //TODO render in own thread
 //TODO impl Into traits for data
+//TODO remove notes
+//TODO bar diagramm point sum
+//TODO how to zoom brave
 
 pub struct Statistics {
     #[allow(dead_code)]
@@ -195,6 +198,8 @@ impl Statistics {
         //TODO refactor this
         let chart_data = cal_chart(&self.game.clone().unwrap(), &mut self.scores);
 
+        // info!("{:#?}", &chart_data);
+
         let chart = Chart::new()
         .title(
             Title::new()
@@ -301,6 +306,8 @@ fn cal_ratings(game: &ActiveGame, scores: &[ActiveScore]) -> RatingData {
 
     RatingData { player, rating }
 }
+
+#[derive(Debug)]
 struct ChartData {
     names: Vec<String>,
     scores: HashMap<String, (String, Vec<i32>)>, //name, color, cum_scores
@@ -322,7 +329,7 @@ fn cal_chart(game: &ActiveGame, db_scores: &mut[ActiveScore]) -> ChartData {
         (name, (color, vec![0]))
     }).collect::<HashMap<String,(String, Vec<i32>)>>();
 
-    //TODO combine same timestamps
+    //TODO combine same timestamps/notes
     db_scores.iter().for_each(|score| {
         scores.iter_mut().for_each(|(name, (_, vec))| {
             if name == &score.player.name {
@@ -335,9 +342,11 @@ fn cal_chart(game: &ActiveGame, db_scores: &mut[ActiveScore]) -> ChartData {
 
     // info!("{:#?}", &scores);
 
-    let axis = (0..scores.values().len()).map(|i| {
-        i.to_string()
-    }).collect();
+    let mut axis = db_scores.iter().map(|score| {
+        score.note.clone()
+    }).collect::<Vec<_>>();
+
+    axis.insert(0, "Start".to_string());
 
     ChartData{names, scores, axis}
 }

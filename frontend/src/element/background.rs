@@ -20,7 +20,7 @@ pub fn add_background(child: Html, show_img: bool) -> Html {
                 {img}
                 {child}
             </dev>
-            <a href={Link::Home.route()} class="home">
+            <a href={Link::Nerdquiz.route()} class="home">
                 <span class="icon is-large">
                     <img src="icons/home.svg"/>
                 </span>
