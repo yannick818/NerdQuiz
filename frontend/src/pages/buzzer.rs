@@ -13,7 +13,6 @@ use nq_logic::{
 use yew::{prelude::*, platform::spawn_local};
 use wasm_bindgen::prelude::*;
 
-//TODO Spawn thread for audio and vibration
 //TODO test server timestamp
 //TODO Face as buzzer
 
@@ -61,9 +60,9 @@ impl Component for BuzzerComp {
                     let timestamp = js_sys::Date::new_0();
                     let print_ts = timestamp.to_iso_string();
         
-                    //TODO should this be in a own Msg?
+                    //HACK should this be in a own Msg?
                     play_audio(&player.sound);
-                    vibrate();
+                    // vibrate();
         
                     match send(timestamp, &player) {
                         Ok(_) => info!("Send Timestamp: {print_ts:?}"),
@@ -192,6 +191,7 @@ fn play_audio(sound: &str) {
     }
 }
 
+#[allow(dead_code)]
 fn vibrate() {
     let res = web_sys::window();
     match res {

@@ -6,8 +6,6 @@ use std::{collections::HashMap, cmp::Ordering};
 
 use yew::prelude::*;
 
-//TODO trophy
-
 pub fn create_leaderboard(game: &ActiveGame, scores: &Vec<ActiveScore>) -> Html {
 
     let mut summery: HashMap<String, i32> = game.players.iter()

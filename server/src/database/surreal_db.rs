@@ -6,7 +6,7 @@ use surrealdb::sql::{thing, Thing};
 use rand::prelude::*;
 
 //TODO cyclic backup, trigger on change
-//TODO schemafull tables
+//HACK schemafull tables
 //TODO DB UI (web)
 
 /* SurrealDB Notes
@@ -19,15 +19,31 @@ pub struct Database {
 
 async fn test_db(db: &Database) -> Result<()> {
 
-    let sound = "/audio/bicycle-horn.mp3";
-
-    db.add_player(Player::new("Dani", "#1E90FF", sound,1)).await?; //blue
-    db.add_player(Player::new("Mark", "#FF0000", sound,2)).await?; //red
-    db.add_player(Player::new("Donnie", "#FFA500", sound,3)).await?; //orange
-    db.add_player(Player::new("Lelleck", "#32CD32", sound,4)).await?; //green
-    //TODO change color
-    db.add_player(Player::new("Tobi", "#181818", sound,5)).await?; //black
-    db.add_player(Player::new("Manu", "#FFB6C1", sound,6)).await?; //pink
+    db.add_player(Player::new("Dani", 
+        "#0073e3", //dark blue
+        "audio/buzzer_blue.mpeg",
+        "images/avatar/Dani Avatar.png",
+        1)).await?;
+    db.add_player(Player::new("Mark", 
+        "#FF0000", //red
+        "audio/buzzer_red.mpeg",
+        "images/avatar/Marky Avatar.png", 2)).await?;
+    db.add_player(Player::new("Donnie", 
+        "#FFA500", //orange
+        "audio/buzzer_orange.mpeg",
+        "images/avatar/Donnie Avatar", 3)).await?;
+    db.add_player(Player::new("Lelleck", 
+        "#32CD32", //green
+        "audio/buzzer_green.mpeg",
+        "images/avatar/Lelleck Avatar.png", 4)).await?;
+    db.add_player(Player::new("Tobi", 
+        "#89CFF0", //light blue
+        "/audio/bicycle-horn.mp3",
+        "images/avatar/Tobi Avatar.png", 5)).await?;
+    db.add_player(Player::new("Manu", 
+        "#FFB6C1", //pink
+        "audio/buzzer_pink.mpeg",
+        "images/avatar/Manu Avatar.png", 6)).await?;
 
     let players = db.get_players().await?;
     // let game = Game::new("Test Game".to_string(), players.clone());
@@ -42,7 +58,7 @@ async fn test_db(db: &Database) -> Result<()> {
     let mut rng = rand::thread_rng();
     let game = db.get_games().await?.first().unwrap().clone();
 
-    for _ in 0..10 {
+    for _ in 0..100 {
         let players = &game.players;
         let player = &players[rand::random::<usize>() % players.len()];
         let points = rng.gen_range(-1..=5) *100;
@@ -80,10 +96,11 @@ impl Database {
 
     pub async fn add_player(&self, player: NewPlayer) -> Result<()> {
 
-        self.db.query("CREATE player SET name = $name, color = $color, sound = $sound, order = $order")
+        self.db.query("CREATE player SET name = $name, color = $color, sound = $sound, avatar = $avatar, order = $order")
             .bind(("name", &player.name))
             .bind(("color", &player.color))
             .bind(("sound", &player.sound))
+            .bind(("avatar", &player.avatar))
             .bind(("order", &player.order))
             .await?
             .check()?;

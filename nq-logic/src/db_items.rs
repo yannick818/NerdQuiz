@@ -17,16 +17,18 @@ pub struct Player<I> {
     pub name: String,
     pub color: String,
     pub sound: String,
+    pub avatar: String,
     pub order: usize,
     pub id: I,
 }
 
 impl NewPlayer {
-    pub fn new(name: &str, color: &str, sound: &str, order: usize) -> Self {
+    pub fn new(name: &str, color: &str, sound: &str, avatar: &str, order: usize) -> Self {
         Self { 
             name: name.to_string(), 
             color: color.to_string(),
             sound: sound.to_string(),
+            avatar: avatar.to_string(),
             order,
             id: NoId,
         }
@@ -40,6 +42,7 @@ impl<I: ToString> Player<I> {
             color: self.color,
             sound: self.sound,
             order: self.order,
+            avatar: self.avatar,
             id: self.id.to_string(),
         }
     }

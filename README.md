@@ -26,11 +26,9 @@ What I want to learn or get in touch with:
 ## TODOs & Ideas
 
 - Buzzer animation
-- Custom buzzer audio
 - Admin
   - Setup game and player
   - Change player name, audio or color
-- more Statistics
 - Screenshots or Video for the readme
 - Online features / docker
 - ABCD Buzzer
