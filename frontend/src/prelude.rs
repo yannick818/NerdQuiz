@@ -1,6 +1,7 @@
 use std::num::ParseIntError;
 use thiserror::Error;
 use nq_logic::logic::api_links;
+use charming::EchartsError;
 
 
 pub use crate::error;
@@ -18,6 +19,15 @@ pub enum UIError {
 
     #[error("ParseIntError: {0}")]
     Parse(#[from] ParseIntError),
+
+    #[error("ChartError: {0:#?}")]
+    Chart(EchartsError),
+}
+
+impl From<EchartsError> for UIError {
+    fn from(err: EchartsError) -> Self {
+        Self::Chart(err)
+    }
 }
 
 

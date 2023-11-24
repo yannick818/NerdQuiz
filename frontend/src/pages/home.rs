@@ -2,7 +2,7 @@ use yew::prelude::*;
 use yew_router::Routable;
 
 use crate::link::Link;
-use crate::pages::background::*;
+use crate::element::background::*;
 
 struct Selection {
     path: Link,
@@ -10,10 +10,12 @@ struct Selection {
     hidden: bool,
 }
 
+//TODO change order of player chooser. first player, then tool
+
 #[function_component]
 pub fn HomeComp() -> Html {
 
-    let links: [Selection; 4] = [
+    let links: [Selection; 5] = [
         Selection {
             path: Link::PlayerForm,
             name: "Buzzer",
@@ -32,6 +34,11 @@ pub fn HomeComp() -> Html {
         Selection {
             path: Link::ScoreBoard,
             name: "Score Board",
+            hidden: true,
+        },
+        Selection {
+            path: Link::Statistics,
+            name: "Statistics",
             hidden: true,
         },
     ];

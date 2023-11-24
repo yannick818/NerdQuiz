@@ -1,6 +1,6 @@
 use crate::{
     prelude::*,
-    pages::background::add_background,
+    element::background::add_background,
     ws_handler::WsHandler
 };
 use nq_logic::logic::{

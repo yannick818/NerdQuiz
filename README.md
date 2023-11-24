@@ -6,6 +6,7 @@ This is a browser app to play Nerd Quiz with friends
 
 - Buzzer & Timestamps
 - Scoreboard
+- Statistics
 
 ## Challenges
 
@@ -29,10 +30,9 @@ What I want to learn or get in touch with:
 - Admin
   - Setup game and player
   - Change player name, audio or color
-- Statistics
-  - KD rate (also by category)
-  - Point graph
-- Screenshots or Video
+- more Statistics
+- Screenshots or Video for the readme
 - Online features / docker
 - ABCD Buzzer
 - Note submit
+- Consider native web frameworks like leptos

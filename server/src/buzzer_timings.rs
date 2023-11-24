@@ -50,6 +50,8 @@ pub async fn del_timestamp(Json(timestamp): Json<Timestamp>) -> impl IntoRespons
 pub async fn del_timestamp_player(name: String) -> impl IntoResponse {
     let mut vec = TIMESTAMPS.write().await;
 
+    //TODO does fold work here?
+
     let mut to_delete = Vec::new();
     for (index, ts) in vec.iter().enumerate() {
         if ts.player.name == name {

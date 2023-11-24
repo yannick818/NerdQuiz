@@ -13,6 +13,9 @@ use nq_logic::{
 use yew::{prelude::*, platform::spawn_local};
 use wasm_bindgen::prelude::*;
 
+//TODO Spawn thread for audio and vibration
+//TODO test server timestamp
+//TODO Face as buzzer
 
 #[derive(Properties, PartialEq, Clone)]
 pub struct Props {
@@ -91,7 +94,7 @@ impl Component for BuzzerComp {
                                     </span>
                                     <span>{"Delete"}</span>
                                 </span>
-                                <a href={Link::Home.route()} style="color: white">
+                                <a href={Link::Nerdquiz.route()} style="color: white">
                                     <span class="icon-text">
                                         <span class="icon">
                                             <img src="icons/home.svg"/>

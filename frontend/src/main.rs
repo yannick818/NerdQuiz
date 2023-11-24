@@ -5,8 +5,11 @@ mod prelude;
 mod link;
 use crate::link::Link;
 mod pages;
-use crate::pages::{buzzer::*, home::*, player_form::*, timings::*, buzzer_queue::*, score_board::*};
+use crate::pages::{buzzer::*, home::*, player_form::*, timings::*, buzzer_queue::*, score_board::*, statistics::*};
 mod ws_handler;
+mod element;
+
+//TODO try formatter
 
 fn switch(routes: Link) -> Html {
     match routes {
@@ -17,7 +20,8 @@ fn switch(routes: Link) -> Html {
         Link::PlayerForm => html! { <PlayerForm/> },
         Link::BuzzerQueue => html! { <BuzzerQueueComp/> },
         Link::ScoreBoard => html! { <ScoreComp/> },
-        _ => html! { <HomeComp/> },
+        Link::Statistics => html! { <Statistics/> },
+        Link::Home | Link::Nerdquiz => html! { <HomeComp/> },
     }
 }
 
@@ -33,5 +37,6 @@ fn App() -> Html {
 fn main() {
     console_log::init_with_level(log::Level::Trace).expect("Failed to initialize logging");
     std::panic::set_hook(Box::new(prelude::hook));
+    yew::set_custom_panic_hook(Box::new(prelude::hook));
     yew::Renderer::<App>::new().render();
 }
