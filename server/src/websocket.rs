@@ -2,7 +2,7 @@
 // from https://github.com/tokio-rs/axum/blob/main/examples/websockets/src/main.rs#L79
 use axum::{
     extract::ws::{Message, WebSocket, WebSocketUpgrade},
-    response::IntoResponse
+    response::IntoResponse, http::StatusCode
 };
 use tokio::sync::Mutex;
 use once_cell::sync::Lazy;
@@ -13,6 +13,9 @@ type SocketList = Lazy<Mutex<Vec<WebSocket>>>;
 
 static TIMESTAMP_SOCKETS: SocketList = Lazy::new(|| Mutex::new(Vec::new()));
 static SCORE_SOCKETS: SocketList = Lazy::new(|| Mutex::new(Vec::new()));
+static VIEW_SOCKETS: SocketList = Lazy::new(|| Mutex::new(Vec::new()));
+
+static LAST_VIEW: Lazy<Mutex<Option<String>>> = Lazy::new(|| Mutex::new(None));
 
 pub async fn ws_handler_timestamps(ws: WebSocketUpgrade) -> impl IntoResponse {
 
@@ -26,6 +29,23 @@ pub async fn ws_handler_score(ws: WebSocketUpgrade) -> impl IntoResponse {
     ws.on_upgrade(handle)
 }
 
+pub async fn ws_handler_view(ws: WebSocketUpgrade) -> impl IntoResponse {
+
+    let handle = |socket| handle_socket(&VIEW_SOCKETS, socket);
+    let response = ws.on_upgrade(handle);
+
+    let last = LAST_VIEW.lock().await;
+
+    match &*last {
+        Some(last) => {
+            tokio::spawn(notify(&VIEW_SOCKETS, last.clone()));
+        },
+        None => ()
+    }
+
+    response
+}
+
 /// Actual websocket statemachine (one will be spawned per connection)
 async fn handle_socket(sockets: &SocketList, socket: WebSocket) {
     sockets.lock().await.push(socket);
@@ -37,6 +57,15 @@ pub fn notify_score(message: String) {
 
 pub fn notify_timestamp(message: String) {
     tokio::spawn(notify(&TIMESTAMP_SOCKETS, message));
+}
+
+pub async fn notify_view(message: String) -> impl IntoResponse {
+    let mut last = LAST_VIEW.lock().await;
+    *last = Some(message.clone());
+
+    tokio::spawn(notify(&VIEW_SOCKETS, message));
+
+    StatusCode::OK
 }
 
 async fn notify(sockets: &SocketList, message: String) {
