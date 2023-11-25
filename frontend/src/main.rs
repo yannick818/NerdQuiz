@@ -5,7 +5,7 @@ mod prelude;
 mod link;
 use crate::link::Link;
 mod pages;
-use crate::pages::{buzzer::*, chooser::*, player_form::*, buzzer_queue::*, admin_view::*, statistics::*};
+use crate::pages::{buzzer::*, home::*, player_form::*, buzzer_queue::*, admin_view::*, statistics::*};
 mod ws_handler;
 mod element;
 
@@ -18,7 +18,7 @@ fn switch(routes: Link) -> Html {
         }
         Link::PlayerForm => html! { <PlayerForm/> },
         Link::BuzzerQueue => html! { <BuzzerQueueComp/> },
-        Link::AdminBoard => html! { <ScoreComp/> },
+        Link::AdminBoard => html! { <AdminComp/> },
         Link::Statistics => html! { <Statistics/> },
         Link::Home | Link::Nerdquiz => html! { <HomeComp/> },
     }

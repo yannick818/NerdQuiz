@@ -18,7 +18,7 @@ use yew::{
 //TODO edit scores?
 //TODO also show timings and tab switcher (all in one)
 
-pub struct ScoreComp {
+pub struct AdminComp {
     game: Option<ActiveGame>,
     scores: Vec<ActiveScore>,
     timestamps: Vec<Timestamp>,
@@ -46,7 +46,7 @@ pub enum Msg {
     SetTimestamps(Vec<Timestamp>),
 }
 
-impl Component for ScoreComp {
+impl Component for AdminComp {
     type Message = Msg;
     type Properties = ();
 
@@ -353,7 +353,7 @@ impl Component for ScoreComp {
 }
 
 
-impl ScoreComp {
+impl AdminComp {
 
     fn create_score(&mut self) -> Result<Vec<NewScore>> {
 
