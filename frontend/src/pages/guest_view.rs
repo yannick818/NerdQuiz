@@ -60,7 +60,6 @@ impl Component for GuestComp {
     }
 
     fn view(&self, _: &Context<Self>) -> Html {
-        //TODO add no view option?
         match self.view {
             View::Statistics => {
                 html! {
