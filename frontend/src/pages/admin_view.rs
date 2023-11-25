@@ -1,7 +1,8 @@
 use crate::{
     prelude::*,
     ws_handler::WsHandler,
-    element::{background::*, leaderboard::create_leaderboard}
+    element::{background::*, leaderboard::create_leaderboard},
+    pages::guest_view::View,
 };
 use nq_logic::{
     logic::{api_links::*, timestamp::Timestamp},
@@ -44,6 +45,8 @@ pub enum Msg {
     DelTimestamps,
     Delete(Timestamp),
     SetTimestamps(Vec<Timestamp>),
+
+    SetView(View),
 }
 
 impl Component for AdminComp {
@@ -92,11 +95,30 @@ impl Component for AdminComp {
                 let cb_clear_timestamps = ctx.link().callback(|_| Msg::DelTimestamps);
                 let callback = ctx.link().callback(|msg| msg);
 
+                let onclick_stats = ctx.link().callback(|_| Msg::SetView(View::Statistics));
+                let onclick_queue = ctx.link().callback(|_| Msg::SetView(View::BuzzerQueue));
+                //TODO check initial selection
+                
                 // let container_style = "display: flex; flex-direction: column; align-items: center;";
                 let overview = html!{
                     <div class="container">
                         <h1 class="title is-1">{&game.name}</h1>
-                        <div style={"width: 100%; display: flex; justify-content: space-around; flex-wrap: wrap; flex-direction: row"}>
+                        <div style={"width: 100%; display: flex; justify-content: space-between; flex-wrap: wrap; flex-direction: row"}>
+                            <div>
+                                <h2 class="title is-4">{"Guest View"}</h2>
+                                <div class="control" style="background-color: white">
+                                    <label class="radio">
+                                    <input type="radio" name="view" onclick={onclick_stats}/>
+                                    {"Statistics"}
+                                    </label>
+                                    <br/> 
+                                    <label class="radio">
+                                    <input type="radio" name="view" onclick={onclick_queue}/>
+                                    {"Buzzer Queue"}
+                                    </label>
+                                </div>
+                            </div>
+                            
                             { create_leaderboard(game, &self.scores) } 
                             <div>
                                 <div class="buttons are-medium is-centered">
@@ -345,6 +367,15 @@ impl Component for AdminComp {
             Msg::SetTimestamps(new_vec) => {
                 self.timestamps = new_vec;
                 true
+            }
+            Msg::SetView(view) => {
+                spawn_local(async move {
+                    match set_view(view.to_string()).await {
+                        Ok(_) => (),
+                        Err(err) => error!("SetViewError: {err}"),
+                    }
+                });
+                false
             }
         }
     }

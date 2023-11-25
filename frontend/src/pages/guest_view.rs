@@ -42,7 +42,7 @@ impl ToString for View {
     }
 }
 
-struct GuestComp {
+pub struct GuestComp {
     #[allow(dead_code)]
     ws_quest: WsHandler,
     view: View,

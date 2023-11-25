@@ -17,6 +17,8 @@ pub enum Link {
     AdminBoard,
     #[at("/nerdquiz/statistics")]
     Statistics,
+    #[at("/nerdquiz/guest")]
+    GuestView,
 }
 
 impl Link {
