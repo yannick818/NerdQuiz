@@ -2,7 +2,7 @@
 // from https://github.com/tokio-rs/axum/blob/main/examples/websockets/src/main.rs#L79
 use axum::{
     extract::ws::{Message, WebSocket, WebSocketUpgrade},
-    response::IntoResponse, http::StatusCode
+    response::IntoResponse, http::StatusCode, Json
 };
 use tokio::sync::Mutex;
 use once_cell::sync::Lazy;
@@ -32,18 +32,8 @@ pub async fn ws_handler_score(ws: WebSocketUpgrade) -> impl IntoResponse {
 pub async fn ws_handler_view(ws: WebSocketUpgrade) -> impl IntoResponse {
 
     let handle = |socket| handle_socket(&VIEW_SOCKETS, socket);
-    let response = ws.on_upgrade(handle);
+    ws.on_upgrade(handle)
 
-    let last = LAST_VIEW.lock().await;
-
-    match &*last {
-        Some(last) => {
-            tokio::spawn(notify(&VIEW_SOCKETS, last.clone()));
-        },
-        None => ()
-    }
-
-    response
 }
 
 /// Actual websocket statemachine (one will be spawned per connection)
@@ -68,6 +58,12 @@ pub async fn notify_view(message: String) -> impl IntoResponse {
     StatusCode::OK
 }
 
+pub async fn get_view() -> impl IntoResponse {
+    let last = LAST_VIEW.lock().await;
+
+    Json(last.clone())
+}
+
 async fn notify(sockets: &SocketList, message: String) {
     let mut sockets = sockets.lock().await;
 
@@ -75,7 +71,9 @@ async fn notify(sockets: &SocketList, message: String) {
     let mut to_remove = Vec::new();
     for (i, socket) in sockets.iter_mut().enumerate() {
         match socket.send(Message::Text(message.clone())).await {
-            Ok(_) => {},
+            Ok(_) => {
+                info!("Sent message to client {}",i)
+            },
             Err(e) => {
                 error!("Client {} disconnected: {}",i,e);
                 to_remove.push(i);

@@ -36,35 +36,35 @@ pub fn create_leaderboard(game: &ActiveGame, scores: &Vec<ActiveScore>) -> Html 
     
     html!{
         <>
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th>{"Place"}</th>
-                            <th>{"Player"}</th>
-                            <th>{"Score"}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {
-                            places.iter().enumerate().map(|(i, (name, sum))| {
-                                let place = if *sum < last.1 {
-                                    i+1
-                                } else {
-                                    last.0
-                                };
-                                last = (place, *sum);
-                                // log(&format!("Place:{} Sum:{}", last.0, last.1));
-                                html!{
-                                    <tr>
-                                        <td>{place}</td>
-                                        <td>{name}</td>
-                                        <td>{sum}</td>
-                                    </tr>
-                                }
-                            }).collect::<Html>()
-                        }
-                    </tbody>
-                </table>
-            </>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>{"Place"}</th>
+                        <th>{"Player"}</th>
+                        <th>{"Score"}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {
+                        places.iter().enumerate().map(|(i, (name, sum))| {
+                            let place = if *sum < last.1 {
+                                i+1
+                            } else {
+                                last.0
+                            };
+                            last = (place, *sum);
+                            // log(&format!("Place:{} Sum:{}", last.0, last.1));
+                            html!{
+                                <tr>
+                                    <td>{place}</td>
+                                    <td>{name}</td>
+                                    <td>{sum}</td>
+                                </tr>
+                            }
+                        }).collect::<Html>()
+                    }
+                </tbody>
+            </table>
+        </>
     }
 }

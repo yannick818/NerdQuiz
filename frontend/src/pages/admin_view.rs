@@ -9,7 +9,7 @@ use nq_logic::{
     db_items::*
 };
 use web_sys::HtmlInputElement;
-use std::collections::HashMap;
+use std::{collections::HashMap, str::FromStr};
 
 use yew::{
     prelude::*,
@@ -29,6 +29,7 @@ pub struct AdminComp {
     ws_timestamp: WsHandler,
     score_input: HashMap<PlayerName, HtmlInputElement>,
     note_input: Option<HtmlInputElement>,
+    view: Option<View>,
 }
 
 type PlayerName = String;
@@ -47,6 +48,7 @@ pub enum Msg {
     SetTimestamps(Vec<Timestamp>),
 
     SetView(View),
+    GetView,
 }
 
 impl Component for AdminComp {
@@ -55,6 +57,8 @@ impl Component for AdminComp {
 
     fn create(ctx: &Context<Self>) -> Self {
         ctx.link().send_message(Msg::GetScores);
+        ctx.link().send_message(Msg::GetTimestamps);
+        ctx.link().send_message(Msg::GetView);
         Self {
             game: None,
             scores: Vec::new(),
@@ -65,6 +69,7 @@ impl Component for AdminComp {
                 ctx.link().callback(|_| Msg::GetTimestamps)),
             score_input: HashMap::new(),
             note_input: None,
+            view: None,
         }
     }
 
@@ -97,7 +102,9 @@ impl Component for AdminComp {
 
                 let onclick_stats = ctx.link().callback(|_| Msg::SetView(View::Statistics));
                 let onclick_queue = ctx.link().callback(|_| Msg::SetView(View::BuzzerQueue));
-                //TODO check initial selection
+
+                let check_stat = self.view.as_ref().map(|view| view == &View::Statistics).unwrap_or(false);
+                let check_queue = self.view.as_ref().map(|view| view == &View::BuzzerQueue).unwrap_or(false);
                 
                 // let container_style = "display: flex; flex-direction: column; align-items: center;";
                 let overview = html!{
@@ -108,12 +115,12 @@ impl Component for AdminComp {
                                 <h2 class="title is-4">{"Guest View"}</h2>
                                 <div class="control" style="background-color: white">
                                     <label class="radio">
-                                    <input type="radio" name="view" onclick={onclick_stats}/>
+                                    <input type="radio" name="view" onclick={onclick_stats} checked={check_stat}/>
                                     {"Statistics"}
                                     </label>
                                     <br/> 
                                     <label class="radio">
-                                    <input type="radio" name="view" onclick={onclick_queue}/>
+                                    <input type="radio" name="view" onclick={onclick_queue} checked={check_queue}/>
                                     {"Buzzer Queue"}
                                     </label>
                                 </div>
@@ -369,10 +376,30 @@ impl Component for AdminComp {
                 true
             }
             Msg::SetView(view) => {
+                self.view = Some(view.clone());
                 spawn_local(async move {
                     match set_view(view.to_string()).await {
                         Ok(_) => (),
                         Err(err) => error!("SetViewError: {err}"),
+                    }
+                });
+                false
+            }
+            Msg::GetView => {
+                let callback = ctx.link().callback(Msg::SetView);
+
+                spawn_local(async move {
+                    
+                    match get_view().await {
+                        Ok(Some(string)) => {
+                            let view = View::from_str(&string);
+                            match view {
+                                Ok(view) => callback.emit(view),
+                                Err(err) => error!("GetViewError: {err}"),
+                            };
+                        },
+                        Ok(None) => {},
+                        Err(err) => error!("GetViewError: {err}"),
                     }
                 });
                 false

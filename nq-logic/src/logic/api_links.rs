@@ -32,6 +32,7 @@ pub enum ApiLink {
     
     WSView,
     SetView,
+    GetView,
 }
 
 impl ApiLink {
@@ -56,6 +57,7 @@ impl ApiLink {
             
             ApiLink::WSView => WS,
             ApiLink::SetView => HTTP,
+            ApiLink::GetView => HTTP,
         }
     }
 
@@ -78,7 +80,8 @@ impl ApiLink {
             ApiLink::SendLog => "/api/log",
 
             ApiLink::WSView => "/api/ws/view",
-            ApiLink::SetView => "/api/view",
+            ApiLink::SetView => "/api/view/set",
+            ApiLink::GetView => "/api/view/get",
         }
     }
 
@@ -194,6 +197,13 @@ pub async fn set_view(view: String) -> Result<Response> {
 
 }
 
+pub async fn get_view() -> Result<Option<String>> {
+
+    reqwest::get(ApiLink::GetView.abs_url())
+    .await?
+    .json()
+    .await
+}
 
 
 

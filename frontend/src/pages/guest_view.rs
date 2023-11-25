@@ -1,21 +1,15 @@
 use crate::{
     prelude::*,
     ws_handler::WsHandler,
-    element::{background::*, leaderboard::create_leaderboard}, pages::{statistics::Statistics, buzzer_queue::BuzzerQueueComp}
+    pages::{statistics::Statistics, buzzer_queue::BuzzerQueueComp}
 };
-use nq_logic::{
-    logic::{api_links::*, timestamp::Timestamp},
-    db_items::*
-};
-use web_sys::HtmlInputElement;
-use std::{collections::HashMap, str::FromStr};
+use nq_logic::logic::api_links::*;
 
-use yew::{
-    prelude::*,
-    platform::spawn_local
-};
+use std::str::FromStr;
 
+use yew::{prelude::*, platform::spawn_local};
 
+#[derive(Clone, PartialEq, Eq)]
 pub enum View {
     Statistics,
     BuzzerQueue,
@@ -50,7 +44,7 @@ pub struct GuestComp {
 
 pub enum Msg {
     ShowView(Option<String>),
-
+    GetView,
 }
 
 impl Component for GuestComp {
@@ -58,13 +52,14 @@ impl Component for GuestComp {
     type Properties = ();
 
     fn create(ctx: &Context<Self>) -> Self {
+        ctx.link().send_message(Msg::GetView);
         Self {
             ws_quest: WsHandler::new(ApiLink::WSView, ctx.link().callback(Msg::ShowView)),
             view: View::BuzzerQueue,
         }
     }
 
-    fn view(&self, ctx: &Context<Self>) -> Html {
+    fn view(&self, _: &Context<Self>) -> Html {
         //TODO add no view option?
         match self.view {
             View::Statistics => {
@@ -84,7 +79,7 @@ impl Component for GuestComp {
     fn update(&mut self, ctx: &Context<Self>, msg: Self::Message) -> bool {
         match msg {
             Msg::ShowView(Some(message)) => {
-                info!("WS View: {message}");
+                // info!("WS View: {message}");
 
                 match View::from_str(&message) {
                     Ok(view) => {
@@ -98,7 +93,24 @@ impl Component for GuestComp {
                 }
             }
             Msg::ShowView(None) => {
-                error!("No data from WS");
+                info!("No data from WS");
+                false
+            }
+            Msg::GetView => {
+
+                let callback = ctx.link().callback(Msg::ShowView);
+                spawn_local(async move {
+                    let view = get_view().await;
+                    match view {
+                        Ok(view) => {
+                            callback.emit(view);
+                        }
+                        Err(e) => {
+                            error!("Error getting View: {}", e);
+                        }
+                    }
+                });
+
                 false
             }
         }
