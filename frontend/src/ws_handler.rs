@@ -11,13 +11,13 @@ pub struct WsHandler {
 }
 
 impl WsHandler {
-    pub fn new(link: ApiLink, callback: Callback<()>) -> Self {
+    pub fn new(link: ApiLink, callback: Callback<Option<String>>) -> Self {
         let ws: WebSocket = WebSocket::new(&link.abs_url()).expect("Websocket not opened");
 
         let on_message = Closure::wrap(Box::new(move |event: web_sys::MessageEvent| {
             let data = event.data();
             info!("WS Log: {data:?}");
-            callback.emit(());
+            callback.emit(data.as_string());
 
         }) as Box<dyn FnMut(_)>);
 
