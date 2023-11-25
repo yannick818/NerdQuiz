@@ -19,17 +19,20 @@ pub enum ApiLink {
     GetTimestamp,
     DelTimestamp, //Deletes one Timestamp
     DelTimestampPlayer, //Deletes all Timestamps of one Player
+    WSTimestamp,
 
     GetGame,
 
+    WSScore,
     GetScores,
     AddScores,
     DelScore,
 
-    WSTimestamp,
-    WSScore,
-
     SendLog,
+    
+    WSView,
+    SetView,
+    GetView,
 }
 
 impl ApiLink {
@@ -40,14 +43,21 @@ impl ApiLink {
             ApiLink::ClearTimestamps => HTTP,
             ApiLink::GetTimestamp => HTTP,
             ApiLink::DelTimestamp => HTTP,
+            ApiLink::DelTimestampPlayer => HTTP,
+            ApiLink::WSTimestamp => WS,
+
             ApiLink::GetScores => HTTP,
             ApiLink::AddScores => HTTP,
             ApiLink::DelScore => HTTP,
-            ApiLink::GetGame => HTTP,
-            ApiLink::SendLog => HTTP,
-            ApiLink::DelTimestampPlayer => HTTP,
-            ApiLink::WSTimestamp => WS,
             ApiLink::WSScore => WS,
+
+            ApiLink::GetGame => HTTP,
+
+            ApiLink::SendLog => HTTP,
+            
+            ApiLink::WSView => WS,
+            ApiLink::SetView => HTTP,
+            ApiLink::GetView => HTTP,
         }
     }
 
@@ -58,13 +68,20 @@ impl ApiLink {
             ApiLink::GetTimestamp => "/api/timestamp/get",
             ApiLink::DelTimestamp => "/api/timestamp/delete",
             ApiLink::WSTimestamp => "/api/ws/timestamp",
+            ApiLink::DelTimestampPlayer => "/api/timestamp/delete-player",
+
             ApiLink::AddScores => "/api/score/add",
             ApiLink::DelScore => "/api/score/delete",
             ApiLink::WSScore => "/api/ws/score",
-            ApiLink::GetGame => "/api/game/get",
             ApiLink::GetScores => "/api/score/get",
+
+            ApiLink::GetGame => "/api/game/get",
+
             ApiLink::SendLog => "/api/log",
-            ApiLink::DelTimestampPlayer => "/api/timestamp/delete-player",
+
+            ApiLink::WSView => "/api/ws/view",
+            ApiLink::SetView => "/api/view/set",
+            ApiLink::GetView => "/api/view/get",
         }
     }
 
@@ -170,6 +187,23 @@ pub async fn del_timestamp_player(player: String) -> Result<Response> {
 
 }
 
+pub async fn set_view(view: String) -> Result<Response> {
+
+    reqwest::Client::new()
+    .post(ApiLink::SetView.abs_url())
+    .body(view)
+    .send()
+    .await
+
+}
+
+pub async fn get_view() -> Result<Option<String>> {
+
+    reqwest::get(ApiLink::GetView.abs_url())
+    .await?
+    .json()
+    .await
+}
 
 
 

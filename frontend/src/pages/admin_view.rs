@@ -1,14 +1,15 @@
 use crate::{
     prelude::*,
     ws_handler::WsHandler,
-    element::{background::*, leaderboard::create_leaderboard}
+    element::{background::*, leaderboard::create_leaderboard},
+    pages::guest_view::View,
 };
 use nq_logic::{
-    logic::api_links::*,
+    logic::{api_links::*, timestamp::Timestamp},
     db_items::*
 };
 use web_sys::HtmlInputElement;
-use std::collections::HashMap;
+use std::{collections::HashMap, str::FromStr};
 
 use yew::{
     prelude::*,
@@ -18,13 +19,17 @@ use yew::{
 //TODO edit scores?
 //TODO also show timings and tab switcher (all in one)
 
-pub struct ScoreComp {
+pub struct AdminComp {
     game: Option<ActiveGame>,
     scores: Vec<ActiveScore>,
+    timestamps: Vec<Timestamp>,
     #[allow(dead_code)]
-    ws: WsHandler,
+    ws_score: WsHandler,
+    #[allow(dead_code)]
+    ws_timestamp: WsHandler,
     score_input: HashMap<PlayerName, HtmlInputElement>,
     note_input: Option<HtmlInputElement>,
+    view: Option<View>,
 }
 
 type PlayerName = String;
@@ -34,22 +39,37 @@ pub enum Msg {
     ScoreInput((PlayerName, HtmlInputElement)),
     NoteInput(HtmlInputElement),
     DelScore(ActiveScore),
-    Refresh,
+    GetScores,
     Save,
+
+    GetTimestamps,
+    DelTimestamps,
+    Delete(Timestamp),
+    SetTimestamps(Vec<Timestamp>),
+
+    SetView(View),
+    GetView,
 }
 
-impl Component for ScoreComp {
+impl Component for AdminComp {
     type Message = Msg;
     type Properties = ();
 
     fn create(ctx: &Context<Self>) -> Self {
-        ctx.link().send_message(Msg::Refresh);
+        ctx.link().send_message(Msg::GetScores);
+        ctx.link().send_message(Msg::GetTimestamps);
+        ctx.link().send_message(Msg::GetView);
         Self {
             game: None,
             scores: Vec::new(),
-            ws: WsHandler::new(ApiLink::WSScore, ctx.link().callback(|_| Msg::Refresh)),
+            timestamps: Vec::new(),
+            ws_score: WsHandler::new(ApiLink::WSScore, 
+                ctx.link().callback(|_| Msg::GetScores)),
+            ws_timestamp: WsHandler::new(ApiLink::WSTimestamp, 
+                ctx.link().callback(|_| Msg::GetTimestamps)),
             score_input: HashMap::new(),
             note_input: None,
+            view: None,
         }
     }
 
@@ -77,10 +97,81 @@ impl Component for ScoreComp {
                     })
                 };
 
+                let cb_clear_timestamps = ctx.link().callback(|_| Msg::DelTimestamps);
+                let callback = ctx.link().callback(|msg| msg);
+
+                let onclick_stats = ctx.link().callback(|_| Msg::SetView(View::Statistics));
+                let onclick_queue = ctx.link().callback(|_| Msg::SetView(View::BuzzerQueue));
+
+                let check_stat = self.view.as_ref().map(|view| view == &View::Statistics).unwrap_or(false);
+                let check_queue = self.view.as_ref().map(|view| view == &View::BuzzerQueue).unwrap_or(false);
+                
                 // let container_style = "display: flex; flex-direction: column; align-items: center;";
                 let overview = html!{
                     <div class="container">
-                        { create_leaderboard(game, &self.scores) } 
+                        <h1 class="title is-1">{&game.name}</h1>
+                        <div style={"width: 100%; display: flex; justify-content: space-between; flex-wrap: wrap; flex-direction: row"}>
+                            <div>
+                                <h2 class="title is-4">{"Guest View"}</h2>
+                                <div class="control" style="background-color: white">
+                                    <label class="radio">
+                                    <input type="radio" name="view" onclick={onclick_stats} checked={check_stat}/>
+                                    {"Statistics"}
+                                    </label>
+                                    <br/> 
+                                    <label class="radio">
+                                    <input type="radio" name="view" onclick={onclick_queue} checked={check_queue}/>
+                                    {"Buzzer Queue"}
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            { create_leaderboard(game, &self.scores) } 
+                            <div>
+                                <div class="buttons are-medium is-centered">
+                                    <button class="button is-bold has-text-weight-bold"
+                                        onclick={cb_clear_timestamps}>
+                                        {"Clear All"}
+                                    </button>
+                                </div>
+                                <table class="table">
+                                    <thead>
+                                    <tr>
+                                        <th>{"Player"}</th>
+                                        <th>{"Timing"}</th>
+                                        <th>{"Delete"}</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                        { self.timestamps.iter().map(move |ts| {
+                    
+                                            let onclick = {
+
+                                                let ts = ts.clone();
+                                                let cb = callback.clone();
+                                                Callback::from(move |_| {
+                                                    cb.emit(Msg::Delete(ts.clone()));
+                                                })
+                                            };
+                                            
+                                            html! {
+                                                <tr>
+                                                    <td>{&ts.player.name}</td>
+                                                    <td>{ts.timestamp.clone()}</td>
+                                                    <td style="text-align: center">                
+                                                        <button class="delete is-medium" style="vertical-align: text-top"
+                                                            {onclick}>
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            }
+                                        } ).collect::<Html>()
+                                        }
+                    
+                                    </tbody>
+                                </table>
+                                </div>
+                        </div>
                         <div class="content">
                             <div class="columns">
                                 {
@@ -178,7 +269,7 @@ impl Component for ScoreComp {
                 self.scores = scores;
                 true
             }
-            Msg::Refresh => {
+            Msg::GetScores => {
                 let callback = ctx.link().callback(|msg| -> Self::Message {
                     msg
                 });
@@ -189,13 +280,13 @@ impl Component for ScoreComp {
                                 Ok(scores) => callback.emit(Msg::UpdateScore((game, scores))),
                                 Err(err) => {
                                     error!("Get Scores: {err}");
-                                    callback.emit(Msg::Refresh);
+                                    callback.emit(Msg::GetScores);
                                 }
                             }
                         }
                         Err(err) => {
                             error!("Get Game : {err}");
-                            callback.emit(Msg::Refresh);
+                            callback.emit(Msg::GetScores);
                         }
                     };
                 });
@@ -246,6 +337,73 @@ impl Component for ScoreComp {
                 });
                 false
             },
+            Msg::DelTimestamps => {
+
+                spawn_local(async move {
+                    match clear_timings().await {  
+                        Ok(_) => (),
+                        Err(err) => error!("Clear Timings Error: {err}"),
+                    };
+                } );
+                false
+            }
+            Msg::Delete(timestamp) => {
+
+                spawn_local(async move {
+                    match del_timing(timestamp).await {
+                        Ok(_) => (),
+                        Err(err) => error!("DelTimingError: {err}"),
+                    }
+                });
+                false
+            }
+            Msg::GetTimestamps => {
+
+                let callback = ctx.link().callback(|new_data| -> Self::Message { 
+                    Self::Message::SetTimestamps(new_data)
+                });
+
+                spawn_local(async move {
+                    match get_timestamps().await {
+                        Ok(data) => callback.emit(data),
+                        Err(err) => error!("GetTimestampsError: {err}"),
+                    }
+                });
+                false
+            }
+            Msg::SetTimestamps(new_vec) => {
+                self.timestamps = new_vec;
+                true
+            }
+            Msg::SetView(view) => {
+                self.view = Some(view.clone());
+                spawn_local(async move {
+                    match set_view(view.to_string()).await {
+                        Ok(_) => (),
+                        Err(err) => error!("SetViewError: {err}"),
+                    }
+                });
+                false
+            }
+            Msg::GetView => {
+                let callback = ctx.link().callback(Msg::SetView);
+
+                spawn_local(async move {
+                    
+                    match get_view().await {
+                        Ok(Some(string)) => {
+                            let view = View::from_str(&string);
+                            match view {
+                                Ok(view) => callback.emit(view),
+                                Err(err) => error!("GetViewError: {err}"),
+                            };
+                        },
+                        Ok(None) => {},
+                        Err(err) => error!("GetViewError: {err}"),
+                    }
+                });
+                false
+            }
         }
     }
 
@@ -253,7 +411,7 @@ impl Component for ScoreComp {
 }
 
 
-impl ScoreComp {
+impl AdminComp {
 
     fn create_score(&mut self) -> Result<Vec<NewScore>> {
 

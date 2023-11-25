@@ -64,6 +64,15 @@ pub async fn start_server(db: Arc<Database>) -> Result<()> {
         .route(
             ApiLink::SendLog.rel_url(),
              post( frontend_log))
+        .route(
+            ApiLink::WSView.rel_url(),
+             get( ws_handler_view))
+        .route(
+            ApiLink::SetView.rel_url(),
+             post( notify_view))
+        .route(
+            ApiLink::GetView.rel_url(),
+             get( get_view))
         .fallback_service(get(|req: Request<Body>| async move {
             let res = ServeDir::new(DEFAULT_STATIC_DIR).oneshot(req).await.expect("serve dir is infallible");
             let status = res.status();

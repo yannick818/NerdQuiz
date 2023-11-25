@@ -14,17 +14,16 @@ pub async fn add_timestamp(Json(timestamp): Json<Timestamp>) ->  impl IntoRespon
     let last_vec = vec.clone();
 
     vec.push(timestamp);
-    let mut best_vec: Vec<Timestamp> = vec![];
-
     vec.sort();
-    for ts in vec.iter() {
-        match best_vec.iter().find(|best_ts| {ts.player == best_ts.player}) {
+
+    *vec = vec.iter().fold(Vec::new(), |mut acc, ts| {
+        match acc.iter().find(|best_ts| {ts.player == best_ts.player}) {
             Some(_) => (),
-            None => best_vec.push(ts.clone())
+            None => acc.push(ts.clone())
         }
-    }
-    vec.clear();
-    vec.append(&mut best_vec);
+        acc
+    });
+
     vec.sort();
 
     if last_vec != vec.clone() {
@@ -50,19 +49,10 @@ pub async fn del_timestamp(Json(timestamp): Json<Timestamp>) -> impl IntoRespons
 pub async fn del_timestamp_player(name: String) -> impl IntoResponse {
     let mut vec = TIMESTAMPS.write().await;
 
-    //HACK you could use a Arc to create a new vec maybe
-
-    let mut to_delete = Vec::new();
-    for (index, ts) in vec.iter().enumerate() {
-        if ts.player.name == name {
-            to_delete.push(index);
-        }
-    }
-
-    //reverse order to not mess up indices
-    for index in to_delete.into_iter().rev() {
-        vec.remove(index);
-    }
+    *vec = vec.iter()
+    .filter(|ts| ts.player.name != name)
+    .cloned()
+    .collect();
 
     vec.sort();
 
