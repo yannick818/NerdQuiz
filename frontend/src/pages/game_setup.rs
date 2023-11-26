@@ -63,6 +63,7 @@ impl Component for SetupComp {
                         <th>{"Color"}</th>
                         <th>{"Sound"}</th>
                         <th>{"Avatar"}</th>
+                        // <th>{"Save"}</th>
                     </tr>
                     </thead>
                     <tbody>
@@ -109,6 +110,7 @@ impl Component for SetupComp {
                         <th>{"Name"}</th>
                         <th>{"Active"}</th>
                         <th>{"Player"}</th>
+                        <th>{"Save"}</th>
                     </tr>
                     </thead>
                     <tbody>

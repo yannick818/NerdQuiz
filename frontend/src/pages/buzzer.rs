@@ -133,7 +133,7 @@ impl Component for BuzzerComp {
                         Ok(player) => callback.emit(Msg::Refresh(player)),
                         Err(err) => {
                             error!("Get Player Error: {err}");
-                            callback.emit(Msg::GetPlayer);
+                            // callback.emit(Msg::GetPlayer);
                         }
                     }
                 });

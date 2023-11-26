@@ -93,8 +93,8 @@ impl Component for Statistics {
                                     }
                                 }
                                 None => {
-                                    error!("No Game");
-                                    callback.emit(Msg::Refresh);
+                                    info!("No Game");
+                                    // callback.emit(Msg::Refresh);
                                 }
                             }
                         }
@@ -136,7 +136,7 @@ impl Component for Statistics {
                     }
                 }
                 None => {
-                    html!{<div>{"Loading..."}</div>}
+                    html!{<div>{"No active Game..."}</div>}
                 }
             
             }

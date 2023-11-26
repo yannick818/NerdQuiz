@@ -65,6 +65,7 @@ pub struct Game<GameId, PlayerId> {
     pub name: String,
     pub date: String,
     pub players: Vec<Player<PlayerId>>,
+    pub active: bool,
     pub id: GameId,
 }
 
@@ -75,6 +76,7 @@ impl Game<NoId, Id> {
             date: String::default(), //gets overwritten from DB
             players,
             id: NoId,
+            active: false,
         }
     }
 }
@@ -88,6 +90,7 @@ impl<I: ToString> Game<I, I> {
         Game {
             name: self.name,
             date: self.date,
+            active: self.active,
             players,
             id: self.id.to_string(),
         }

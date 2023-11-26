@@ -11,14 +11,31 @@ type DbWrapper = State<Arc<Database>>;
 async fn get_game(db: &Database) -> Option<ActiveGame> {
 
     match db.get_games().await {
-        Ok(mut games) => {
+        Ok(games) => {
 
-            games.sort();
-            let mut game = games.last().cloned();
-            if let Some(game) = &mut game {
-                game.players.sort();
+            if games.is_empty() {
+                error!("No Games");
+                return None;
             }
-            game
+
+            let games: Vec<ActiveGame> = games.into_iter()
+            .filter(|game| game.active)
+            .collect();
+
+            if games.is_empty() {
+                info!("No active game");
+                return None;
+            }
+
+            if games.len() > 1 {
+                error!("More than one active game {:#?}", games);
+                return None;
+            }
+
+            let mut game = games.into_iter().next().unwrap();
+            game.players.sort();
+
+            Some(game)
 
         },
         Err(err) => {
