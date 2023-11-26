@@ -13,3 +13,16 @@ run: build
     cargo run
 
 # TODO release build
+
+sql: 
+    surreal sql --pretty --conn file:database/nq.db --namespace nq_ns --database nq_db
+
+backup:
+    surreal export \
+        --conn file:database/nq.db --namespace nq_ns --database nq_db \
+        db_backup/nq_backup_$(date +'%Y%m%d%H%M%S').surql
+
+# does only recreate missing items
+import file: 
+    surreal import --conn file:database/nq.db --namespace nq_ns --database nq_db {{file}}
+

@@ -49,7 +49,7 @@ async fn test_db(db: &Database) -> Result<()> {
     let players = db.get_players().await?;
     // let game = Game::new("Test Game".to_string(), players.clone());
     // db.create_game(&game).await?;
-    let game2 = Game::new("Latest Game".to_string(), players);
+    let game2 = Game::new("Test Game".to_string(), players);
     db.create_game(&game2).await?;
 
     for game in db.get_games().await? {
@@ -80,18 +80,18 @@ async fn test_db(db: &Database) -> Result<()> {
 
 impl Database {
 
-    pub async fn new(_path: &str) -> Result<Database> {
+    pub async fn new(path: &str) -> Result<Database> {
         let db = Database {
-            // db: Surreal::new::<RocksDb>(path).await?
-            db: Surreal::new::<Mem>(()).await?
+            db: Surreal::new::<RocksDb>(path).await?
+            // db: Surreal::new::<Mem>(()).await?
         };
         db.db.use_ns("nq_ns").use_db("nq_db").await?;
-        match test_db(&db).await {
-            Ok(_) => (),
-            Err(err) => {
-                error!("DB init error: {}", err);
-            }
-        };
+        // match test_db(&db).await {
+        //     Ok(_) => (),
+        //     Err(err) => {
+        //         error!("DB init error: {}", err);
+        //     }
+        // };
         Ok(db)
     }
 

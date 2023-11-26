@@ -23,8 +23,8 @@ async fn main() -> Result<()> {
     // enable console logging
     tracing_subscriber::fmt::init();
     
-    //TODO DB Path
-    let db = Arc::new(Database::new("db").await?);
+    let path = "/Users/ysteiner/Documents/workspaces/nerdquiz/database/nq.db";
+    let db = Arc::new(Database::new(path).await?);
 
     start_server(db).await?;
 
