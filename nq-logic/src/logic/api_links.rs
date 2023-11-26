@@ -1,4 +1,5 @@
 use reqwest::Response;
+use serde::{Serialize, Deserialize};
 use crate::db_items::*;
 use super::timestamp::Timestamp;
 pub use reqwest::Error;
@@ -12,6 +13,15 @@ const URL: &str = "ymac.fritz.box:8080";
 
 //TODO Game Creator and Selector
 
+#[derive(Deserialize, Serialize, Debug)]
+pub struct GameSetup {
+    pub games: Vec<ActiveGame>,
+    pub active_game: Option<ActiveGame>,
+    pub players: Vec<ActivePlayer>,
+    pub sounds: Vec<String>,
+    pub avatars: Vec<String>,
+}
+
 //API Links
 pub enum ApiLink {
     AddTimestamp,
@@ -22,6 +32,8 @@ pub enum ApiLink {
     WSTimestamp,
 
     GetGame,
+    SetGame,
+    GetSetup,
 
     WSScore,
     GetScores,
@@ -52,6 +64,8 @@ impl ApiLink {
             ApiLink::WSScore => WS,
 
             ApiLink::GetGame => HTTP,
+            ApiLink::SetGame => HTTP,
+            ApiLink::GetSetup => HTTP,
 
             ApiLink::SendLog => HTTP,
             
@@ -76,6 +90,8 @@ impl ApiLink {
             ApiLink::GetScores => "/api/score/get",
 
             ApiLink::GetGame => "/api/game/get",
+            ApiLink::SetGame => "/api/game/set",
+            ApiLink::GetSetup => "/api/setup/get",
 
             ApiLink::SendLog => "/api/log",
 
@@ -205,7 +221,13 @@ pub async fn get_view() -> Result<Option<String>> {
     .await
 }
 
+pub async fn get_setup() -> Result<GameSetup> {
 
+    reqwest::get(ApiLink::GetSetup.abs_url())
+    .await?
+    .json()
+    .await
+}
 
 
 

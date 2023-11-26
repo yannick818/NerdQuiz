@@ -15,7 +15,7 @@ run: build
 # TODO release build
 
 sql: 
-    surreal sql --pretty --conn file:database/nq.db --namespace nq_ns --database nq_db
+    cd database/ && surreal sql --pretty --conn file:nq.db --namespace nq_ns --database nq_db
 
 backup:
     surreal export \

@@ -1,0 +1,135 @@
+use crate::{
+    prelude::*,
+    ws_handler::WsHandler,
+    element::{background::*, leaderboard::create_leaderboard},
+    pages::guest_view::View,
+};
+use js_sys::Atomics::add;
+use nq_logic::{
+    logic::{api_links::*, timestamp::Timestamp},
+    db_items::*
+};
+use web_sys::HtmlInputElement;
+use std::{collections::HashMap, str::FromStr};
+
+use yew::{
+    prelude::*,
+    platform::spawn_local
+};
+
+
+
+pub struct SetupComp {
+    players: Vec<ActivePlayer>,
+    games: Vec<ActiveGame>,
+    active_game: Option<ActiveGame>,
+    sounds: Vec<String>,
+    avatars: Vec<String>,
+
+}
+
+pub enum Msg {
+    SaveInfos(GameSetup),
+    Refresh,
+}
+
+impl Component for SetupComp {
+    type Message = Msg;
+    type Properties = ();
+
+    fn create(ctx: &Context<Self>) -> Self {
+        ctx.link().send_message(Msg::Refresh);
+        Self {
+            players: Vec::new(),
+            games: Vec::new(),
+            active_game: None,
+            sounds: Vec::new(),
+            avatars: Vec::new(),
+        }
+    }
+
+    fn view(&self, ctx: &Context<Self>) -> Html {
+
+
+        let html = html! {
+            <div class="container">
+                <h1 class="title is-1">{"Game Setup"}</h1>
+                <h4 class="title is-4">{"Player"}</h4>
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>{"Name"}</th>
+                        <th>{"Order"}</th>
+                        <th>{"Color"}</th>
+                        <th>{"Sound"}</th>
+                        <th>{"Avatar"}</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {for self.players.iter().map(|player| {
+                        html! {
+                            <tr>
+                                <td><input class="input" type="text" value={player.name.clone()}/></td>
+                                <td><input class="input" type="number" value={player.order.to_string()}/></td>
+                                <td><input class="input" type="color" value={player.color.clone()}/></td>
+                                <td><div class="select">
+                                    <select>
+                                        {
+                                            for self.sounds.iter().map(|sound| {
+                                                let selected = sound == &player.sound;
+                                                html! {
+                                                    <option {selected}>{sound}</option>
+                                                }
+                                            })
+                                        }
+                                    </select>
+                                </div></td>
+                                <td><div class="select">
+                                    <select>
+                                        {
+                                            for self.avatars.iter().map(|avatar| {
+                                                let selected = avatar == &player.avatar;
+                                                html! {
+                                                    <option {selected}>{avatar}</option>
+                                                }
+                                            })
+                                        }
+                                    </select>
+                                </div></td>
+                            </tr>
+                        }
+                    })}
+                    </tbody>
+                </table>
+
+
+            </div>
+
+        };
+        add_background(html, false)
+    }
+
+    fn update(&mut self, ctx: &Context<Self>, msg: Self::Message) -> bool {
+        match msg {
+            Msg::SaveInfos(setup) => {
+                self.players = setup.players;
+                self.games = setup.games;
+                self.active_game = setup.active_game;
+                self.sounds = setup.sounds;
+                self.avatars = setup.avatars;
+                true
+            }
+            Msg::Refresh => {
+
+                let cb = ctx.link().callback(Msg::SaveInfos);
+                spawn_local(async move {
+                    match get_setup().await {
+                        Ok(setup) => cb.emit(setup),
+                        Err(e) => error!("Error while getting setup: {e}"),
+                    }
+                });
+                false
+            }
+        }
+    }
+}

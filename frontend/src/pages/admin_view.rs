@@ -16,9 +16,6 @@ use yew::{
     platform::spawn_local
 };
 
-//TODO edit scores?
-//TODO also show timings and tab switcher (all in one)
-
 pub struct AdminComp {
     game: Option<ActiveGame>,
     scores: Vec<ActiveScore>,
