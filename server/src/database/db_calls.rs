@@ -42,23 +42,16 @@ async fn get_setup(db: &Database) -> Result<GameSetup> {
     //TODO make active game setable
     let active_game = get_game(db).await;
 
-    //TODO fix paths
-    let sounds = std::fs::read_dir("audio")?
+    let sounds = std::fs::read_dir("dist/audio")?
     .filter_map(|entry| {
-        let entry = entry.ok()?;
-        let path = entry.path();
-        let path = path.to_str()?;
-        let path = path.to_string();
-        Some(path)
+        let file_name = entry.ok()?.file_name().into_string().ok()?;
+        Some(file_name)
     }).collect();
 
-    let avatars = std::fs::read_dir("images/avatar")?
+    let avatars = std::fs::read_dir("dist/images/avatar")?
     .filter_map(|entry| {
-        let entry = entry.ok()?;
-        let path = entry.path();
-        let path = path.to_str()?;
-        let path = path.to_string();
-        Some(path)
+        let file_name = entry.ok()?.file_name().into_string().ok()?;
+        Some(file_name)
     }).collect();
 
     Ok(GameSetup { games, active_game, players, sounds, avatars})

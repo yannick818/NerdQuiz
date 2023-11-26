@@ -111,11 +111,12 @@ impl Database {
 
     pub async fn get_players(&self) -> Result<Vec<ActivePlayer>> {
         let players: Vec<Player<Thing>> = self.db.select("player").await?;
-        let players = players
+        let mut players: Vec<ActivePlayer> = players
             .into_iter().map(|player| {
                 player.convert_id()
             }).collect();
 
+        players.sort();
         Ok(players)
     }
 

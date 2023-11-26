@@ -60,7 +60,7 @@ impl Component for BuzzerComp {
                     let print_ts = timestamp.to_iso_string();
         
                     //HACK should this be in a own Msg?
-                    play_audio(&player.sound);
+                    play_audio(&format!("audio/{}", player.sound));
                     // vibrate();
         
                     match send(timestamp, &player) {
