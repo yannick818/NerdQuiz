@@ -2,6 +2,7 @@ use std::sync::Arc;
 
 use axum::{response::IntoResponse, Json, extract::State, http::StatusCode};
 use nq_logic::db_items::*;
+use nq_logic::logic::api_links::GameSetup;
 use crate::prelude::*;
 use crate::{database::surreal_db::*, websocket::notify_score};
 
@@ -33,6 +34,45 @@ pub async fn get_active_game(State(db): DbWrapper) -> impl IntoResponse {
 
     // dbg!(&game);
     Json(game)
+}
+
+async fn get_setup(db: &Database) -> Result<GameSetup> {
+    let games = db.get_games().await?;
+    let players = db.get_players().await?;
+    //TODO make active game setable
+    let active_game = get_game(db).await;
+
+    //TODO fix paths
+    let sounds = std::fs::read_dir("audio")?
+    .filter_map(|entry| {
+        let entry = entry.ok()?;
+        let path = entry.path();
+        let path = path.to_str()?;
+        let path = path.to_string();
+        Some(path)
+    }).collect();
+
+    let avatars = std::fs::read_dir("images/avatar")?
+    .filter_map(|entry| {
+        let entry = entry.ok()?;
+        let path = entry.path();
+        let path = path.to_str()?;
+        let path = path.to_string();
+        Some(path)
+    }).collect();
+
+    Ok(GameSetup { games, active_game, players, sounds, avatars})
+}
+
+pub async fn get_game_setup(State(db): DbWrapper) -> impl IntoResponse {
+
+    match get_setup(&db).await {
+        Ok(setup) => Ok(Json(setup)),
+        Err(err) => {
+            error!("Get Setup Error: {}",err);
+            Err(StatusCode::INTERNAL_SERVER_ERROR)
+        }
+    }
 }
 
 pub async fn get_scores(State(db): DbWrapper) -> impl IntoResponse {

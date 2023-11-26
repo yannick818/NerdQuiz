@@ -19,6 +19,8 @@ pub enum Link {
     Statistics,
     #[at("/nerdquiz/guest")]
     GuestView,
+    #[at("/nerdquiz/setup")]
+    GameSetup,
 }
 
 impl Link {
