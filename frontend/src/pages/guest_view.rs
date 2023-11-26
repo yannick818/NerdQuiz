@@ -1,7 +1,7 @@
 use crate::{
     prelude::*,
     ws_handler::WsHandler,
-    pages::{statistics::Statistics, buzzer_queue::BuzzerQueueComp}
+    pages::{statistics::Statistics, buzzer_queue::BuzzerQueueComp}, element::background::add_background
 };
 use nq_logic::logic::api_links::*;
 
@@ -13,6 +13,8 @@ use yew::{prelude::*, platform::spawn_local};
 pub enum View {
     Statistics,
     BuzzerQueue,
+    Logo,
+    Off,
 }
 
 impl FromStr for View {
@@ -22,6 +24,8 @@ impl FromStr for View {
         match s {
             "Statistics" => Ok(Self::Statistics),
             "BuzzerQueue" => Ok(Self::BuzzerQueue),
+            "Logo" => Ok(Self::Logo),
+            "Off" => Ok(Self::Off),
             _ => Err(format!("{} is not a View", s)),
         }
     }
@@ -32,6 +36,8 @@ impl ToString for View {
         match self {
             Self::Statistics => "Statistics".to_string(),
             Self::BuzzerQueue => "BuzzerQueue".to_string(),
+            Self::Logo => "Logo".to_string(),
+            Self::Off => "Off".to_string(),
         }
     }
 }
@@ -55,7 +61,7 @@ impl Component for GuestComp {
         ctx.link().send_message(Msg::GetView);
         Self {
             ws_quest: WsHandler::new(ApiLink::WSView, ctx.link().callback(Msg::ShowView)),
-            view: View::BuzzerQueue,
+            view: View::Logo,
         }
     }
 
@@ -69,6 +75,19 @@ impl Component for GuestComp {
             View::BuzzerQueue => {
                 html! {
                     <BuzzerQueueComp />
+                }
+            }
+            View::Logo => {
+                let nothing = html! {
+                    <div>
+                    </div>
+                };
+                add_background(nothing, true)
+            }
+            View::Off => {
+                html! {
+                    <div style={"height: 100vh; background-color: black;"}>
+                    </div>
                 }
             }
         }

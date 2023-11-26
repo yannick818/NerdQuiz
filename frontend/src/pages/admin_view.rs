@@ -102,9 +102,13 @@ impl Component for AdminComp {
 
                 let onclick_stats = ctx.link().callback(|_| Msg::SetView(View::Statistics));
                 let onclick_queue = ctx.link().callback(|_| Msg::SetView(View::BuzzerQueue));
+                let onclick_logo = ctx.link().callback(|_| Msg::SetView(View::Logo));
+                let onclick_off = ctx.link().callback(|_| Msg::SetView(View::Off));
 
                 let check_stat = self.view.as_ref().map(|view| view == &View::Statistics).unwrap_or(false);
                 let check_queue = self.view.as_ref().map(|view| view == &View::BuzzerQueue).unwrap_or(false);
+                let check_logo = self.view.as_ref().map(|view| view == &View::Logo).unwrap_or(false);
+                let check_off = self.view.as_ref().map(|view| view == &View::Off).unwrap_or(false);
                 
                 // let container_style = "display: flex; flex-direction: column; align-items: center;";
                 let overview = html!{
@@ -113,7 +117,17 @@ impl Component for AdminComp {
                         <div style={"width: 100%; display: flex; justify-content: space-between; flex-wrap: wrap; flex-direction: row"}>
                             <div>
                                 <h2 class="title is-4">{"Guest View"}</h2>
-                                <div class="control" style="background-color: white">
+                                <div class="control" style="background-color: white; padding: 5px">
+                                    <label class="radio">
+                                    <input type="radio" name="view" onclick={onclick_off} checked={check_off}/>
+                                    {"Off"}
+                                    </label>
+                                    <br/> 
+                                    <label class="radio">
+                                    <input type="radio" name="view" onclick={onclick_logo} checked={check_logo}/>
+                                    {"Logo"}
+                                    </label>
+                                    <br/> 
                                     <label class="radio">
                                     <input type="radio" name="view" onclick={onclick_stats} checked={check_stat}/>
                                     {"Statistics"}
