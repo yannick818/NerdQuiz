@@ -53,6 +53,9 @@ pub async fn start_server(db: Arc<Database>) -> Result<()> {
             ApiLink::GetGame.rel_url(), 
             get( get_active_game).with_state(db.clone()))
         .route(
+            ApiLink::SetGame.rel_url(), 
+            post( set_active_game).with_state(db.clone()))
+        .route(
             ApiLink::GetSetup.rel_url(), 
             get( get_game_setup).with_state(db.clone()))
         .route(

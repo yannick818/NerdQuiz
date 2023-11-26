@@ -149,6 +149,22 @@ impl Database {
         Ok(games)
     }
 
+    pub async fn set_active_game(&self, game: ActiveGame) -> Result<()> {
+
+        let id = thing(&game.id)?;
+
+        self.db
+        .query("BEGIN TRANSACTION;")
+        .query("UPDATE game SET active = false;")
+        .query("UPDATE $id SET active = true;")
+        .bind(("id", id))
+        .query("COMMIT TRANSACTION;")
+        .await?
+        .check()?;
+
+        Ok(())
+    }
+
     pub async fn add_score(&self, score: NewScore) -> Result<()> {
 
         let sql = "CREATE score SET \
@@ -170,6 +186,7 @@ impl Database {
     }
 
     pub async fn get_scores(&self, game: &ActiveGame) -> Result<Vec<ActiveScore>> {
+        //TODO use ID
         let sql = "SELECT * FROM score WHERE game.name = $game FETCH game, player, game.players";
         let mut response = self.db
             .query(sql)

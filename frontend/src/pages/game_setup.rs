@@ -25,12 +25,15 @@ pub struct SetupComp {
     active_game: Option<ActiveGame>,
     sounds: Vec<String>,
     avatars: Vec<String>,
+    #[allow(dead_code)]
+    ws: WsHandler,
 
 }
 
 pub enum Msg {
     SaveInfos(GameSetup),
     Refresh,
+    SetActive(ActiveGame),
 }
 
 impl Component for SetupComp {
@@ -45,6 +48,7 @@ impl Component for SetupComp {
             active_game: None,
             sounds: Vec::new(),
             avatars: Vec::new(),
+            ws: WsHandler::new(ApiLink::WSScore, ctx.link().callback(|_| Msg::Refresh)),
         }
     }
 
@@ -118,11 +122,16 @@ impl Component for SetupComp {
                         let is_active = self.active_game.as_ref()
                         .map(|active_game| active_game == game)
                         .unwrap_or(false);
+                        
+                        let send_game = game.clone();
+                        let set_active = ctx.link().callback(move |_| {
+                            Msg::SetActive(send_game.clone())
+                        });
                     
                         html! {
                             <tr>
                                 <td><input class="input" type="text" value={game.name.clone()}/></td>
-                                <td><input type="radio" name="active" checked={is_active}/></td>
+                                <td><input type="radio" name="active" checked={is_active} onclick={set_active}/></td>
                                 <td><div style={"display: flex; flex-direction: column"}>
                                         {
                                             for self.players.iter().map(|player| {
@@ -166,6 +175,15 @@ impl Component for SetupComp {
                     match get_setup().await {
                         Ok(setup) => cb.emit(setup),
                         Err(e) => error!("Error while getting setup: {e}"),
+                    }
+                });
+                false
+            }
+            Msg::SetActive(game) => {
+                spawn_local(async move {
+                    match set_game(&game).await {
+                        Ok(_) => {},
+                        Err(e) => error!("Error while setting active game: {e}"),
                     }
                 });
                 false
