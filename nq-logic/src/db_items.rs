@@ -1,5 +1,5 @@
 use serde::{Deserialize, Serialize};
-
+use std::hash::{Hash, Hasher};
 
 pub type Id = String;
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -60,6 +60,12 @@ impl<I: Ord> Ord for Player<I> {
     }
 }
 
+impl Hash for ActivePlayer {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        self.id.hash(state);
+    }
+}
+
 #[derive(Debug, Deserialize, Serialize, Clone)]
 pub struct Game<GameId, PlayerId> {
     pub name: String,
@@ -116,6 +122,12 @@ impl Ord for ActiveGame {
         self.date.cmp(&other.date)
     }
 }
+
+impl Hash for ActiveGame {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        self.id.hash(state);
+    }
+}   
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct Score<ScoreId, InnerId> {

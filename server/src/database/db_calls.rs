@@ -56,6 +56,17 @@ pub async fn get_active_game(State(db): DbWrapper) -> impl IntoResponse {
 pub async fn set_active_game(State(db): DbWrapper, Json(game): Json<ActiveGame>) -> impl IntoResponse {
 
     match db.set_active_game(game).await {
+        Ok(_) => notify_score("active game changed".to_string()),
+        Err(err) => {
+            error!("Set Game Error: {}",err);
+        }
+    }
+    StatusCode::OK
+}
+
+pub async fn change_game(State(db): DbWrapper, Json(game): Json<ActiveGame>) -> impl IntoResponse {
+
+    match db.change_game(game).await {
         Ok(_) => notify_score("game changed".to_string()),
         Err(err) => {
             error!("Set Game Error: {}",err);

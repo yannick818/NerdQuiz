@@ -165,6 +165,25 @@ impl Database {
         Ok(())
     }
 
+    pub async fn change_game(&self, game: ActiveGame) -> Result<()> {
+
+        let game_id: Thing = thing(&game.id)?;
+        let mut player_ids = vec![];
+        for player in &game.players {
+            player_ids.push(thing(&player.id)?);
+        }
+
+        self.db
+        .query("UPDATE $id SET name = $name, players = $players;")
+        .bind(("id", game_id))
+        .bind(("name", &game.name))
+        .bind(("players", player_ids))
+        .await?
+        .check()?;
+
+        Ok(())
+    }
+
     pub async fn add_score(&self, score: NewScore) -> Result<()> {
 
         let sql = "CREATE score SET \
@@ -186,11 +205,11 @@ impl Database {
     }
 
     pub async fn get_scores(&self, game: &ActiveGame) -> Result<Vec<ActiveScore>> {
-        //TODO use ID
-        let sql = "SELECT * FROM score WHERE game.name = $game FETCH game, player, game.players";
+
+        let sql = "SELECT * FROM score WHERE game = $game FETCH game, player, game.players";
         let mut response = self.db
             .query(sql)
-            .bind(("game", &game.name))
+            .bind(("game", thing(&game.id)?))
             .await?;
 
         // dbg!(&response);
