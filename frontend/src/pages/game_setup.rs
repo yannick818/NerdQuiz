@@ -17,7 +17,7 @@ use yew::{
     platform::spawn_local
 };
 
-
+//TODO create player or game
 
 pub struct SetupComp {
     players: Vec<ActivePlayer>,
@@ -95,6 +95,44 @@ impl Component for SetupComp {
                                             })
                                         }
                                     </select>
+                                </div></td>
+                            </tr>
+                        }
+                    })}
+                    </tbody>
+                </table>
+
+                <h4 class="title is-4">{"Games"}</h4>
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>{"Name"}</th>
+                        <th>{"Active"}</th>
+                        <th>{"Player"}</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {for self.games.iter().map(|game| {
+                        let is_active = self.active_game.as_ref()
+                        .map(|active_game| active_game == game)
+                        .unwrap_or(false);
+                    
+                        html! {
+                            <tr>
+                                <td><input class="input" type="text" value={game.name.clone()}/></td>
+                                <td><input type="radio" name="active" checked={is_active}/></td>
+                                <td><div style={"display: flex; flex-direction: column"}>
+                                        {
+                                            for self.players.iter().map(|player| {
+                                                let choosen = game.players.iter().any(|p| p == player);
+                                                html! {
+                                                    <label class="checkbox">
+                                                        <input type="checkbox" checked={choosen}/>
+                                                        {player.name.clone()}
+                                                    </label>
+                                                }
+                                            })
+                                        }
                                 </div></td>
                             </tr>
                         }

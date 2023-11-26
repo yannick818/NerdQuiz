@@ -60,7 +60,7 @@ impl<I: Ord> Ord for Player<I> {
     }
 }
 
-#[derive(Debug, Deserialize, Serialize, Clone, PartialEq, Eq)]
+#[derive(Debug, Deserialize, Serialize, Clone)]
 pub struct Game<GameId, PlayerId> {
     pub name: String,
     pub date: String,
@@ -94,19 +94,27 @@ impl<I: ToString> Game<I, I> {
     }
 }
 
-impl<I:Ord, PlayerId: Ord> PartialOrd for Game<I, PlayerId> {
+impl Eq for ActiveGame {}
+
+impl PartialEq for ActiveGame {
+    fn eq(&self, other: &Self) -> bool {
+        self.id == other.id
+    }
+}
+
+impl PartialOrd for ActiveGame { 
     fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
         Some(self.cmp(other))
     }
 }
 
-impl<I:Ord, PlayerId: Ord> Ord for Game<I, PlayerId> {
+impl Ord for ActiveGame {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
         self.date.cmp(&other.date)
     }
 }
 
-#[derive(Debug, Serialize, Deserialize, PartialEq, Eq, Clone)]
+#[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct Score<ScoreId, InnerId> {
     pub game: Game<InnerId, InnerId>,
     pub player: Player<InnerId>,
@@ -142,13 +150,21 @@ impl<I: ToString> Score<I, I> {
     }
 }
 
-impl<I:Ord, InnerId: Ord> PartialOrd for Score<I, InnerId> {
+impl Eq for ActiveScore {}
+
+impl PartialEq for ActiveScore {
+    fn eq(&self, other: &Self) -> bool {
+        self.id == other.id
+    }
+}
+
+impl PartialOrd for ActiveScore {
     fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
         Some(self.cmp(other))
     }
 }
 
-impl<I:Ord, InnerId: Ord> Ord for Score<I, InnerId> {
+impl Ord for ActiveScore {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
         self.time.cmp(&other.time)
     }
