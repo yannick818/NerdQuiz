@@ -7,6 +7,7 @@ This is a browser app to play Nerd Quiz with friends
 - Buzzer & Timestamps
 - Scoreboard
 - Statistics
+- Admin Setup
 
 ## Challenges
 
@@ -26,9 +27,6 @@ What I want to learn or get in touch with:
 ## TODOs & Ideas
 
 - Buzzer animation
-- Admin
-  - Setup game and player
-  - Change player name, audio or color
 - Screenshots or Video for the readme
 - Online features / docker
 - ABCD Buzzer

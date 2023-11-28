@@ -7,7 +7,6 @@ use rand::prelude::*;
 
 //TODO cyclic backup, trigger on change
 //HACK schemafull tables
-//TODO DB UI (web)
 
 /* SurrealDB Notes
 FETCH must be named after field not table

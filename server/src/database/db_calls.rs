@@ -78,7 +78,6 @@ pub async fn change_game(State(db): DbWrapper, Json(game): Json<ActiveGame>) -> 
 async fn get_setup(db: &Database) -> Result<GameSetup> {
     let games = db.get_games().await?;
     let players = db.get_players().await?;
-    //TODO make active game setable
     let active_game = get_game(db).await;
 
     let sounds = std::fs::read_dir("dist/audio")?

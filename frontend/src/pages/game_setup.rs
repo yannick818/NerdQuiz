@@ -8,7 +8,7 @@ use nq_logic::{
     logic::api_links::*,
     db_items::*
 };
-use web_sys::HtmlInputElement;
+use web_sys::{HtmlInputElement, HtmlSelectElement};
 use std::collections::HashMap;
 
 use yew::{
@@ -17,7 +17,11 @@ use yew::{
 };
 
 //TODO create player or game
+//TODO audio and avatar preview
+
+//TODO get input instantly
 type GameSettings = (Option<HtmlInputElement>, HashMap<ActivePlayer, Option<HtmlInputElement>>);
+type PlayerSettings = [Option<HtmlInputElement>; 5];
 
 pub struct SetupComp {
     players: Vec<ActivePlayer>,
@@ -27,17 +31,27 @@ pub struct SetupComp {
     avatars: Vec<String>,
     #[allow(dead_code)]
     ws: WsHandler,
-    game_settings: HashMap<ActiveGame, GameSettings>
+    game_settings: HashMap<ActiveGame, GameSettings>,
+    player_settings: HashMap<ActivePlayer, PlayerSettings>,
 
 }
 
 pub enum Msg {
     SaveInfos(GameSetup),
     Refresh,
+
     SetActive(ActiveGame),
+
     GameNameInput((ActiveGame, HtmlInputElement)),
     GamePlayerInput((ActiveGame, (ActivePlayer, HtmlInputElement))),
     SaveGame(ActiveGame),
+
+    PlayerName((ActivePlayer, HtmlInputElement)),
+    PlayerOrder((ActivePlayer, HtmlInputElement)),
+    PlayerColor((ActivePlayer, HtmlInputElement)),
+    PlayerSound((ActivePlayer, HtmlSelectElement)),
+    PlayerAvatar((ActivePlayer, HtmlSelectElement)),
+    SavePlayer(ActivePlayer),
 
 }
 
@@ -55,6 +69,7 @@ impl Component for SetupComp {
             avatars: Vec::new(),
             ws: WsHandler::new(ApiLink::WSScore, ctx.link().callback(|_| Msg::Refresh)),
             game_settings: HashMap::new(),
+            player_settings: HashMap::new(),
         }
     }
 
@@ -73,16 +88,58 @@ impl Component for SetupComp {
                         <th>{"Color"}</th>
                         <th>{"Sound"}</th>
                         <th>{"Avatar"}</th>
-                        // <th>{"Save"}</th>
+                        <th>{"Save"}</th>
                     </tr>
                     </thead>
                     <tbody>
                     {for self.players.iter().map(|player| {
+
+                        fn cb_factory<M>(ctx: &Context<SetupComp>, player: &ActivePlayer, msg: M) -> Callback<InputEvent> 
+                            where M: Fn((ActivePlayer, HtmlInputElement)) -> Msg + 'static {
+                            let cb = ctx.link().callback(msg);
+                            let player = player.clone();
+                            Callback::from(move |event: InputEvent| {
+
+                                if let Some(input) = event.target_dyn_into::<HtmlInputElement>() {
+                                    // log(&format!("Input: {:#?}", input.value()));
+                                    cb.emit((player.clone(), input));
+                                } else {
+                                    error!("failed player name input");
+                                }
+                            })
+                        }
+
+                        let on_name = cb_factory(ctx, player, Msg::PlayerName);
+                        let on_order = cb_factory(ctx, player, Msg::PlayerOrder);
+                        let on_color = cb_factory(ctx, player, Msg::PlayerColor);
+                        let on_sound = {
+                            let cb = ctx.link().callback(Msg::PlayerSound);
+                            let player = player.clone();
+                            Callback::from(move |event: Event| {
+
+                                if let Some(input) = event.target_dyn_into::<HtmlSelectElement>() {
+                                    // log(&format!("Input: {:#?}", input.value()));
+                                    cb.emit((player.clone(), input));
+                                } else {
+                                    error!("failed player sound input");
+                                }
+                            })
+                        };
+                        // let on_avatar = cb_factory(ctx, player, Msg::PlayerAvatar);
+
+                        let on_save = {
+                            let cb = ctx.link().callback(Msg::SavePlayer);
+                            let player = player.clone();
+                            Callback::from(move |_| {
+                                cb.emit(player.clone());
+                            })
+                        };
+
                         html! {
                             <tr>
-                                <td><input class="input" type="text" value={player.name.clone()}/></td>
-                                <td><input class="input" type="number" value={player.order.to_string()}/></td>
-                                <td><input class="input" type="color" value={player.color.clone()}/></td>
+                                <td><input class="input" type="text" oninput={on_name} value={player.name.clone()}/></td>
+                                <td><input class="input" type="number" oninput={on_order} value={player.order.to_string()}/></td>
+                                <td><input class="input" type="color" oninput={on_color} value={player.color.clone()}/></td>
                                 <td><div class="select">
                                     <select>
                                         {
@@ -107,6 +164,7 @@ impl Component for SetupComp {
                                         }
                                     </select>
                                 </div></td>
+                                <td><button class="button" onclick={on_save}>{"Save"}</button></td>
                             </tr>
                         }
                     })}
@@ -212,6 +270,7 @@ impl Component for SetupComp {
                 self.active_game = setup.active_game;
                 self.sounds = setup.sounds;
                 self.avatars = setup.avatars;
+                //init with already active players
                 self.game_settings = self.games.iter()
                 .map(|game| {
                     let players = game.players.iter().map(|player| {
@@ -220,6 +279,10 @@ impl Component for SetupComp {
                     (game.clone(), (None, players))
                 })
                 .collect();
+                self.player_settings = self.players.iter().map(|player| {
+                    let settings = [None, None, None, None, None];
+                    (player.clone(), settings)
+                }).collect();
                 true
             }
             Msg::Refresh => {
@@ -253,7 +316,6 @@ impl Component for SetupComp {
                     }
                 
                 }
-
                 false
             }
             Msg::GamePlayerInput((game, (player, new_input))) => {
@@ -269,14 +331,14 @@ impl Component for SetupComp {
                 false
             }
             Msg::SaveGame(mut game) => {
-                // info!("Save Game: {:#?}", game);
-
+                
                 match self.game_settings.get_mut(&game) {
                     Some((name_input, players_input)) => {
                         if let Some(name_input) = name_input {
                             game.name = name_input.value();
                         }
-
+                        
+                        // info!("Save Game: {:#?}", game);
                         // info!("Players Game: {:#?}", players_input);
 
                         game.players = players_input.iter()
@@ -303,12 +365,68 @@ impl Component for SetupComp {
 
                     },
                     None => {
-                        info!("No input for game: {:#?}", game);
+                        error!("No input for game: {:#?}", game);
                     }
                 }
+                false
+            }
+            Msg::PlayerName((player, input)) => {
+                self.save_player(player, 0, input);
+                false
+            }
+            Msg::PlayerOrder((player, input)) => {
+                self.save_player(player, 1, input);
+                false
+            }
+            Msg::PlayerColor((player, input)) => {
+                self.save_player(player, 2, input);
+                false
+            }
+            Msg::PlayerSound((player, input)) => {
+                // self.save_player(player, 3, input);
+                false
+            }
+            Msg::PlayerAvatar((player, input)) => {
+                // self.save_player(player, 4, input);
+                false
+            }
+            Msg::SavePlayer(mut player) => {
 
+                match self.player_settings.get_mut(&player) {
+                    Some(settings) => {
+                        player.name = settings[0].as_ref().map(|input| input.value()).unwrap_or(player.name);
+                        player.order = settings[1].as_ref().map(|input| input.value().parse::<usize>()).unwrap_or(Ok(player.order)).unwrap_or(player.order);
+                        player.color = settings[2].as_ref().map(|input| input.value()).unwrap_or(player.color);
+                        player.sound = settings[3].as_ref().map(|input| input.value()).unwrap_or(player.sound);
+                        player.avatar = settings[4].as_ref().map(|input| input.value()).unwrap_or(player.avatar);
+
+                        spawn_local(async move {
+                            match change_player(&player).await {
+                                Ok(_) => {},
+                                Err(e) => error!("Error while changing player: {e}"),
+                            }
+                        });
+                    },
+                    None => {
+                        error!("No input for player: {:#?}", player);
+                    }
+                }
                 false
             }
         }
     }
+}
+
+impl SetupComp {
+    fn save_player(&mut self, player: ActivePlayer, index: usize, input: HtmlInputElement) {
+        match self.player_settings.get_mut(&player) {
+            Some(settings) => {
+                settings[index] = Some(input);
+            },
+            None => {
+                error!("No input for player: {:#?}", player);
+            }
+        }
+    }
+
 }
