@@ -9,7 +9,7 @@ use nq_logic::{
     db_items::*
 };
 use web_sys::{HtmlInputElement, HtmlSelectElement};
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 
 use yew::{
     prelude::*,
@@ -18,7 +18,6 @@ use yew::{
 
 //TODO create player or game
 //TODO audio and avatar preview
-
 
 pub struct SetupComp {
     players: Vec<ActivePlayer>,
@@ -109,6 +108,7 @@ impl Component for SetupComp {
                         let on_name = cb_factory(ctx, player, Msg::PlayerName);
                         let on_order = cb_factory(ctx, player, Msg::PlayerOrder);
                         let on_color = cb_factory(ctx, player, Msg::PlayerColor);
+                        
                         let on_sound = {
                             let cb = ctx.link().callback(Msg::PlayerSound);
                             let player = player.clone();
@@ -122,7 +122,19 @@ impl Component for SetupComp {
                                 }
                             })
                         };
-                        // let on_avatar = cb_factory(ctx, player, Msg::PlayerAvatar);
+                        let on_avatar = {
+                            let cb = ctx.link().callback(Msg::PlayerAvatar);
+                            let player = player.clone();
+                            Callback::from(move |event: Event| {
+
+                                if let Some(input) = event.target_dyn_into::<HtmlSelectElement>() {
+                                    // log(&format!("Input: {:#?}", input.value()));
+                                    cb.emit((player.clone(), input));
+                                } else {
+                                    error!("failed player sound input");
+                                }
+                            })
+                        };
 
                         let on_save = {
                             let cb = ctx.link().callback(Msg::SavePlayer);
@@ -138,7 +150,7 @@ impl Component for SetupComp {
                                 <td><input class="input" type="number" oninput={on_order} value={player.order.to_string()}/></td>
                                 <td><input class="input" type="color" oninput={on_color} value={player.color.clone()}/></td>
                                 <td><div class="select">
-                                    <select>
+                                    <select onchange={on_sound}>
                                         {
                                             for self.sounds.iter().map(|sound| {
                                                 let selected = sound == &player.sound;
@@ -150,7 +162,7 @@ impl Component for SetupComp {
                                     </select>
                                 </div></td>
                                 <td><div class="select">
-                                    <select>
+                                    <select onchange={on_avatar}>
                                         {
                                             for self.avatars.iter().map(|avatar| {
                                                 let selected = avatar == &player.avatar;
@@ -343,62 +355,90 @@ impl Component for SetupComp {
                 false
             }
             Msg::PlayerName((player, input)) => {
-                // self.save_player(player, 0, input);
+                match self.changed_players.take(&player) {
+                    Some(mut changed_player) => {
+                        changed_player.name = input.value();
+                        self.changed_players.insert(changed_player);
+                    },
+                    None => {
+                        error!("No input for player: {:#?}", player);
+                    }
+                }
                 false
             }
             Msg::PlayerOrder((player, input)) => {
-                // self.save_player(player, 1, input);
+
+                match (self.changed_players.take(&player), input.value().parse::<usize>()) {
+                    (Some(mut changed_player), Ok(order)) => {
+                        changed_player.order = order;
+                        self.changed_players.insert(changed_player);
+                    },
+                    (Some(changed_player), Err(e)) => {
+                        error!("Error while parsing order: {e}");
+                        self.changed_players.insert(changed_player);
+                    },
+                    (None, _) => {
+                        error!("No input for player: {:#?}", player);
+                    }
+                }
                 false
             }
             Msg::PlayerColor((player, input)) => {
-                // self.save_player(player, 2, input);
+                match self.changed_players.take(&player) {
+                    Some(mut changed_player) => {
+                        changed_player.color = input.value();
+                        self.changed_players.insert(changed_player);
+                    },
+                    None => {
+                        error!("No input for player: {:#?}", player);
+                    }
+                }
                 false
             }
             Msg::PlayerSound((player, input)) => {
-                // self.save_player(player, 3, input);
+                match self.changed_players.take(&player) {
+                    Some(mut changed_player) => {
+                        changed_player.sound = input.value();
+                        self.changed_players.insert(changed_player);
+                    },
+                    None => {
+                        error!("No input for player: {:#?}", player);
+                    }
+                }
                 false
             }
             Msg::PlayerAvatar((player, input)) => {
-                // self.save_player(player, 4, input);
+                match self.changed_players.take(&player) {
+                    Some(mut changed_player) => {
+                        changed_player.avatar = input.value();
+                        self.changed_players.insert(changed_player);
+                    },
+                    None => {
+                        error!("No input for player: {:#?}", player);
+                    }
+                }
                 false
             }
-            Msg::SavePlayer(mut player) => {
+            Msg::SavePlayer(player) => {
 
-                // match self.player_settings.get_mut(&player) {
-                //     Some(settings) => {
-                //         player.name = settings[0].as_ref().map(|input| input.value()).unwrap_or(player.name);
-                //         player.order = settings[1].as_ref().map(|input| input.value().parse::<usize>()).unwrap_or(Ok(player.order)).unwrap_or(player.order);
-                //         player.color = settings[2].as_ref().map(|input| input.value()).unwrap_or(player.color);
-                //         player.sound = settings[3].as_ref().map(|input| input.value()).unwrap_or(player.sound);
-                //         player.avatar = settings[4].as_ref().map(|input| input.value()).unwrap_or(player.avatar);
+                match self.changed_players.get(&player) {
+                    Some(changed_player) => {
 
-                //         spawn_local(async move {
-                //             match change_player(&player).await {
-                //                 Ok(_) => {},
-                //                 Err(e) => error!("Error while changing player: {e}"),
-                //             }
-                //         });
-                //     },
-                //     None => {
-                //         error!("No input for player: {:#?}", player);
-                //     }
-                // }
+                        let changed_player = changed_player.clone();
+                        spawn_local(async move {
+                            match change_player(&changed_player).await {
+                                Ok(_) => {},
+                                Err(e) => error!("Error while changing player: {e}"),
+                            }
+                        });
+                    },
+                    None => {
+                        error!("No input for player: {:#?}", player);
+                    }
+                }
                 false
             }
         }
     }
 }
 
-// impl SetupComp {
-//     fn save_player(&mut self, player: ActivePlayer, index: usize, input: HtmlInputElement) {
-//         match self.player_settings.get_mut(&player) {
-//             Some(settings) => {
-//                 settings[index] = Some(input);
-//             },
-//             None => {
-//                 error!("No input for player: {:#?}", player);
-//             }
-//         }
-//     }
-
-// }

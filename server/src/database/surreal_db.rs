@@ -183,6 +183,24 @@ impl Database {
         Ok(())
     }
 
+    pub async fn change_player(&self, player: ActivePlayer) -> Result<()> {
+
+        let player_id: Thing = thing(&player.id)?;
+
+        self.db
+        .query("UPDATE $id SET name = $name, color = $color, sound = $sound, avatar = $avatar, order = $order")
+        .bind(("id", player_id))
+        .bind(("name", &player.name))
+        .bind(("order", &player.order))
+        .bind(("color", &player.color))
+        .bind(("sound", &player.sound))
+        .bind(("avatar", &player.avatar))
+        .await?
+        .check()?;
+
+        Ok(())
+    }
+
     pub async fn add_score(&self, score: NewScore) -> Result<()> {
 
         let sql = "CREATE score SET \

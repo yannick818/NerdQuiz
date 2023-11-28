@@ -5,6 +5,7 @@ pub type Id = String;
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct NoId;
 
+//TODO rename to SavedPlayer?
 pub type NewPlayer = Player<NoId>;
 pub type NewGame = Game<NoId, Id>;
 pub type NewScore = Score<NoId, Id>;
@@ -12,7 +13,7 @@ pub type ActivePlayer = Player<Id>;
 pub type ActiveGame = Game<Id, Id>;
 pub type ActiveScore = Score<Id, Id>;
 
-#[derive(Debug, Deserialize, Serialize, Clone, PartialEq, Eq)]
+#[derive(Debug, Deserialize, Serialize, Clone)]
 pub struct Player<I> {
     pub name: String,
     pub color: String,
@@ -48,13 +49,21 @@ impl<I: ToString> Player<I> {
     }
 }
 
-impl<I: Ord> PartialOrd for Player<I> {
+impl Eq for ActivePlayer {}
+
+impl PartialEq for ActivePlayer {
+    fn eq(&self, other: &Self) -> bool {
+        self.id == other.id
+    }
+}
+
+impl PartialOrd for ActivePlayer {
     fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
         Some(self.cmp(other))
     }
 }
 
-impl<I: Ord> Ord for Player<I> {
+impl Ord for ActivePlayer {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
         self.order.cmp(&other.order)
     }
