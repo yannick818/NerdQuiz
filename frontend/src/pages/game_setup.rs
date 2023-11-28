@@ -9,7 +9,7 @@ use nq_logic::{
     db_items::*
 };
 use web_sys::{HtmlInputElement, HtmlSelectElement};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use yew::{
     prelude::*,
@@ -19,9 +19,6 @@ use yew::{
 //TODO create player or game
 //TODO audio and avatar preview
 
-//TODO get input instantly
-type GameSettings = (Option<HtmlInputElement>, HashMap<ActivePlayer, Option<HtmlInputElement>>);
-type PlayerSettings = [Option<HtmlInputElement>; 5];
 
 pub struct SetupComp {
     players: Vec<ActivePlayer>,
@@ -31,8 +28,8 @@ pub struct SetupComp {
     avatars: Vec<String>,
     #[allow(dead_code)]
     ws: WsHandler,
-    game_settings: HashMap<ActiveGame, GameSettings>,
-    player_settings: HashMap<ActivePlayer, PlayerSettings>,
+    changed_games: HashSet<ActiveGame>,
+    changed_players: HashSet<ActivePlayer>,
 
 }
 
@@ -68,8 +65,8 @@ impl Component for SetupComp {
             sounds: Vec::new(),
             avatars: Vec::new(),
             ws: WsHandler::new(ApiLink::WSScore, ctx.link().callback(|_| Msg::Refresh)),
-            game_settings: HashMap::new(),
-            player_settings: HashMap::new(),
+            changed_games: HashSet::new(),
+            changed_players: HashSet::new(),
         }
     }
 
@@ -270,19 +267,8 @@ impl Component for SetupComp {
                 self.active_game = setup.active_game;
                 self.sounds = setup.sounds;
                 self.avatars = setup.avatars;
-                //init with already active players
-                self.game_settings = self.games.iter()
-                .map(|game| {
-                    let players = game.players.iter().map(|player| {
-                        (player.clone(), None)
-                    }).collect();
-                    (game.clone(), (None, players))
-                })
-                .collect();
-                self.player_settings = self.players.iter().map(|player| {
-                    let settings = [None, None, None, None, None];
-                    (player.clone(), settings)
-                }).collect();
+                self.changed_games = self.games.clone().into_iter().collect();
+                self.changed_players = self.players.clone().into_iter().collect();
                 true
             }
             Msg::Refresh => {
@@ -305,11 +291,12 @@ impl Component for SetupComp {
                 });
                 false
             }
-            Msg::GameNameInput((game, new_input)) => {
+            Msg::GameNameInput((game, input)) => {
 
-                match self.game_settings.get_mut(&game) {
-                    Some((input, _)) => {
-                        *input = Some(new_input);
+                match self.changed_games.take(&game) {
+                    Some(mut changed_game) => {
+                        changed_game.name = input.value();
+                        self.changed_games.insert(changed_game);
                     },
                     None => {
                         error!("No input for game: {:#?}", game)
@@ -318,45 +305,30 @@ impl Component for SetupComp {
                 }
                 false
             }
-            Msg::GamePlayerInput((game, (player, new_input))) => {
+            Msg::GamePlayerInput((game, (player, input))) => {
 
-                match self.game_settings.get_mut(&game) {
-                    Some((_, players)) => {
-                        players.insert(player, Some(new_input));
+                match (self.changed_games.take(&game), input.checked()) {
+                    (Some(mut changed_game), true) => {
+                        changed_game.players.push(player.clone());
+                        self.changed_games.insert(changed_game);
                     },
-                    None => {
+                    (Some(mut changed_game), false) => {
+                        changed_game.players.retain(|p| p != &player);
+                        self.changed_games.insert(changed_game);
+                    },
+                    (None, _) => {
                         error!("No input for game: {:#?}", game);
                     }
                 }
                 false
             }
-            Msg::SaveGame(mut game) => {
+            Msg::SaveGame(game) => {
                 
-                match self.game_settings.get_mut(&game) {
-                    Some((name_input, players_input)) => {
-                        if let Some(name_input) = name_input {
-                            game.name = name_input.value();
-                        }
-                        
-                        // info!("Save Game: {:#?}", game);
-                        // info!("Players Game: {:#?}", players_input);
-
-                        game.players = players_input.iter()
-                        .filter_map(|(player, input)| {
-                            let selected = input.as_ref().map(|input| input.checked());
-                            match selected {
-                                Some(true) => Some(player.clone()),
-                                Some(false) => None,
-                                None => Some(player.clone()),
-                            }
-
-                        })
-                        .collect();
-
-                        // info!("Save Game: {:#?}", game);
-
+                match self.changed_games.get(&game) {
+                    Some(changed_game) => {
+                        let changed_game = changed_game.clone();
                         spawn_local(async move {
-                            match change_game(&game).await {
+                            match change_game(&changed_game).await {
                                 Ok(_) => {},
                                 Err(e) => error!("Error while changing game: {e}"),
                             }
@@ -371,15 +343,15 @@ impl Component for SetupComp {
                 false
             }
             Msg::PlayerName((player, input)) => {
-                self.save_player(player, 0, input);
+                // self.save_player(player, 0, input);
                 false
             }
             Msg::PlayerOrder((player, input)) => {
-                self.save_player(player, 1, input);
+                // self.save_player(player, 1, input);
                 false
             }
             Msg::PlayerColor((player, input)) => {
-                self.save_player(player, 2, input);
+                // self.save_player(player, 2, input);
                 false
             }
             Msg::PlayerSound((player, input)) => {
@@ -392,41 +364,41 @@ impl Component for SetupComp {
             }
             Msg::SavePlayer(mut player) => {
 
-                match self.player_settings.get_mut(&player) {
-                    Some(settings) => {
-                        player.name = settings[0].as_ref().map(|input| input.value()).unwrap_or(player.name);
-                        player.order = settings[1].as_ref().map(|input| input.value().parse::<usize>()).unwrap_or(Ok(player.order)).unwrap_or(player.order);
-                        player.color = settings[2].as_ref().map(|input| input.value()).unwrap_or(player.color);
-                        player.sound = settings[3].as_ref().map(|input| input.value()).unwrap_or(player.sound);
-                        player.avatar = settings[4].as_ref().map(|input| input.value()).unwrap_or(player.avatar);
+                // match self.player_settings.get_mut(&player) {
+                //     Some(settings) => {
+                //         player.name = settings[0].as_ref().map(|input| input.value()).unwrap_or(player.name);
+                //         player.order = settings[1].as_ref().map(|input| input.value().parse::<usize>()).unwrap_or(Ok(player.order)).unwrap_or(player.order);
+                //         player.color = settings[2].as_ref().map(|input| input.value()).unwrap_or(player.color);
+                //         player.sound = settings[3].as_ref().map(|input| input.value()).unwrap_or(player.sound);
+                //         player.avatar = settings[4].as_ref().map(|input| input.value()).unwrap_or(player.avatar);
 
-                        spawn_local(async move {
-                            match change_player(&player).await {
-                                Ok(_) => {},
-                                Err(e) => error!("Error while changing player: {e}"),
-                            }
-                        });
-                    },
-                    None => {
-                        error!("No input for player: {:#?}", player);
-                    }
-                }
+                //         spawn_local(async move {
+                //             match change_player(&player).await {
+                //                 Ok(_) => {},
+                //                 Err(e) => error!("Error while changing player: {e}"),
+                //             }
+                //         });
+                //     },
+                //     None => {
+                //         error!("No input for player: {:#?}", player);
+                //     }
+                // }
                 false
             }
         }
     }
 }
 
-impl SetupComp {
-    fn save_player(&mut self, player: ActivePlayer, index: usize, input: HtmlInputElement) {
-        match self.player_settings.get_mut(&player) {
-            Some(settings) => {
-                settings[index] = Some(input);
-            },
-            None => {
-                error!("No input for player: {:#?}", player);
-            }
-        }
-    }
+// impl SetupComp {
+//     fn save_player(&mut self, player: ActivePlayer, index: usize, input: HtmlInputElement) {
+//         match self.player_settings.get_mut(&player) {
+//             Some(settings) => {
+//                 settings[index] = Some(input);
+//             },
+//             None => {
+//                 error!("No input for player: {:#?}", player);
+//             }
+//         }
+//     }
 
-}
+// }
