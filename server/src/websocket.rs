@@ -72,7 +72,7 @@ async fn notify(sockets: &SocketList, message: String) {
     for (i, socket) in sockets.iter_mut().enumerate() {
         match socket.send(Message::Text(message.clone())).await {
             Ok(_) => {
-                info!("Sent message to client {}",i)
+                // info!("Sent message to client {}",i)
             },
             Err(e) => {
                 error!("Client {} disconnected: {}",i,e);

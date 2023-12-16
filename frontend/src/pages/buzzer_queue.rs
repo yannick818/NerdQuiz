@@ -73,11 +73,12 @@ impl Component for BuzzerQueueComp {
             |ts| {
                 let player = &ts.player;
                 let style = format!("background-color: {}; color: white;", player.color);
+                let img = format!("images/avatar/{}",player.avatar);
 
                 html! {
                     <div class="person active" {style}>
                         <figure class="image" style="max-width: 35%;">
-                            <img src={player.avatar.clone()} alt={player.name.clone()}/>
+                            <img src={img} alt={player.name.clone()}/>
                         </figure>
                     </div>
                 }

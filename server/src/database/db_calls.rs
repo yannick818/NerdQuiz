@@ -2,6 +2,7 @@ use std::sync::Arc;
 
 use axum::{response::IntoResponse, Json, extract::State, http::StatusCode};
 use nq_logic::db_items::*;
+use nq_logic::logic::api_links::GameSetup;
 use crate::prelude::*;
 use crate::{database::surreal_db::*, websocket::notify_score};
 
@@ -10,14 +11,31 @@ type DbWrapper = State<Arc<Database>>;
 async fn get_game(db: &Database) -> Option<ActiveGame> {
 
     match db.get_games().await {
-        Ok(mut games) => {
+        Ok(games) => {
 
-            games.sort();
-            let mut game = games.last().cloned();
-            if let Some(game) = &mut game {
-                game.players.sort();
+            if games.is_empty() {
+                error!("No Games");
+                return None;
             }
-            game
+
+            let games: Vec<ActiveGame> = games.into_iter()
+            .filter(|game| game.active)
+            .collect();
+
+            if games.is_empty() {
+                info!("No active game");
+                return None;
+            }
+
+            if games.len() > 1 {
+                error!("More than one active game {:#?}", games);
+                return None;
+            }
+
+            let mut game = games.into_iter().next().unwrap();
+            game.players.sort();
+
+            Some(game)
 
         },
         Err(err) => {
@@ -33,6 +51,70 @@ pub async fn get_active_game(State(db): DbWrapper) -> impl IntoResponse {
 
     // dbg!(&game);
     Json(game)
+}
+
+pub async fn set_active_game(State(db): DbWrapper, Json(game): Json<ActiveGame>) -> impl IntoResponse {
+
+    match db.set_active_game(game).await {
+        Ok(_) => notify_score("active game changed".to_string()),
+        Err(err) => {
+            error!("Set Game Error: {}",err);
+        }
+    }
+    StatusCode::OK
+}
+
+pub async fn change_game(State(db): DbWrapper, Json(game): Json<ActiveGame>) -> impl IntoResponse {
+
+    match db.change_game(game).await {
+        Ok(_) => notify_score("game changed".to_string()),
+        Err(err) => {
+            error!("Set Game Error: {}",err);
+        }
+    }
+    StatusCode::OK
+}
+
+pub async fn change_player(State(db): DbWrapper, Json(player): Json<ActivePlayer>) -> impl IntoResponse {
+
+    match db.change_player(player).await {
+        Ok(_) => notify_score("player changed".to_string()),
+        Err(err) => {
+            error!("Set Player Error: {}",err);
+        }
+    }
+    StatusCode::OK
+}
+
+async fn get_setup(db: &Database) -> Result<GameSetup> {
+    let games = db.get_games().await?;
+    let players = db.get_players().await?;
+    let active_game = get_game(db).await;
+
+    let sounds = std::fs::read_dir("dist/audio")?
+    .filter_map(|entry| {
+        let file_name = entry.ok()?.file_name().into_string().ok()?;
+        Some(file_name)
+    }).collect();
+
+    let avatars = std::fs::read_dir("dist/images/avatar")?
+    .filter_map(|entry| {
+        let file_name = entry.ok()?.file_name().into_string().ok()?;
+        Some(file_name)
+    }).collect();
+
+    Ok(GameSetup { games, active_game, players, sounds, avatars})
+}
+
+pub async fn get_game_setup(State(db): DbWrapper) -> impl IntoResponse {
+
+    match get_setup(&db).await {
+        Ok(setup) => Ok(Json(setup)),
+        Err(err) => {
+            error!("Get Setup Error: {}",err);
+            Err(StatusCode::INTERNAL_SERVER_ERROR)
+        }
+    }
 }
 
 pub async fn get_scores(State(db): DbWrapper) -> impl IntoResponse {

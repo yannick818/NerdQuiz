@@ -60,7 +60,7 @@ impl Component for BuzzerComp {
                     let print_ts = timestamp.to_iso_string();
         
                     //HACK should this be in a own Msg?
-                    play_audio(&player.sound);
+                    play_audio(&format!("audio/{}", player.sound));
                     // vibrate();
         
                     match send(timestamp, &player) {
@@ -133,7 +133,7 @@ impl Component for BuzzerComp {
                         Ok(player) => callback.emit(Msg::Refresh(player)),
                         Err(err) => {
                             error!("Get Player Error: {err}");
-                            callback.emit(Msg::GetPlayer);
+                            // callback.emit(Msg::GetPlayer);
                         }
                     }
                 });

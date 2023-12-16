@@ -33,8 +33,9 @@ impl From<EchartsError> for UIError {
 
 #[macro_export]
 macro_rules! error {
-    ($msg:expr $(, $arg:expr)* $(,)?) => {
+    ($msg:expr $(, $arg:expr)*) => {
         {
+            //HACK show lines?
             let log = format!($msg $(, $arg)*);
             log::error!("{log}");
             yew::platform::spawn_local(async move {

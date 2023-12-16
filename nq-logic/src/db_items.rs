@@ -1,10 +1,11 @@
 use serde::{Deserialize, Serialize};
-
+use std::hash::{Hash, Hasher};
 
 pub type Id = String;
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct NoId;
 
+//TODO rename to SavedPlayer?
 pub type NewPlayer = Player<NoId>;
 pub type NewGame = Game<NoId, Id>;
 pub type NewScore = Score<NoId, Id>;
@@ -12,7 +13,7 @@ pub type ActivePlayer = Player<Id>;
 pub type ActiveGame = Game<Id, Id>;
 pub type ActiveScore = Score<Id, Id>;
 
-#[derive(Debug, Deserialize, Serialize, Clone, PartialEq, Eq)]
+#[derive(Debug, Deserialize, Serialize, Clone)]
 pub struct Player<I> {
     pub name: String,
     pub color: String,
@@ -48,23 +49,38 @@ impl<I: ToString> Player<I> {
     }
 }
 
-impl<I: Ord> PartialOrd for Player<I> {
+impl Eq for ActivePlayer {}
+
+impl PartialEq for ActivePlayer {
+    fn eq(&self, other: &Self) -> bool {
+        self.id == other.id
+    }
+}
+
+impl PartialOrd for ActivePlayer {
     fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
         Some(self.cmp(other))
     }
 }
 
-impl<I: Ord> Ord for Player<I> {
+impl Ord for ActivePlayer {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
         self.order.cmp(&other.order)
     }
 }
 
-#[derive(Debug, Deserialize, Serialize, Clone, PartialEq, Eq)]
+impl Hash for ActivePlayer {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        self.id.hash(state);
+    }
+}
+
+#[derive(Debug, Deserialize, Serialize, Clone)]
 pub struct Game<GameId, PlayerId> {
     pub name: String,
     pub date: String,
     pub players: Vec<Player<PlayerId>>,
+    pub active: bool,
     pub id: GameId,
 }
 
@@ -75,6 +91,7 @@ impl Game<NoId, Id> {
             date: String::default(), //gets overwritten from DB
             players,
             id: NoId,
+            active: false,
         }
     }
 }
@@ -88,25 +105,40 @@ impl<I: ToString> Game<I, I> {
         Game {
             name: self.name,
             date: self.date,
+            active: self.active,
             players,
             id: self.id.to_string(),
         }
     }
 }
 
-impl<I:Ord, PlayerId: Ord> PartialOrd for Game<I, PlayerId> {
+impl Eq for ActiveGame {}
+
+impl PartialEq for ActiveGame {
+    fn eq(&self, other: &Self) -> bool {
+        self.id == other.id
+    }
+}
+
+impl PartialOrd for ActiveGame { 
     fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
         Some(self.cmp(other))
     }
 }
 
-impl<I:Ord, PlayerId: Ord> Ord for Game<I, PlayerId> {
+impl Ord for ActiveGame {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
         self.date.cmp(&other.date)
     }
 }
 
-#[derive(Debug, Serialize, Deserialize, PartialEq, Eq, Clone)]
+impl Hash for ActiveGame {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        self.id.hash(state);
+    }
+}   
+
+#[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct Score<ScoreId, InnerId> {
     pub game: Game<InnerId, InnerId>,
     pub player: Player<InnerId>,
@@ -142,13 +174,21 @@ impl<I: ToString> Score<I, I> {
     }
 }
 
-impl<I:Ord, InnerId: Ord> PartialOrd for Score<I, InnerId> {
+impl Eq for ActiveScore {}
+
+impl PartialEq for ActiveScore {
+    fn eq(&self, other: &Self) -> bool {
+        self.id == other.id
+    }
+}
+
+impl PartialOrd for ActiveScore {
     fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
         Some(self.cmp(other))
     }
 }
 
-impl<I:Ord, InnerId: Ord> Ord for Score<I, InnerId> {
+impl Ord for ActiveScore {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
         self.time.cmp(&other.time)
     }

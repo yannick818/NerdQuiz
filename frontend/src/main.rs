@@ -1,3 +1,4 @@
+use pages::game_setup::SetupComp;
 use yew::prelude::*;
 use yew_router::prelude::*;
 
@@ -21,6 +22,7 @@ fn switch(routes: Link) -> Html {
         Link::AdminBoard => html! { <AdminComp/> },
         Link::Statistics => html! { <Statistics/> },
         Link::GuestView => html! { <GuestComp/> },
+        Link::GameSetup => html! { <SetupComp/> },
         Link::Home | Link::Nerdquiz => html! { <HomeComp/> },
     }
 }

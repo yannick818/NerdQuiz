@@ -1,4 +1,5 @@
 use reqwest::Response;
+use serde::{Serialize, Deserialize};
 use crate::db_items::*;
 use super::timestamp::Timestamp;
 pub use reqwest::Error;
@@ -8,9 +9,20 @@ type Result<T> = std::result::Result<T, Error>;
 const HTTP: &str = "http://";
 const WS: &str = "ws://";
 const URL: &str = "ymac.fritz.box:8080";
-// pub const URL: &str = "192.168.42.117:8080";
+// const URL: &str = "192.168.42.117:8080";
+// const URL: &str = "localhost:8080";
+// const URL: &str = "192.168.16.22:8080";
 
 //TODO Game Creator and Selector
+
+#[derive(Deserialize, Serialize, Debug)]
+pub struct GameSetup {
+    pub games: Vec<ActiveGame>,
+    pub active_game: Option<ActiveGame>,
+    pub players: Vec<ActivePlayer>,
+    pub sounds: Vec<String>,
+    pub avatars: Vec<String>,
+}
 
 //API Links
 pub enum ApiLink {
@@ -21,7 +33,12 @@ pub enum ApiLink {
     DelTimestampPlayer, //Deletes all Timestamps of one Player
     WSTimestamp,
 
+    WSSetup,
     GetGame,
+    SetGame,
+    GetSetup,
+    ChangeGame,
+    ChangePlayer,
 
     WSScore,
     GetScores,
@@ -52,6 +69,11 @@ impl ApiLink {
             ApiLink::WSScore => WS,
 
             ApiLink::GetGame => HTTP,
+            ApiLink::SetGame => HTTP,
+            ApiLink::GetSetup => HTTP,
+            ApiLink::WSSetup => WS,
+            ApiLink::ChangeGame => HTTP,
+            ApiLink::ChangePlayer => HTTP,
 
             ApiLink::SendLog => HTTP,
             
@@ -76,6 +98,11 @@ impl ApiLink {
             ApiLink::GetScores => "/api/score/get",
 
             ApiLink::GetGame => "/api/game/get",
+            ApiLink::SetGame => "/api/game/set",
+            ApiLink::ChangeGame => "/api/game/change",
+            ApiLink::GetSetup => "/api/setup/get",
+            ApiLink::WSSetup => "/api/ws/setup",
+            ApiLink::ChangePlayer => "/api/player/change",
 
             ApiLink::SendLog => "/api/log",
 
@@ -136,6 +163,16 @@ pub async fn get_game() -> Result<Option<ActiveGame>> {
     .await?
     .json()
     .await
+
+}
+
+pub async fn set_game(game: &ActiveGame) -> Result<Response> {
+    
+        reqwest::Client::new()
+        .post(ApiLink::SetGame.abs_url())
+        .json(&game)
+        .send()
+        .await
 
 }
 
@@ -205,8 +242,30 @@ pub async fn get_view() -> Result<Option<String>> {
     .await
 }
 
+pub async fn get_setup() -> Result<GameSetup> {
 
+    reqwest::get(ApiLink::GetSetup.abs_url())
+    .await?
+    .json()
+    .await
+}
 
+pub async fn change_game(game: &ActiveGame) -> Result<Response> {
 
+    reqwest::Client::new()
+    .post(ApiLink::ChangeGame.abs_url())
+    .json(game)
+    .send()
+    .await
+}
+
+pub async fn change_player(player: &ActivePlayer) -> Result<Response> {
+
+    reqwest::Client::new()
+    .post(ApiLink::ChangePlayer.abs_url())
+    .json(player)
+    .send()
+    .await
+}
 
 

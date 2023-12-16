@@ -4,10 +4,10 @@ use surrealdb::engine::local::*;
 use surrealdb::Surreal;
 use surrealdb::sql::{thing, Thing};
 use rand::prelude::*;
+use chrono::prelude::*;
 
 //TODO cyclic backup, trigger on change
 //HACK schemafull tables
-//TODO DB UI (web)
 
 /* SurrealDB Notes
 FETCH must be named after field not table
@@ -49,7 +49,7 @@ async fn test_db(db: &Database) -> Result<()> {
     let players = db.get_players().await?;
     // let game = Game::new("Test Game".to_string(), players.clone());
     // db.create_game(&game).await?;
-    let game2 = Game::new("Latest Game".to_string(), players);
+    let game2 = Game::new("Test Game".to_string(), players);
     db.create_game(&game2).await?;
 
     for game in db.get_games().await? {
@@ -77,21 +77,29 @@ async fn test_db(db: &Database) -> Result<()> {
 
 }
 
-
 impl Database {
 
-    pub async fn new(_path: &str) -> Result<Database> {
+    pub async fn backup(&self) {
+        let now = Local::now().format("%Y-%m-%d_%H-%M-%S").to_string();
+        let name = format!("database/backup/nq_backup_{}.surql", now);
+        let res = self.db.export(name).await;
+        if let Err(err) = res {
+            error!("Backup failed: {}", err)
+        }
+    }
+
+    pub async fn new(path: &str) -> Result<Database> {
         let db = Database {
-            // db: Surreal::new::<RocksDb>(path).await?
-            db: Surreal::new::<Mem>(()).await?
+            db: Surreal::new::<RocksDb>(path).await?
+            // db: Surreal::new::<Mem>(()).await?
         };
         db.db.use_ns("nq_ns").use_db("nq_db").await?;
-        match test_db(&db).await {
-            Ok(_) => (),
-            Err(err) => {
-                error!("DB init error: {}", err);
-            }
-        };
+        // match test_db(&db).await {
+        //     Ok(_) => (),
+        //     Err(err) => {
+        //         error!("DB init error: {}", err);
+        //     }
+        // };
         Ok(db)
     }
 
@@ -111,11 +119,12 @@ impl Database {
 
     pub async fn get_players(&self) -> Result<Vec<ActivePlayer>> {
         let players: Vec<Player<Thing>> = self.db.select("player").await?;
-        let players = players
+        let mut players: Vec<ActivePlayer> = players
             .into_iter().map(|player| {
                 player.convert_id()
             }).collect();
 
+        players.sort();
         Ok(players)
     }
 
@@ -148,6 +157,59 @@ impl Database {
         Ok(games)
     }
 
+    pub async fn set_active_game(&self, game: ActiveGame) -> Result<()> {
+
+        let id = thing(&game.id)?;
+
+        self.db
+        .query("BEGIN TRANSACTION;")
+        .query("UPDATE game SET active = false;")
+        .query("UPDATE $id SET active = true;")
+        .bind(("id", id))
+        .query("COMMIT TRANSACTION;")
+        .await?
+        .check()?;
+
+        Ok(())
+    }
+
+    pub async fn change_game(&self, game: ActiveGame) -> Result<()> {
+
+        let game_id: Thing = thing(&game.id)?;
+        let mut player_ids = vec![];
+        for player in &game.players {
+            player_ids.push(thing(&player.id)?);
+        }
+
+        self.db
+        .query("UPDATE $id SET name = $name, players = $players;")
+        .bind(("id", game_id))
+        .bind(("name", &game.name))
+        .bind(("players", player_ids))
+        .await?
+        .check()?;
+
+        Ok(())
+    }
+
+    pub async fn change_player(&self, player: ActivePlayer) -> Result<()> {
+
+        let player_id: Thing = thing(&player.id)?;
+
+        self.db
+        .query("UPDATE $id SET name = $name, color = $color, sound = $sound, avatar = $avatar, order = $order")
+        .bind(("id", player_id))
+        .bind(("name", &player.name))
+        .bind(("order", &player.order))
+        .bind(("color", &player.color))
+        .bind(("sound", &player.sound))
+        .bind(("avatar", &player.avatar))
+        .await?
+        .check()?;
+
+        Ok(())
+    }
+
     pub async fn add_score(&self, score: NewScore) -> Result<()> {
 
         let sql = "CREATE score SET \
@@ -165,14 +227,17 @@ impl Database {
             .await?
             .check()?;
 
+        self.backup().await;
+
         Ok(())
     }
 
     pub async fn get_scores(&self, game: &ActiveGame) -> Result<Vec<ActiveScore>> {
-        let sql = "SELECT * FROM score WHERE game.name = $game FETCH game, player, game.players";
+
+        let sql = "SELECT * FROM score WHERE game = $game FETCH game, player, game.players";
         let mut response = self.db
             .query(sql)
-            .bind(("game", &game.name))
+            .bind(("game", thing(&game.id)?))
             .await?;
 
         // dbg!(&response);
@@ -188,6 +253,8 @@ impl Database {
 
     pub async fn del_score(&self, score: ActiveScore) -> Result<()> {
         info!("Delete Score: {} Points from {}. ({})", score.points, score.player.name, score.note);
+        
+        self.backup().await;
 
         let sql = "DELETE $id";
         self.db
