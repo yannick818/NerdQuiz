@@ -9,7 +9,9 @@ type Result<T> = std::result::Result<T, Error>;
 const HTTP: &str = "http://";
 const WS: &str = "ws://";
 const URL: &str = "ymac.fritz.box:8080";
-// pub const URL: &str = "192.168.42.117:8080";
+// const URL: &str = "192.168.42.117:8080";
+// const URL: &str = "localhost:8080";
+// const URL: &str = "192.168.16.22:8080";
 
 //TODO Game Creator and Selector
 

@@ -201,7 +201,7 @@ impl Component for SetupComp {
                             Msg::SetActive(send_game.clone())
                         });
 
-                        let oninput  = {
+                        let oninput = {
                             
                             let cb = ctx.link().callback(Msg::GameNameInput);
                             let game = game.clone();
@@ -384,6 +384,7 @@ impl Component for SetupComp {
                 false
             }
             Msg::PlayerColor((player, input)) => {
+                // info!("Color: {:#?}", input.value());
                 match self.changed_players.take(&player) {
                     Some(mut changed_player) => {
                         changed_player.color = input.value();

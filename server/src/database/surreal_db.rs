@@ -4,6 +4,7 @@ use surrealdb::engine::local::*;
 use surrealdb::Surreal;
 use surrealdb::sql::{thing, Thing};
 use rand::prelude::*;
+use chrono::prelude::*;
 
 //TODO cyclic backup, trigger on change
 //HACK schemafull tables
@@ -76,8 +77,16 @@ async fn test_db(db: &Database) -> Result<()> {
 
 }
 
-
 impl Database {
+
+    pub async fn backup(&self) {
+        let now = Local::now().format("%Y-%m-%d_%H-%M-%S").to_string();
+        let name = format!("database/backup/nq_backup_{}.surql", now);
+        let res = self.db.export(name).await;
+        if let Err(err) = res {
+            error!("Backup failed: {}", err)
+        }
+    }
 
     pub async fn new(path: &str) -> Result<Database> {
         let db = Database {
@@ -218,6 +227,8 @@ impl Database {
             .await?
             .check()?;
 
+        self.backup().await;
+
         Ok(())
     }
 
@@ -242,6 +253,8 @@ impl Database {
 
     pub async fn del_score(&self, score: ActiveScore) -> Result<()> {
         info!("Delete Score: {} Points from {}. ({})", score.points, score.player.name, score.note);
+        
+        self.backup().await;
 
         let sql = "DELETE $id";
         self.db

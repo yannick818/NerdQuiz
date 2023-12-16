@@ -5,10 +5,12 @@ build:
     cd frontend/ && trunk build
     cargo clippy --workspace -j {{thread_count}}
 
+# TODO trunk should also watch nq-logic
 watch: build
     cd frontend/ && trunk watch & \
     cargo watch --quiet --clear --exec run
 
+# TODO disable idles
 run: build
     cargo run
 
