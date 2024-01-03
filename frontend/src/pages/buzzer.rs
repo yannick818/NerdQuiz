@@ -13,7 +13,6 @@ use nq_logic::{
 use yew::{prelude::*, platform::spawn_local};
 use wasm_bindgen::prelude::*;
 
-//TODO test server timestamp
 //TODO bigger buttons
 
 #[derive(Properties, PartialEq, Clone)]
@@ -60,9 +59,10 @@ impl Component for BuzzerComp {
                     let timestamp = js_sys::Date::new_0();
                     let print_ts = timestamp.to_iso_string();
         
-                    //HACK should this be in a own Msg?
-                    play_audio(&format!("audio/{}", player.sound));
-                    // vibrate();
+                    let path = format!("audio/{}", player.sound);
+                    spawn_local(async move {
+                        play_audio(&path);
+                    });
         
                     match send(timestamp, &player) {
                         Ok(_) => info!("Send Timestamp: {print_ts:?}"),

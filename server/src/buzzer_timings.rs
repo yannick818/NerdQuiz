@@ -7,7 +7,11 @@ use once_cell::sync::Lazy;
 static TIMESTAMPS: Lazy<RwLock<Vec<Timestamp>>> = Lazy::new(|| RwLock::new(Vec::new()));
 
 
-pub async fn add_timestamp(Json(timestamp): Json<Timestamp>) ->  impl IntoResponse {
+pub async fn add_timestamp(Json(mut timestamp): Json<Timestamp>) ->  impl IntoResponse {
+
+    // override timestamp bc client timestamp is not reliable. The have delays up to 0.5s
+    let now = chrono::Utc::now();
+    timestamp.timestamp = now.format("%H:%M:%S:%3f").to_string();
 
     let mut vec = TIMESTAMPS.write().await;
 
