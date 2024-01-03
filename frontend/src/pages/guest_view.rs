@@ -5,8 +5,6 @@ use crate::{
 };
 use nq_logic::logic::api_links::*;
 
-// TODO show wifi and website QR
-
 use std::str::FromStr;
 
 use yew::{prelude::*, platform::spawn_local};
@@ -16,6 +14,7 @@ pub enum View {
     Statistics,
     BuzzerQueue,
     Logo,
+    Login,
     Off,
 }
 
@@ -28,6 +27,7 @@ impl FromStr for View {
             "BuzzerQueue" => Ok(Self::BuzzerQueue),
             "Logo" => Ok(Self::Logo),
             "Off" => Ok(Self::Off),
+            "Login" => Ok(Self::Login),
             _ => Err(format!("{} is not a View", s)),
         }
     }
@@ -40,6 +40,7 @@ impl ToString for View {
             Self::BuzzerQueue => "BuzzerQueue".to_string(),
             Self::Logo => "Logo".to_string(),
             Self::Off => "Off".to_string(),
+            Self::Login => "Login".to_string(),
         }
     }
 }
@@ -85,6 +86,28 @@ impl Component for GuestComp {
                     </div>
                 };
                 add_background(nothing, true)
+            }
+            View::Login => {
+                let logins = html! {
+                    <>
+                    <div></div>
+                    <div style="display: flex; flex-direction: row; flex-wrap: wrap; justify-content: space-around; width: 100%">
+                        <div>
+                            <h1 class="title is-1">{"Wifi"}</h1>
+                            <figure class="image" style="width: 256px">
+                                <img src="/images/QR_Wifi.png" alt="WifiQR"/>
+                            </figure>
+                        </div>
+                        <div>
+                            <h1 class="title is-1">{"Nerdquiz App"}</h1>
+                            <figure class="image" style="width: 256px">
+                                <img src="/images/QR_App.png" alt="NQAppQR"/>
+                            </figure>
+                        </div>
+                    </div>
+                    </>
+                };
+                add_background(logins, true)
             }
             View::Off => {
                 html! {

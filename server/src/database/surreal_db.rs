@@ -37,7 +37,6 @@ async fn test_db(db: &Database) -> Result<()> {
         "#32CD32", //green
         "audio/buzzer_green.mpeg",
         "images/avatar/Lelleck Avatar.png", 4)).await?;
-    //TODO brighter colors
     db.add_player(Player::new("Tobi", 
         "#89CFF0", //light blue
         "/audio/airhorn.mpeg",

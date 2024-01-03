@@ -101,11 +101,13 @@ impl Component for AdminComp {
                 let onclick_queue = ctx.link().callback(|_| Msg::SetView(View::BuzzerQueue));
                 let onclick_logo = ctx.link().callback(|_| Msg::SetView(View::Logo));
                 let onclick_off = ctx.link().callback(|_| Msg::SetView(View::Off));
+                let onclick_login = ctx.link().callback(|_| Msg::SetView(View::Login));
 
                 let check_stat = self.view.as_ref().map(|view| view == &View::Statistics).unwrap_or(false);
                 let check_queue = self.view.as_ref().map(|view| view == &View::BuzzerQueue).unwrap_or(false);
                 let check_logo = self.view.as_ref().map(|view| view == &View::Logo).unwrap_or(false);
                 let check_off = self.view.as_ref().map(|view| view == &View::Off).unwrap_or(false);
+                let check_login = self.view.as_ref().map(|view| view == &View::Login).unwrap_or(false);
                 
                 // let container_style = "display: flex; flex-direction: column; align-items: center;";
                 let overview = html!{
@@ -123,6 +125,11 @@ impl Component for AdminComp {
                                     <label class="radio">
                                     <input type="radio" name="view" onclick={onclick_logo} checked={check_logo}/>
                                     {"Logo"}
+                                    </label>
+                                    <br/> 
+                                    <label class="radio">
+                                    <input type="radio" name="view" onclick={onclick_login} checked={check_login}/>
+                                    {"Login"}
                                     </label>
                                     <br/> 
                                     <label class="radio">
