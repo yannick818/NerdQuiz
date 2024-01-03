@@ -14,6 +14,7 @@ use yew::{prelude::*, platform::spawn_local};
 use wasm_bindgen::prelude::*;
 
 //TODO test server timestamp
+//TODO bigger buttons
 
 #[derive(Properties, PartialEq, Clone)]
 pub struct Props {

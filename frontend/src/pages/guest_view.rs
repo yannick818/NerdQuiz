@@ -5,6 +5,8 @@ use crate::{
 };
 use nq_logic::logic::api_links::*;
 
+// TODO show wifi and website QR
+
 use std::str::FromStr;
 
 use yew::{prelude::*, platform::spawn_local};
