@@ -13,13 +13,11 @@ const URL: &str = "ymac.fritz.box:8080";
 // const URL: &str = "localhost:8080";
 // const URL: &str = "192.168.16.22:8080";
 
-//TODO Game Creator and Selector
-
 #[derive(Deserialize, Serialize, Debug)]
 pub struct GameSetup {
-    pub games: Vec<ActiveGame>,
-    pub active_game: Option<ActiveGame>,
-    pub players: Vec<ActivePlayer>,
+    pub games: Vec<SavedGame>,
+    pub active_game: Option<SavedGame>,
+    pub players: Vec<SavedPlayer>,
     pub sounds: Vec<String>,
     pub avatars: Vec<String>,
 }
@@ -166,7 +164,7 @@ pub async fn del_timing(timestamp: Timestamp) -> Result<Response> {
 
 }
 
-pub async fn get_game() -> Result<Option<ActiveGame>> {
+pub async fn get_game() -> Result<Option<SavedGame>> {
 
     reqwest::get(ApiLink::GetGame.abs_url())
     .await?
@@ -175,7 +173,7 @@ pub async fn get_game() -> Result<Option<ActiveGame>> {
 
 }
 
-pub async fn set_game(game: &ActiveGame) -> Result<Response> {
+pub async fn set_game(game: &SavedGame) -> Result<Response> {
     
         reqwest::Client::new()
         .post(ApiLink::SetGame.abs_url())
@@ -185,7 +183,7 @@ pub async fn set_game(game: &ActiveGame) -> Result<Response> {
 
 }
 
-pub async fn get_scores() -> Result<Vec<ActiveScore>> {
+pub async fn get_scores() -> Result<Vec<SavedScore>> {
 
     reqwest::get(ApiLink::GetScores.abs_url())
     .await?
@@ -204,7 +202,7 @@ pub async fn add_score(score: Vec<NewScore>) -> Result<Response> {
 
 }
 
-pub async fn del_score(score: ActiveScore) -> Result<Response> {
+pub async fn del_score(score: SavedScore) -> Result<Response> {
 
     reqwest::Client::new()
     .post(ApiLink::DelScore.abs_url())
@@ -259,7 +257,7 @@ pub async fn get_setup() -> Result<GameSetup> {
     .await
 }
 
-pub async fn change_game(game: &ActiveGame) -> Result<Response> {
+pub async fn change_game(game: &SavedGame) -> Result<Response> {
 
     reqwest::Client::new()
     .post(ApiLink::ChangeGame.abs_url())
@@ -268,7 +266,7 @@ pub async fn change_game(game: &ActiveGame) -> Result<Response> {
     .await
 }
 
-pub async fn change_player(player: &ActivePlayer) -> Result<Response> {
+pub async fn change_player(player: &SavedPlayer) -> Result<Response> {
 
     reqwest::Client::new()
     .post(ApiLink::ChangePlayer.abs_url())

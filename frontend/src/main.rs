@@ -10,8 +10,6 @@ use crate::pages::{buzzer::*, home::*, player_form::*, buzzer_queue::*, admin_vi
 mod ws_handler;
 mod element;
 
-//TODO try formatter
-
 fn switch(routes: Link) -> Html {
     match routes {
         Link::Buzzer { name } => {

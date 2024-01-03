@@ -5,13 +5,12 @@ pub type Id = String;
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct NoId;
 
-//TODO rename to SavedPlayer?
 pub type NewPlayer = Player<NoId>;
 pub type NewGame = Game<NoId, Id>;
 pub type NewScore = Score<NoId, Id>;
-pub type ActivePlayer = Player<Id>;
-pub type ActiveGame = Game<Id, Id>;
-pub type ActiveScore = Score<Id, Id>;
+pub type SavedPlayer = Player<Id>;
+pub type SavedGame = Game<Id, Id>;
+pub type SavedScore = Score<Id, Id>;
 
 #[derive(Debug, Deserialize, Serialize, Clone)]
 pub struct Player<I> {
@@ -37,7 +36,7 @@ impl NewPlayer {
 }
 
 impl<I: ToString> Player<I> {
-    pub fn convert_id(self) -> ActivePlayer {
+    pub fn convert_id(self) -> SavedPlayer {
         Player {
             name: self.name,
             color: self.color,
@@ -49,27 +48,27 @@ impl<I: ToString> Player<I> {
     }
 }
 
-impl Eq for ActivePlayer {}
+impl Eq for SavedPlayer {}
 
-impl PartialEq for ActivePlayer {
+impl PartialEq for SavedPlayer {
     fn eq(&self, other: &Self) -> bool {
         self.id == other.id
     }
 }
 
-impl PartialOrd for ActivePlayer {
+impl PartialOrd for SavedPlayer {
     fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
         Some(self.cmp(other))
     }
 }
 
-impl Ord for ActivePlayer {
+impl Ord for SavedPlayer {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
         self.order.cmp(&other.order)
     }
 }
 
-impl Hash for ActivePlayer {
+impl Hash for SavedPlayer {
     fn hash<H: Hasher>(&self, state: &mut H) {
         self.id.hash(state);
     }
@@ -85,7 +84,7 @@ pub struct Game<GameId, PlayerId> {
 }
 
 impl Game<NoId, Id> {
-    pub fn new(name: String, players: Vec<ActivePlayer>) -> Game<NoId, Id> {
+    pub fn new(name: String, players: Vec<SavedPlayer>) -> Game<NoId, Id> {
         Game {
             name,
             date: String::default(), //gets overwritten from DB
@@ -97,7 +96,7 @@ impl Game<NoId, Id> {
 }
 
 impl<I: ToString> Game<I, I> {
-    pub fn convert_id(self) -> ActiveGame {
+    pub fn convert_id(self) -> SavedGame {
         let players = self.players.into_iter().map(|player| {
             player.convert_id()
         }).collect();
@@ -112,27 +111,27 @@ impl<I: ToString> Game<I, I> {
     }
 }
 
-impl Eq for ActiveGame {}
+impl Eq for SavedGame {}
 
-impl PartialEq for ActiveGame {
+impl PartialEq for SavedGame {
     fn eq(&self, other: &Self) -> bool {
         self.id == other.id
     }
 }
 
-impl PartialOrd for ActiveGame { 
+impl PartialOrd for SavedGame { 
     fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
         Some(self.cmp(other))
     }
 }
 
-impl Ord for ActiveGame {
+impl Ord for SavedGame {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
         self.date.cmp(&other.date)
     }
 }
 
-impl Hash for ActiveGame {
+impl Hash for SavedGame {
     fn hash<H: Hasher>(&self, state: &mut H) {
         self.id.hash(state);
     }
@@ -149,7 +148,7 @@ pub struct Score<ScoreId, InnerId> {
 }
 
 impl Score<NoId, Id> {
-    pub fn new(game: ActiveGame, player: ActivePlayer, points: i32, note: String) -> Score<NoId, Id> {
+    pub fn new(game: SavedGame, player: SavedPlayer, points: i32, note: String) -> Score<NoId, Id> {
         Score {
             game,
             player,
@@ -162,7 +161,7 @@ impl Score<NoId, Id> {
 }
 
 impl<I: ToString> Score<I, I> {
-    pub fn convert_id(self) -> ActiveScore {
+    pub fn convert_id(self) -> SavedScore {
         Score {
             game: self.game.convert_id(),
             player: self.player.convert_id(),
@@ -174,21 +173,21 @@ impl<I: ToString> Score<I, I> {
     }
 }
 
-impl Eq for ActiveScore {}
+impl Eq for SavedScore {}
 
-impl PartialEq for ActiveScore {
+impl PartialEq for SavedScore {
     fn eq(&self, other: &Self) -> bool {
         self.id == other.id
     }
 }
 
-impl PartialOrd for ActiveScore {
+impl PartialOrd for SavedScore {
     fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
         Some(self.cmp(other))
     }
 }
 
-impl Ord for ActiveScore {
+impl Ord for SavedScore {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
         self.time.cmp(&other.time)
     }

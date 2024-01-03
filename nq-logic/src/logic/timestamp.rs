@@ -6,12 +6,12 @@ use crate::db_items::*;
 
 #[derive(Debug, Serialize, Deserialize, Clone, PartialEq, Eq)]
 pub struct Timestamp {
-    pub player: ActivePlayer,
+    pub player: SavedPlayer,
     pub timestamp: String,
 }
 
 impl Timestamp {
-    pub fn new(player: ActivePlayer, timestamp: String) -> Self {
+    pub fn new(player: SavedPlayer, timestamp: String) -> Self {
         Self { player, timestamp }
     }
 }

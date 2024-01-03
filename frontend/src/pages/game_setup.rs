@@ -16,19 +16,18 @@ use yew::{
     platform::spawn_local
 };
 
-//TODO create player or game
 //TODO audio and avatar preview
 
 pub struct SetupComp {
-    players: Vec<ActivePlayer>,
-    games: Vec<ActiveGame>,
-    active_game: Option<ActiveGame>,
+    players: Vec<SavedPlayer>,
+    games: Vec<SavedGame>,
+    active_game: Option<SavedGame>,
     sounds: Vec<String>,
     avatars: Vec<String>,
     #[allow(dead_code)]
     ws: WsHandler,
-    changed_games: HashSet<ActiveGame>,
-    changed_players: HashSet<ActivePlayer>,
+    changed_games: HashSet<SavedGame>,
+    changed_players: HashSet<SavedPlayer>,
 
 }
 
@@ -36,18 +35,18 @@ pub enum Msg {
     SaveInfos(GameSetup),
     Refresh,
 
-    SetActive(ActiveGame),
+    SetActive(SavedGame),
 
-    GameNameInput((ActiveGame, HtmlInputElement)),
-    GamePlayerInput((ActiveGame, (ActivePlayer, HtmlInputElement))),
-    SaveGame(ActiveGame),
+    GameNameInput((SavedGame, HtmlInputElement)),
+    GamePlayerInput((SavedGame, (SavedPlayer, HtmlInputElement))),
+    SaveGame(SavedGame),
 
-    PlayerName((ActivePlayer, HtmlInputElement)),
-    PlayerOrder((ActivePlayer, HtmlInputElement)),
-    PlayerColor((ActivePlayer, HtmlInputElement)),
-    PlayerSound((ActivePlayer, HtmlSelectElement)),
-    PlayerAvatar((ActivePlayer, HtmlSelectElement)),
-    SavePlayer(ActivePlayer),
+    PlayerName((SavedPlayer, HtmlInputElement)),
+    PlayerOrder((SavedPlayer, HtmlInputElement)),
+    PlayerColor((SavedPlayer, HtmlInputElement)),
+    PlayerSound((SavedPlayer, HtmlSelectElement)),
+    PlayerAvatar((SavedPlayer, HtmlSelectElement)),
+    SavePlayer(SavedPlayer),
 
     NewPlayer,
     NewGame,
@@ -94,8 +93,8 @@ impl Component for SetupComp {
                     <tbody>
                     {for self.players.iter().map(|player| {
 
-                        fn cb_factory<M>(ctx: &Context<SetupComp>, player: &ActivePlayer, msg: M) -> Callback<InputEvent> 
-                            where M: Fn((ActivePlayer, HtmlInputElement)) -> Msg + 'static {
+                        fn cb_factory<M>(ctx: &Context<SetupComp>, player: &SavedPlayer, msg: M) -> Callback<InputEvent> 
+                            where M: Fn((SavedPlayer, HtmlInputElement)) -> Msg + 'static {
                             let cb = ctx.link().callback(msg);
                             let player = player.clone();
                             Callback::from(move |event: InputEvent| {

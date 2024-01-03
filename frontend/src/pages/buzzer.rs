@@ -22,13 +22,13 @@ pub struct Props {
 
 pub struct BuzzerComp {
     name: String,
-    player: Option<ActivePlayer>,
+    player: Option<SavedPlayer>,
     #[allow(dead_code)]
     ws: WsHandler
 }
 
 pub enum Msg {
-    Refresh(ActivePlayer),
+    Refresh(SavedPlayer),
     DeleteTimestamp,
     GetPlayer,
 }
@@ -156,7 +156,7 @@ impl Component for BuzzerComp {
     }
 }
 
-fn send(date: js_sys::Date, player: &ActivePlayer) -> Result<()> {
+fn send(date: js_sys::Date, player: &SavedPlayer) -> Result<()> {
     let timestamp = date.to_iso_string().as_string()
         .ok_or(UIError::General("No Timestamp".to_string()))?;
 
@@ -208,7 +208,7 @@ fn vibrate() {
     }
 }
 
-async fn get_player(name: &str) -> Result<ActivePlayer> {
+async fn get_player(name: &str) -> Result<SavedPlayer> {
     get_game().await?
     .ok_or(UIError::General("No game selected".to_string()))?
     .players.iter()

@@ -6,7 +6,7 @@ use std::{collections::HashMap, cmp::Ordering};
 
 use yew::prelude::*;
 
-pub fn create_leaderboard(game: &ActiveGame, scores: &Vec<ActiveScore>) -> Html {
+pub fn create_leaderboard(game: &SavedGame, scores: &Vec<SavedScore>) -> Html {
 
     let mut summery: HashMap<String, i32> = game.players.iter()
     .map(|p| (p.name.clone(), 0))

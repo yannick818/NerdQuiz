@@ -118,9 +118,9 @@ impl Database {
         Ok(())
     }
 
-    pub async fn get_players(&self) -> Result<Vec<ActivePlayer>> {
+    pub async fn get_players(&self) -> Result<Vec<SavedPlayer>> {
         let players: Vec<Player<Thing>> = self.db.select("player").await?;
-        let mut players: Vec<ActivePlayer> = players
+        let mut players: Vec<SavedPlayer> = players
             .into_iter().map(|player| {
                 player.convert_id()
             }).collect();
@@ -147,7 +147,7 @@ impl Database {
         Ok(())
     }
 
-    pub async fn get_games(&self) -> Result<Vec<ActiveGame>> {
+    pub async fn get_games(&self) -> Result<Vec<SavedGame>> {
         let mut res = self.db.query("SELECT * FROM game FETCH players").await?;
         // dbg!(&res);
         let games: Vec<Game<Thing, Thing>> = res.take(0)?;
@@ -162,7 +162,7 @@ impl Database {
         Ok(games)
     }
 
-    pub async fn set_active_game(&self, game: ActiveGame) -> Result<()> {
+    pub async fn set_active_game(&self, game: SavedGame) -> Result<()> {
 
         let id = thing(&game.id)?;
 
@@ -178,7 +178,7 @@ impl Database {
         Ok(())
     }
 
-    pub async fn change_game(&self, game: ActiveGame) -> Result<()> {
+    pub async fn change_game(&self, game: SavedGame) -> Result<()> {
 
         let game_id: Thing = thing(&game.id)?;
         let mut player_ids = vec![];
@@ -197,7 +197,7 @@ impl Database {
         Ok(())
     }
 
-    pub async fn change_player(&self, player: ActivePlayer) -> Result<()> {
+    pub async fn change_player(&self, player: SavedPlayer) -> Result<()> {
 
         let player_id: Thing = thing(&player.id)?;
 
@@ -237,7 +237,7 @@ impl Database {
         Ok(())
     }
 
-    pub async fn get_scores(&self, game: &ActiveGame) -> Result<Vec<ActiveScore>> {
+    pub async fn get_scores(&self, game: &SavedGame) -> Result<Vec<SavedScore>> {
 
         let sql = "SELECT * FROM score WHERE game = $game FETCH game, player, game.players";
         let mut response = self.db
@@ -256,7 +256,7 @@ impl Database {
         Ok(scores)
     }
 
-    pub async fn del_score(&self, score: ActiveScore) -> Result<()> {
+    pub async fn del_score(&self, score: SavedScore) -> Result<()> {
         info!("Delete Score: {} Points from {}. ({})", score.points, score.player.name, score.note);
         
         self.backup().await;

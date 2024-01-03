@@ -17,12 +17,12 @@ const FONT_WEIGHT: &str = "bold";
 pub struct Statistics {
     #[allow(dead_code)]
     ws: WsHandler,
-    game: Option<ActiveGame>,
-    scores: Vec<ActiveScore>,
+    game: Option<SavedGame>,
+    scores: Vec<SavedScore>,
 }
 
 pub enum Msg {
-    UpdateScore((ActiveGame, Vec<ActiveScore>)),
+    UpdateScore((SavedGame, Vec<SavedScore>)),
     DrawChart,
     Refresh,
 }
@@ -319,7 +319,7 @@ struct BarData {
     points: Vec<DataPointItem>,
 }
 
-fn cal_bar(game: &ActiveGame, scores: &[ActiveScore]) -> BarData {
+fn cal_bar(game: &SavedGame, scores: &[SavedScore]) -> BarData {
 
     let mut points = game.players.iter().map(|player| {
 
@@ -350,7 +350,7 @@ struct PieData {
     points: Vec<DataPointItem>,
 }
 
-fn cal_pie(game: &ActiveGame, scores: &[ActiveScore]) -> PieData {
+fn cal_pie(game: &SavedGame, scores: &[SavedScore]) -> PieData {
 
     let points = game.players.iter().map(|player| {
 
@@ -373,11 +373,11 @@ fn cal_pie(game: &ActiveGame, scores: &[ActiveScore]) -> PieData {
 }
 
 struct RatingData {
-    player: Vec<ActivePlayer>,
+    player: Vec<SavedPlayer>,
     rating: Vec<DataPointItem>,
 }
 
-fn cal_ratings(game: &ActiveGame, scores: &[ActiveScore]) -> RatingData {
+fn cal_ratings(game: &SavedGame, scores: &[SavedScore]) -> RatingData {
     let mut player = game.players.clone();
     player.sort();
 
@@ -416,13 +416,13 @@ struct ChartData {
     axis: Vec<String>,
 }
 
-fn cal_chart(game: &ActiveGame, db_scores: &[ActiveScore]) -> ChartData {
+fn cal_chart(game: &SavedGame, db_scores: &[SavedScore]) -> ChartData {
 
     let names = game.players.iter().map(|player| {
         player.name.clone()
     }).collect::<Vec<_>>();
 
-    let db_scores: &[ActiveScore] = db_scores;
+    let db_scores: &[SavedScore] = db_scores;
 
     let mut scores = game.players.iter().map(|player| {
         let name = player.name.clone();

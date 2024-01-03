@@ -17,8 +17,8 @@ use yew::{
 };
 
 pub struct AdminComp {
-    game: Option<ActiveGame>,
-    scores: Vec<ActiveScore>,
+    game: Option<SavedGame>,
+    scores: Vec<SavedScore>,
     timestamps: Vec<Timestamp>,
     #[allow(dead_code)]
     ws_score: WsHandler,
@@ -32,10 +32,10 @@ pub struct AdminComp {
 type PlayerName = String;
 
 pub enum Msg {
-    UpdateScore((Option<ActiveGame>, Vec<ActiveScore>)),
+    UpdateScore((Option<SavedGame>, Vec<SavedScore>)),
     ScoreInput((PlayerName, HtmlInputElement)),
     NoteInput(HtmlInputElement),
-    DelScore(ActiveScore),
+    DelScore(SavedScore),
     GetScores,
     Save,
 

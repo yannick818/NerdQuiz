@@ -8,7 +8,7 @@ use crate::{database::surreal_db::*, websocket::notify_score};
 
 type DbWrapper = State<Arc<Database>>;
 
-async fn get_game(db: &Database) -> Option<ActiveGame> {
+async fn get_game(db: &Database) -> Option<SavedGame> {
 
     match db.get_games().await {
         Ok(games) => {
@@ -18,7 +18,7 @@ async fn get_game(db: &Database) -> Option<ActiveGame> {
                 return None;
             }
 
-            let games: Vec<ActiveGame> = games.into_iter()
+            let games: Vec<SavedGame> = games.into_iter()
             .filter(|game| game.active)
             .collect();
 
@@ -53,7 +53,7 @@ pub async fn get_active_game(State(db): DbWrapper) -> impl IntoResponse {
     Json(game)
 }
 
-pub async fn set_active_game(State(db): DbWrapper, Json(game): Json<ActiveGame>) -> impl IntoResponse {
+pub async fn set_active_game(State(db): DbWrapper, Json(game): Json<SavedGame>) -> impl IntoResponse {
 
     match db.set_active_game(game).await {
         Ok(_) => notify_score("active game changed".to_string()),
@@ -64,7 +64,7 @@ pub async fn set_active_game(State(db): DbWrapper, Json(game): Json<ActiveGame>)
     StatusCode::OK
 }
 
-pub async fn change_game(State(db): DbWrapper, Json(game): Json<ActiveGame>) -> impl IntoResponse {
+pub async fn change_game(State(db): DbWrapper, Json(game): Json<SavedGame>) -> impl IntoResponse {
 
     match db.change_game(game).await {
         Ok(_) => notify_score("game changed".to_string()),
@@ -75,7 +75,7 @@ pub async fn change_game(State(db): DbWrapper, Json(game): Json<ActiveGame>) -> 
     StatusCode::OK
 }
 
-pub async fn change_player(State(db): DbWrapper, Json(player): Json<ActivePlayer>) -> impl IntoResponse {
+pub async fn change_player(State(db): DbWrapper, Json(player): Json<SavedPlayer>) -> impl IntoResponse {
 
     match db.change_player(player).await {
         Ok(_) => notify_score("player changed".to_string()),
@@ -172,7 +172,7 @@ pub async fn add_scores(State(db): DbWrapper, Json(scores): Json<Vec<NewScore>>)
     StatusCode::OK
 }
 
-pub async fn del_score(State(db): DbWrapper, Json(score): Json<ActiveScore>) -> impl IntoResponse {
+pub async fn del_score(State(db): DbWrapper, Json(score): Json<SavedScore>) -> impl IntoResponse {
 
     match db.del_score(score).await {
         Ok(_) => (),
