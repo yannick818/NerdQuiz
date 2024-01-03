@@ -10,11 +10,13 @@ watch: build
     cd frontend/ && trunk watch & \
     cargo watch --quiet --clear --exec run
 
-# TODO disable idles
 run: build
     cargo run
 
-# TODO release build
+release:
+    clear
+    cd frontend/ && trunk build --release
+    cargo run --release
 
 sql: 
     cd database/ && surreal sql --pretty --conn file:nq.db --namespace nq_ns --database nq_db
