@@ -49,6 +49,8 @@ pub enum Msg {
     PlayerAvatar((ActivePlayer, HtmlSelectElement)),
     SavePlayer(ActivePlayer),
 
+    NewPlayer,
+    NewGame,
 }
 
 impl Component for SetupComp {
@@ -71,6 +73,8 @@ impl Component for SetupComp {
 
     fn view(&self, ctx: &Context<Self>) -> Html {
 
+        let on_new_player = ctx.link().callback(|_| Msg::NewPlayer);
+        let on_new_game = ctx.link().callback(|_| Msg::NewGame);
 
         let html = html! {
             <div class="container">
@@ -177,6 +181,14 @@ impl Component for SetupComp {
                             </tr>
                         }
                     })}
+                        <tr>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td><button class="button" onclick={on_new_player}>{"New"}</button></td>
+                        </tr>
                     </tbody>
                 </table>
 
@@ -261,6 +273,12 @@ impl Component for SetupComp {
                             </tr>
                         }
                     })}
+                        <tr>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td><button class="button" onclick={on_new_game}>{"New"}</button></td>
+                        </tr>
                     </tbody>
                 </table>
 
@@ -437,6 +455,24 @@ impl Component for SetupComp {
                         error!("No input for player: {:#?}", player);
                     }
                 }
+                false
+            }
+            Msg::NewPlayer => {
+                spawn_local(async move {
+                    match create_new_player().await {
+                        Ok(_) => {},
+                        Err(e) => error!("Error while creating new player: {e}"),
+                    }
+                });
+                false
+            }
+            Msg::NewGame => {
+                spawn_local(async move {
+                    match create_new_game().await {
+                        Ok(_) => {},
+                        Err(e) => error!("Error while creating new game: {e}"),
+                    }
+                });
                 false
             }
         }

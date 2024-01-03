@@ -40,6 +40,9 @@ pub enum ApiLink {
     ChangeGame,
     ChangePlayer,
 
+    NewPlayer,
+    NewGame,
+
     WSScore,
     GetScores,
     AddScores,
@@ -80,6 +83,9 @@ impl ApiLink {
             ApiLink::WSView => WS,
             ApiLink::SetView => HTTP,
             ApiLink::GetView => HTTP,
+
+            ApiLink::NewPlayer => HTTP,
+            ApiLink::NewGame => HTTP,
         }
     }
 
@@ -103,6 +109,9 @@ impl ApiLink {
             ApiLink::GetSetup => "/api/setup/get",
             ApiLink::WSSetup => "/api/ws/setup",
             ApiLink::ChangePlayer => "/api/player/change",
+
+            ApiLink::NewPlayer => "/api/player/new",
+            ApiLink::NewGame => "/api/game/new",
 
             ApiLink::SendLog => "/api/log",
 
@@ -264,6 +273,22 @@ pub async fn change_player(player: &ActivePlayer) -> Result<Response> {
     reqwest::Client::new()
     .post(ApiLink::ChangePlayer.abs_url())
     .json(player)
+    .send()
+    .await
+}
+
+pub async fn create_new_player() -> Result<Response> {
+
+    reqwest::Client::new()
+    .post(ApiLink::NewPlayer.abs_url())
+    .send()
+    .await
+}
+
+pub async fn create_new_game() -> Result<Response> {
+
+    reqwest::Client::new()
+    .post(ApiLink::NewGame.abs_url())
     .send()
     .await
 }

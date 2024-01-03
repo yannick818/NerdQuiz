@@ -1,7 +1,7 @@
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
 use axum::response::Html;
-use axum::{response::IntoResponse, routing::get, Router, routing::post};
+use axum::{response::IntoResponse, routing::get, routing::post, Router};
 
 use std::net::{IpAddr, SocketAddr};
 use std::path::PathBuf;
@@ -16,77 +16,69 @@ use tower_http::trace::TraceLayer;
 
 use nq_logic::logic::api_links::ApiLink;
 
-
-use crate::prelude::*;
 use crate::buzzer_timings::*;
-use crate::websocket::*;
-use crate::database::surreal_db::*;
 use crate::database::db_calls::*;
+use crate::database::surreal_db::*;
+use crate::prelude::*;
+use crate::websocket::*;
 
 const DEFAULT_STATIC_DIR: &str = "dist";
 
 pub async fn start_server(db: Arc<Database>) -> Result<()> {
-
     let app = Router::new()
+        .route(ApiLink::AddTimestamp.rel_url(), post(add_timestamp))
+        .route(ApiLink::GetTimestamp.rel_url(), get(get_timestamps))
+        .route(ApiLink::DelTimestamp.rel_url(), post(del_timestamp))
         .route(
-            ApiLink::AddTimestamp.rel_url(), 
-            post(add_timestamp))
+            ApiLink::DelTimestampPlayer.rel_url(),
+            post(del_timestamp_player),
+        )
+        .route(ApiLink::ClearTimestamps.rel_url(), post(clear_timestamp))
+        .route(ApiLink::WSTimestamp.rel_url(), get(ws_handler_timestamps))
+        .route(ApiLink::WSScore.rel_url(), get(ws_handler_score))
         .route(
-            ApiLink::GetTimestamp.rel_url(), 
-            get(get_timestamps))
+            ApiLink::GetGame.rel_url(),
+            get(get_active_game).with_state(db.clone()),
+        )
         .route(
-            ApiLink::DelTimestamp.rel_url(), 
-            post(del_timestamp))
+            ApiLink::SetGame.rel_url(),
+            post(set_active_game).with_state(db.clone()),
+        )
         .route(
-            ApiLink::DelTimestampPlayer.rel_url(), 
-            post(del_timestamp_player))
+            ApiLink::ChangeGame.rel_url(),
+            post(change_game).with_state(db.clone()),
+        )
         .route(
-            ApiLink::ClearTimestamps.rel_url(), 
-            post(clear_timestamp))
+            ApiLink::ChangePlayer.rel_url(),
+            post(change_player).with_state(db.clone()),
+        )
         .route(
-            ApiLink::WSTimestamp.rel_url(), 
-            get(ws_handler_timestamps))
+            ApiLink::GetSetup.rel_url(),
+            get(get_game_setup).with_state(db.clone()),
+        )
+        .route(ApiLink::NewPlayer.rel_url(), post(new_player).with_state(db.clone()))
+        .route(ApiLink::NewGame.rel_url(), post(new_game).with_state(db.clone()))
         .route(
-            ApiLink::WSScore.rel_url(), 
-            get(ws_handler_score))
+            ApiLink::GetScores.rel_url(),
+            get(get_scores).with_state(db.clone()),
+        )
         .route(
-            ApiLink::GetGame.rel_url(), 
-            get( get_active_game).with_state(db.clone()))
-        .route(
-            ApiLink::SetGame.rel_url(), 
-            post( set_active_game).with_state(db.clone()))
-        .route(
-            ApiLink::ChangeGame.rel_url(), 
-            post( change_game).with_state(db.clone()))
-        .route(
-            ApiLink::ChangePlayer.rel_url(), 
-            post( change_player).with_state(db.clone()))
-        .route(
-            ApiLink::GetSetup.rel_url(), 
-            get( get_game_setup).with_state(db.clone()))
-        .route(
-            ApiLink::GetScores.rel_url(), 
-            get( get_scores).with_state(db.clone()))
-        .route(
-            ApiLink::AddScores.rel_url(), 
-            post( add_scores).with_state(db.clone()))
+            ApiLink::AddScores.rel_url(),
+            post(add_scores).with_state(db.clone()),
+        )
         .route(
             ApiLink::DelScore.rel_url(),
-             post( del_score).with_state(db.clone()))
-        .route(
-            ApiLink::SendLog.rel_url(),
-             post( frontend_log))
-        .route(
-            ApiLink::WSView.rel_url(),
-             get( ws_handler_view))
-        .route(
-            ApiLink::SetView.rel_url(),
-             post( notify_view))
-        .route(
-            ApiLink::GetView.rel_url(),
-             get( get_view))
+            post(del_score).with_state(db.clone()),
+        )
+        .route(ApiLink::SendLog.rel_url(), post(frontend_log))
+        .route(ApiLink::WSView.rel_url(), get(ws_handler_view))
+        .route(ApiLink::SetView.rel_url(), post(notify_view))
+        .route(ApiLink::GetView.rel_url(), get(get_view))
         .fallback_service(get(|req: Request<Body>| async move {
-            let res = ServeDir::new(DEFAULT_STATIC_DIR).oneshot(req).await.expect("serve dir is infallible");
+            let res = ServeDir::new(DEFAULT_STATIC_DIR)
+                .oneshot(req)
+                .await
+                .expect("serve dir is infallible");
             let status = res.status();
             match status {
                 // If we don't find a file corresponding to the path we serve index.html.
@@ -112,7 +104,8 @@ pub async fn start_server(db: Arc<Database>) -> Result<()> {
 
     // TODO macOS Firewall
     let sock_addr = SocketAddr::from((
-        IpAddr::from_str("0.0.0.0").expect("IP should be correct"), 8080,
+        IpAddr::from_str("0.0.0.0").expect("IP should be correct"),
+        8080,
     ));
 
     tracing::info!("listening on http://{}", sock_addr);

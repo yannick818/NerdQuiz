@@ -117,6 +117,28 @@ pub async fn get_game_setup(State(db): DbWrapper) -> impl IntoResponse {
     }
 }
 
+pub async fn new_player(State(db): DbWrapper) -> impl IntoResponse {
+    let new_player = NewPlayer::new("New Player", "#000000", "no sound", "no avatar", 420);
+    match db.add_player(new_player).await {
+        Ok(_) => notify_score("new player added".to_string()),
+        Err(err) => {
+            error!("New Player Error: {}",err);
+        }
+    }
+    StatusCode::OK
+}
+
+pub async fn new_game(State(db): DbWrapper) -> impl IntoResponse {
+    let new_game = NewGame::new("New Game".to_owned(), vec![]);
+    match db.create_game(&new_game).await {
+        Ok(_) => notify_score("new game added".to_string()),
+        Err(err) => {
+            error!("New Game Error: {}",err);
+        }
+    }
+    StatusCode::OK
+}
+
 pub async fn get_scores(State(db): DbWrapper) -> impl IntoResponse {
 
     match get_game(&db).await {
@@ -163,3 +185,4 @@ pub async fn del_score(State(db): DbWrapper, Json(score): Json<ActiveScore>) -> 
 
     StatusCode::OK
 }
+

@@ -17,6 +17,7 @@ pub struct Database {
     db: Surreal<Db>,
 }
 
+#[allow(dead_code)]
 async fn test_db(db: &Database) -> Result<()> {
 
     db.add_player(Player::new("Dani", 
@@ -136,9 +137,10 @@ impl Database {
         }
 
         self.db
-            .query("CREATE game SET name = $name, players = $players, date = time::now()")
+            .query("CREATE game SET name = $name, players = $players, date = time::now(), active = $active")
             .bind(("name", &game.name))
             .bind(("players", ids))
+            .bind(("active", game.active))
             .await?
             .check()?;
 
@@ -150,9 +152,12 @@ impl Database {
         // dbg!(&res);
         let games: Vec<Game<Thing, Thing>> = res.take(0)?;
 
-        let games = games.into_iter().map(|game| {
+        let mut games = games.into_iter().map(|game| {
             game.convert_id()
-        }).collect();
+        }).collect::<Vec<_>>();
+
+        games.sort();
+        games.reverse();
 
         Ok(games)
     }
