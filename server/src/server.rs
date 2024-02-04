@@ -105,6 +105,7 @@ pub async fn start_server(db: Arc<Database>) -> Result<()> {
     // TODO macOS Firewall
     let sock_addr = SocketAddr::from((
         IpAddr::from_str("0.0.0.0").expect("IP should be correct"),
+        // IpAddr::from_str("192.168.42.117").expect("IP should be correct"),
         8080,
     ));
 

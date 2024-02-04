@@ -94,13 +94,13 @@ impl Component for GuestComp {
                     <div style="display: flex; flex-direction: row; flex-wrap: wrap; justify-content: space-around; width: 100%">
                         <div>
                             <h1 class="title is-1">{"Wifi"}</h1>
-                            <figure class="image" style="width: 256px">
+                            <figure class="image" style="width: 512px">
                                 <img src="/images/QR_Wifi.png" alt="WifiQR"/>
                             </figure>
                         </div>
                         <div>
                             <h1 class="title is-1">{"Nerdquiz App"}</h1>
-                            <figure class="image" style="width: 256px">
+                            <figure class="image" style="width: 512px">
                                 <img src="/images/QR_App.png" alt="NQAppQR"/>
                             </figure>
                         </div>

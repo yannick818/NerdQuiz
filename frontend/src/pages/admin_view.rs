@@ -16,6 +16,9 @@ use yew::{
     platform::spawn_local
 };
 
+// TODO Key shortcuts 4 buzzer clear and points focus
+// TODO significant higlight if queue is not empty
+
 pub struct AdminComp {
     game: Option<SavedGame>,
     scores: Vec<SavedScore>,

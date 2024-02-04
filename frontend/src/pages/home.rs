@@ -18,7 +18,7 @@ pub fn HomeComp() -> Html {
     let links = [
         Selection {
             path: Link::PlayerForm,
-            name: "Buzzer",
+            name: "Player",
             hidden: false,
         },
         Selection {
