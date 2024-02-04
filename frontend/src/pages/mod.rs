@@ -6,3 +6,5 @@ pub mod admin_view;
 pub mod statistics;
 pub mod guest_view;
 pub mod game_setup;
+pub mod note;
+pub mod player_bar;

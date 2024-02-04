@@ -9,6 +9,8 @@ pub enum Link {
     Nerdquiz,
     #[at("/nerdquiz/buzzer/:name")]
     Buzzer { name: String },
+    #[at("/nerdquiz/note/:name")]
+    Note { name: String },
     #[at("/nerdquiz/playerForm")]
     PlayerForm,
     #[at("/nerdquiz/timings")]

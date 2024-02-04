@@ -2,6 +2,7 @@ use crate::{
     prelude::*,
     ws_handler::WsHandler,
     link::Link,
+    pages::player_bar::*,
 };
 use nq_logic::{
     logic::{
@@ -13,7 +14,7 @@ use nq_logic::{
 use yew::{prelude::*, platform::spawn_local};
 use wasm_bindgen::prelude::*;
 
-//TODO bigger buttons
+//TODO bigger buttons or like a header section
 
 #[derive(Properties, PartialEq, Clone)]
 pub struct Props {
@@ -52,57 +53,33 @@ impl Component for BuzzerComp {
 
         match &self.player {
             Some(player) => {
-                let player = player.clone();
-                let name = player.name.clone();
+                let timestamp_player = player.clone();
                 let color = player.color.clone();
                 let onmousedown = Callback::from(move |_| {
                     let timestamp = js_sys::Date::new_0();
                     let print_ts = timestamp.to_iso_string();
         
-                    let path = format!("audio/{}", player.sound);
+                    let path = format!("audio/{}", &timestamp_player.sound);
                     spawn_local(async move {
                         play_audio(&path);
                     });
         
-                    match send(timestamp, &player) {
+                    match send(timestamp, &timestamp_player) {
                         Ok(_) => info!("Send Timestamp: {print_ts:?}"),
                         Err(err) => error!("Send Timestamp: {err}"),
                     };
         
                 });
 
-        
+                let player = player.clone();
                 let style = format!("background-color: {}; width: 100%; height: 100vh;", color);
 
-                let onclick = ctx.link().callback(|_| Msg::DeleteTimestamp);
+                // let onclick = ctx.link().callback(|_| Msg::DeleteTimestamp);
         
                 //TODO click animation of delete button? or a message
                 html! {
                     <div>
-                        <div style="position: absolute; z-index: 1; width: 100%; margin-top: 0.5rem">
-                            <div style="display: flex; color: white; flex-direction: row; justify-content: space-around;">
-                                <span class="icon-text">
-                                    <span class="icon">
-                                        <img src="icons/person.svg"/>
-                                    </span>
-                                    <span>{name}</span>
-                                </span>
-                                <span class="icon-text" {onclick}>
-                                    <span class="icon">
-                                        <img src="icons/delete.svg"/>
-                                    </span>
-                                    <span>{"Delete"}</span>
-                                </span>
-                                <a href={Link::Nerdquiz.route()} style="color: white">
-                                    <span class="icon-text">
-                                        <span class="icon">
-                                            <img src="icons/home.svg"/>
-                                        </span>
-                                        <span>{"Home"}</span>
-                                    </span>
-                                </a>
-                            </div>
-                        </div>
+                        <PlayerBar player={player} typ={Typ::Buzzer} />
                         <button {onmousedown} {style}></button>
                     </div>
                 }
