@@ -21,30 +21,55 @@ pub struct PlayerBar {
     typ: Typ,
 }
 
-pub fn create_icon(icon: String, name: &str, link: Option<String>) -> Html {
-    let icon = html! {
-        <span class="icon-text" style="align-items: center">
-            <span class="icon is-large">
-                <img src={icon}/>
-            </span>
-            <span style="font-size: x-large">{name}</span>
-        </span>
+#[macro_export]
+macro_rules! create_icon {
+    // no links
+    ($icon:expr, $name:expr) => {
+        {
+            html! {
+                <span class="icon-text" style="align-items: center">
+                    <span class="icon is-large">
+                        <img src={$icon}/>
+                    </span>
+                    <span style="font-size: x-large">{$name}</span>
+                </span>
+            }
+        }
     };
-    match link {
-        Some(link) => {
+
+    // with link
+    ($icon:expr, $name:expr, $link:expr) => {
+        {
+            let link = $link;
             html! {
                 <a href={link} style="color: white">
-                    {icon}
+                    <span class="icon-text" style="align-items: center">
+                        <span class="icon is-large">
+                            <img src={$icon}/>
+                        </span>
+                        <span style="font-size: x-large">{$name}</span>
+                    </span>
                 </a>
             }
         }
-        None => {
+    };
+
+    // with onclick event
+    ($icon:expr, $name:expr, None, $onclick:expr) => {
+        {
+            let cb = $onclick;
             html! {
-                {icon}
+                <span class="icon-text" style="align-items: center" onclick={cb}>
+                    <span class="icon is-large">
+                        <img src={$icon}/>
+                    </span>
+                    <span style="font-size: x-large">{$name}</span>
+                </span>
             }
         }
-    }
+    };
 }
+
 
 impl Component for PlayerBar {
     type Message = Msg;
@@ -65,21 +90,21 @@ impl Component for PlayerBar {
             Typ::Buzzer => {
                 let link = Link::Note { name: name.clone() }.route();
                 html! {
-                    {create_icon("icons/pencil.svg".into(), "Note", Some(link))}
+                    {create_icon!("icons/pencil.svg", "Note", link)}
                 }
             }
             Typ::Note => {
                 let link = Link::Buzzer { name: name.clone() }.route();
                 html! {
-                    {create_icon("icons/bell.svg".into(), "Buzzer", Some(link))}
+                    {create_icon!("icons/bell.svg", "Buzzer", link)}
                 }
             }
         };
         html! {
             <div>
                 <div style={style.clone()}>
-                    {create_icon("icons/person.svg".into(), &name, None)}
-                    {create_icon("icons/home.svg".into(), "Home", Some(Link::Nerdquiz.route()))}
+                    {create_icon!("icons/person.svg", &name)}
+                    {create_icon!("icons/home.svg", "Home", Link::Nerdquiz.route())}
                 </div>
                 <div style={style}>
                     {navi}

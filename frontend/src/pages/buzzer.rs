@@ -2,6 +2,7 @@ use crate::{
     prelude::*,
     ws_handler::WsHandler,
     link::Link,
+    create_icon,
     pages::player_bar::*,
 };
 use nq_logic::{
@@ -52,7 +53,6 @@ impl Component for BuzzerComp {
         match &self.player {
             Some(player) => {
                 let timestamp_player = player.clone();
-                let color = player.color.clone();
                 let onmousedown = Callback::from(move |_| {
                     let timestamp = js_sys::Date::new_0();
                     let print_ts = timestamp.to_iso_string();
@@ -70,15 +70,20 @@ impl Component for BuzzerComp {
                 });
 
                 let player = player.clone();
-                let style = format!("background-color: {}; width: 100%; height: 100vh;", color);
+                let color = &player.color;
+                let delete_style = format!("display: flex; color: white; flex-direction: row; justify-content: space-around; background-color: {}", color);
+                let buzzer_style = format!("background-color: {}; width: 100%; height: 100vh;", color);
 
-                // let onclick = ctx.link().callback(|_| Msg::DeleteTimestamp);
+                let onclick = ctx.link().callback(|_| Msg::DeleteTimestamp);
         
                 html! {
                     <div>
                         <PlayerBar player={player} typ={Typ::Buzzer} />
-                        {create_icon("icons/delete.svg".into(), "Delete", None)}
-                        <button {onmousedown} {style}></button>
+                        //TODO delete feedback maybe with a message
+                        <div style={delete_style}> 
+                            {create_icon!("icons/delete.svg", "Delete", None, onclick)}
+                        </div>
+                        <button {onmousedown} style={buzzer_style}></button>
                     </div>
                 }
             }
