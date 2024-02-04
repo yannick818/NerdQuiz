@@ -14,8 +14,6 @@ use nq_logic::{
 use yew::{prelude::*, platform::spawn_local};
 use wasm_bindgen::prelude::*;
 
-//TODO bigger buttons or like a header section
-
 #[derive(Properties, PartialEq, Clone)]
 pub struct Props {
     pub name: String,
@@ -76,10 +74,10 @@ impl Component for BuzzerComp {
 
                 // let onclick = ctx.link().callback(|_| Msg::DeleteTimestamp);
         
-                //TODO click animation of delete button? or a message
                 html! {
                     <div>
                         <PlayerBar player={player} typ={Typ::Buzzer} />
+                        {create_icon("icons/delete.svg".into(), "Delete", None)}
                         <button {onmousedown} {style}></button>
                     </div>
                 }
