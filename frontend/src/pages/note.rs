@@ -1,17 +1,10 @@
-use crate::{
-    link::Link, pages::player_bar::*, prelude::*, ws_handler::WsHandler
-};
+use crate::{pages::player_bar::*, prelude::*, ws_handler::WsHandler};
 use nq_logic::{
-    logic::{
-        timestamp::Timestamp,
-        api_links::*
-    }, 
-    db_items::*
+    db_items::*,
+    logic::{api_links::*, note::Note},
 };
-use yew::{prelude::*, platform::spawn_local};
-use wasm_bindgen::prelude::*;
-
-//TODO bigger buttons or like a header section
+use web_sys::HtmlTextAreaElement;
+use yew::{platform::spawn_local, prelude::*};
 
 #[derive(Properties, PartialEq, Clone)]
 pub struct Props {
@@ -21,13 +14,17 @@ pub struct Props {
 pub struct NoteComp {
     name: String,
     player: Option<SavedPlayer>,
+    old_input: Option<String>,
     #[allow(dead_code)]
-    ws: WsHandler
+    ws: WsHandler,
 }
 
+#[derive(Debug)]
 pub enum Msg {
-    Refresh(SavedPlayer),
-    GetPlayer,
+    Refresh(SavedPlayer, String),
+    GetSetup,
+    NewInput(String),
+    DeleteOldInput,
 }
 
 impl Component for NoteComp {
@@ -35,23 +32,52 @@ impl Component for NoteComp {
     type Properties = Props;
 
     fn create(ctx: &Context<Self>) -> Self {
-        ctx.link().send_message(Msg::GetPlayer);
-        let cb = ctx.link().callback(|_| Msg::GetPlayer);
+        ctx.link().send_message(Msg::GetSetup);
+
+        let cb = ctx.link().callback(|_| Msg::GetSetup);
 
         Self {
             name: ctx.props().name.clone(),
             player: None,
-            ws: WsHandler::new(ApiLink::WSScore, cb)
+            old_input: None,
+            ws: WsHandler::new(ApiLink::WSScore, cb),
         }
     }
 
     fn view(&self, ctx: &Context<Self>) -> Html {
+        // info!("NoteComp view");
+
+        let oninput = {
+            let cb = ctx.link().callback(Msg::NewInput);
+            Callback::from(move |event: InputEvent| {
+                if let Some(input) = event.target_dyn_into::<HtmlTextAreaElement>() {
+                    info!("Input: {:#?}", input.value());
+                    cb.emit(input.value());
+                } else {
+                    error!("failed player note input");
+                }
+            })
+        };
 
         match &self.player {
             Some(player) => {
+                let textarea = match &self.old_input {
+                    Some(old_input) => {
+                        ctx.link().send_message(Msg::DeleteOldInput);
+                        html! {
+                            <textarea class="textarea" style="flex-grow: 1; max-height: none" {oninput} value={old_input.clone()}></textarea>
+                        }
+                    }
+                    None => {
+                        html! {
+                            <textarea class="textarea" style="flex-grow: 1; max-height: none" {oninput}></textarea>
+                        }
+                    }
+                };
                 html! {
-                    <div>
+                    <div style="display: flex; flex-direction: column; height: 100vh">
                         <PlayerBar player={player.clone()} typ={Typ::Note}/>
+                        {textarea}
                     </div>
                 }
             }
@@ -61,25 +87,24 @@ impl Component for NoteComp {
                 }
             }
         }
-       
     }
 
     fn update(&mut self, ctx: &Context<Self>, msg: Self::Message) -> bool {
+        // info!("NoteComp update {:#?}", msg);
+        
         match msg {
-            Msg::Refresh(player) => {
-                self.player = Option::Some(player);
+            Msg::Refresh(player, old_input) => {
+                self.player = Some(player);
+                self.old_input = Some(old_input);
                 true
             }
-            Msg::GetPlayer => {
-
-                let callback = ctx.link().callback(|msg| -> Self::Message { 
-                    msg
-                });
+            Msg::GetSetup => {
+                let callback = ctx.link().callback(|msg| -> Self::Message { msg });
 
                 let name = self.name.clone();
                 spawn_local(async move {
-                    match get_player(&name).await {
-                        Ok(player) => callback.emit(Msg::Refresh(player)),
+                    match get_setup(&name).await {
+                        Ok((player, note)) => callback.emit(Msg::Refresh(player, note)),
                         Err(err) => {
                             error!("Get Player Error: {err}");
                             // callback.emit(Msg::GetPlayer);
@@ -88,67 +113,47 @@ impl Component for NoteComp {
                 });
                 false
             }
-        }
-    }
-}
-
-fn send(date: js_sys::Date, player: &SavedPlayer) -> Result<()> {
-    let timestamp = date.to_iso_string().as_string()
-        .ok_or(UIError::General("No Timestamp".to_string()))?;
-
-    let timestamp = Timestamp::new(player.clone(), timestamp);
-    spawn_local(async move {
-
-        match add_timestamp(timestamp).await {
-            Ok(_) => (),
-            Err(err) =>error!("Err Send Timestamp: {err}"),
-        }
-
-    });
-
-    Result::Ok(())
-}
-
-fn play_audio(sound: &str) {
-    let audio = web_sys::HtmlAudioElement::new_with_src(sound).unwrap();
-    let res = audio.play();
-    match res {
-        Ok(promise) => {
-            let on_fulfill = Closure::wrap(Box::new(move |result| {
-                // Log the result of the promise
-                info!("Audio OK: {result:?}");
-            }) as Box<dyn FnMut(JsValue)>);
-        
-            let _ = promise.then(&on_fulfill);
-            on_fulfill.forget();
-
-        },
-        Err(err) => error!("Audio Error: {err:?}"),
-    }
-}
-
-#[allow(dead_code)]
-fn vibrate() {
-    let res = web_sys::window();
-    match res {
-        Some(window) => {
-            let navigator = window.navigator();
-            // ios safari does not support vibrate
-            let can_vibrate = navigator.has_own_property(&JsValue::from_str("vibrate"));
-            if can_vibrate {
-                let vibration = navigator.vibrate_with_duration(1000);
-                info!("Vibration: {}", vibration);
+            Msg::NewInput(text) => {
+                match self.player {
+                    Some(ref player) => {
+                        let note = Note::new(player.clone() ,text);
+                        spawn_local(async move {
+                            match set_note(note).await {
+                                Ok(_) => (),
+                                Err(err) => error!("Err Edit Note: {err}"),
+                            }
+                        });
+                    }
+                    None => {
+                        error!("No player to edit note for {}", self.name);
+                    }
+                }
+                false
             }
-        },
-        None => error!("No Window"),
+            Msg::DeleteOldInput => {
+                self.old_input = None;
+                false
+            }
+        }
     }
 }
 
-async fn get_player(name: &str) -> Result<SavedPlayer> {
-    get_game().await?
-    .ok_or(UIError::General("No game selected".to_string()))?
-    .players.iter()
-    .find(|player| player.name == name)
-    .cloned()
-    .ok_or(UIError::General(format!("Player {name} not found")))
+async fn get_setup(name: &str) -> Result<(SavedPlayer, String)> {
+    let player = get_game()
+        .await?
+        .ok_or(UIError::General("No game selected".to_string()))?
+        .players
+        .iter()
+        .find(|player| player.name == name)
+        .cloned()
+        .ok_or(UIError::General(format!("Player {name} not found")))?;
+
+    let old_input = get_notes()
+        .await?
+        .get(name)
+        .cloned()
+        .unwrap_or_default();
+
+    Ok((player, old_input))
+        
 }

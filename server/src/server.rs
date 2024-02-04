@@ -21,6 +21,7 @@ use crate::database::db_calls::*;
 use crate::database::surreal_db::*;
 use crate::prelude::*;
 use crate::websocket::*;
+use crate::notes::*;
 
 const DEFAULT_STATIC_DIR: &str = "dist";
 
@@ -74,6 +75,8 @@ pub async fn start_server(db: Arc<Database>) -> Result<()> {
         .route(ApiLink::WSView.rel_url(), get(ws_handler_view))
         .route(ApiLink::SetView.rel_url(), post(notify_view))
         .route(ApiLink::GetView.rel_url(), get(get_view))
+        .route(ApiLink::GetNotes.rel_url(), get(get_notes))
+        .route(ApiLink::SetNote.rel_url(), post(edit_note))
         .fallback_service(get(|req: Request<Body>| async move {
             let res = ServeDir::new(DEFAULT_STATIC_DIR)
                 .oneshot(req)

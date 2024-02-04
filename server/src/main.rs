@@ -3,6 +3,7 @@ mod server;
 mod websocket;
 mod database;
 mod prelude;
+mod notes;
 
 use crate::prelude::*;
 

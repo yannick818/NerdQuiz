@@ -14,6 +14,7 @@ type SocketList = Lazy<Mutex<Vec<WebSocket>>>;
 static TIMESTAMP_SOCKETS: SocketList = Lazy::new(|| Mutex::new(Vec::new()));
 static SCORE_SOCKETS: SocketList = Lazy::new(|| Mutex::new(Vec::new()));
 static VIEW_SOCKETS: SocketList = Lazy::new(|| Mutex::new(Vec::new()));
+static NOTE_SOCKETS: SocketList = Lazy::new(|| Mutex::new(Vec::new()));
 
 static LAST_VIEW: Lazy<Mutex<Option<String>>> = Lazy::new(|| Mutex::new(None));
 
@@ -56,6 +57,10 @@ pub async fn notify_view(message: String) -> impl IntoResponse {
     tokio::spawn(notify(&VIEW_SOCKETS, message));
 
     StatusCode::OK
+}
+
+pub fn notify_note(message: String) {
+    tokio::spawn(notify(&NOTE_SOCKETS, message));
 }
 
 pub async fn get_view() -> impl IntoResponse {

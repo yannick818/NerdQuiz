@@ -1,7 +1,9 @@
+use std::collections::HashMap;
+
 use reqwest::Response;
 use serde::{Serialize, Deserialize};
 use crate::db_items::*;
-use super::timestamp::Timestamp;
+use super::{note::Note, timestamp::Timestamp};
 pub use reqwest::Error;
 
 type Result<T> = std::result::Result<T, Error>;
@@ -51,6 +53,9 @@ pub enum ApiLink {
     WSView,
     SetView,
     GetView,
+
+    GetNotes,
+    SetNote,
 }
 
 impl ApiLink {
@@ -84,6 +89,9 @@ impl ApiLink {
 
             ApiLink::NewPlayer => HTTP,
             ApiLink::NewGame => HTTP,
+
+            ApiLink::GetNotes => HTTP,
+            ApiLink::SetNote => HTTP,
         }
     }
 
@@ -116,6 +124,9 @@ impl ApiLink {
             ApiLink::WSView => "/api/ws/view",
             ApiLink::SetView => "/api/view/set",
             ApiLink::GetView => "/api/view/get",
+
+            ApiLink::GetNotes => "/api/note/get",
+            ApiLink::SetNote => "/api/note/set",
         }
     }
 
@@ -287,6 +298,23 @@ pub async fn create_new_game() -> Result<Response> {
 
     reqwest::Client::new()
     .post(ApiLink::NewGame.abs_url())
+    .send()
+    .await
+}
+
+pub async fn get_notes() -> Result<HashMap<String, String>> {
+
+    reqwest::get(ApiLink::GetNotes.abs_url())
+    .await?
+    .json()
+    .await
+}
+
+pub async fn set_note(note: Note) -> Result<Response> {
+
+    reqwest::Client::new()
+    .post(ApiLink::SetNote.abs_url())
+    .json(&note)
     .send()
     .await
 }

@@ -1,4 +1,4 @@
-use crate::{link::Link, prelude::*};
+use crate::link::Link;
 use nq_logic::db_items::*;
 use yew::prelude::*;
 

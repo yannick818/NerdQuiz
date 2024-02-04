@@ -1,7 +1,6 @@
 use crate::{
     prelude::*,
     ws_handler::WsHandler,
-    link::Link,
     create_icon,
     pages::player_bar::*,
 };
@@ -49,7 +48,7 @@ impl Component for BuzzerComp {
     }
 
     fn view(&self, ctx: &Context<Self>) -> Html {
-
+        
         match &self.player {
             Some(player) => {
                 let timestamp_player = player.clone();
@@ -72,12 +71,12 @@ impl Component for BuzzerComp {
                 let player = player.clone();
                 let color = &player.color;
                 let delete_style = format!("display: flex; color: white; flex-direction: row; justify-content: space-around; background-color: {}", color);
-                let buzzer_style = format!("background-color: {}; width: 100%; height: 100vh;", color);
+                let buzzer_style = format!("background-color: {}; flex-grow: 1", color);
 
                 let onclick = ctx.link().callback(|_| Msg::DeleteTimestamp);
         
                 html! {
-                    <div>
+                    <div style="display: flex; flex-direction: column; height: 100vh">
                         <PlayerBar player={player} typ={Typ::Buzzer} />
                         //TODO delete feedback maybe with a message
                         <div style={delete_style}> 
