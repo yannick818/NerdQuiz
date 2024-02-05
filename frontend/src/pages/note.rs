@@ -32,6 +32,8 @@ impl Component for NoteComp {
     type Properties = Props;
 
     fn create(ctx: &Context<Self>) -> Self {
+        // info!("NoteComp create");
+
         ctx.link().send_message(Msg::GetSetup);
 
         let cb = ctx.link().callback(|_| Msg::GetSetup);
@@ -51,7 +53,7 @@ impl Component for NoteComp {
             let cb = ctx.link().callback(Msg::NewInput);
             Callback::from(move |event: InputEvent| {
                 if let Some(input) = event.target_dyn_into::<HtmlTextAreaElement>() {
-                    info!("Input: {:#?}", input.value());
+                    // info!("Input: {:#?}", input.value());
                     cb.emit(input.value());
                 } else {
                     error!("failed player note input");
@@ -117,9 +119,16 @@ impl Component for NoteComp {
                 match self.player {
                     Some(ref player) => {
                         let note = Note::new(player.clone() ,text);
+                        let cb = ctx.link().callback(|_| Msg::GetSetup);
                         spawn_local(async move {
                             match set_note(note).await {
-                                Ok(_) => (),
+                                Ok(response) => {
+                                    match response.status() {
+                                        StatusCode::OK => (),
+                                        StatusCode::FORBIDDEN => cb.emit(()),
+                                        code => error!("Note set failed: {code}"),
+                                    }
+                                }
                                 Err(err) => error!("Err Edit Note: {err}"),
                             }
                         });

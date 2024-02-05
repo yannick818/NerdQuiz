@@ -5,6 +5,7 @@ use serde::{Serialize, Deserialize};
 use crate::db_items::*;
 use super::{note::Note, timestamp::Timestamp};
 pub use reqwest::Error;
+pub use reqwest::StatusCode;
 
 type Result<T> = std::result::Result<T, Error>;
 
@@ -14,6 +15,8 @@ const URL: &str = "ymac.fritz.box:8080";
 // const URL: &str = "192.168.42.117:8080";
 // const URL: &str = "localhost:8080";
 // const URL: &str = "192.168.16.22:8080";
+
+//TODO catch Response errors? Status code not OK is considered a "good" response
 
 #[derive(Deserialize, Serialize, Debug)]
 pub struct GameSetup {
@@ -56,6 +59,8 @@ pub enum ApiLink {
 
     GetNotes,
     SetNote,
+    WSNote,
+    EnableNotes,
 }
 
 impl ApiLink {
@@ -92,6 +97,8 @@ impl ApiLink {
 
             ApiLink::GetNotes => HTTP,
             ApiLink::SetNote => HTTP,
+            ApiLink::WSNote => WS,
+            ApiLink::EnableNotes => HTTP,
         }
     }
 
@@ -127,6 +134,8 @@ impl ApiLink {
 
             ApiLink::GetNotes => "/api/note/get",
             ApiLink::SetNote => "/api/note/set",
+            ApiLink::WSNote => "/api/ws/note",
+            ApiLink::EnableNotes => "/api/note/enable",
         }
     }
 
@@ -315,6 +324,15 @@ pub async fn set_note(note: Note) -> Result<Response> {
     reqwest::Client::new()
     .post(ApiLink::SetNote.abs_url())
     .json(&note)
+    .send()
+    .await
+}
+
+pub async fn enable_notes(enable: bool) -> Result<Response> {
+
+    reqwest::Client::new()
+    .post(ApiLink::EnableNotes.abs_url())
+    .json(&enable)
     .send()
     .await
 }

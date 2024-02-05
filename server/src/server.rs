@@ -77,6 +77,8 @@ pub async fn start_server(db: Arc<Database>) -> Result<()> {
         .route(ApiLink::GetView.rel_url(), get(get_view))
         .route(ApiLink::GetNotes.rel_url(), get(get_notes))
         .route(ApiLink::SetNote.rel_url(), post(edit_note))
+        .route(ApiLink::WSNote.rel_url(), get(ws_handler_note))
+        .route(ApiLink::EnableNotes.rel_url(), post(set_enable))
         .fallback_service(get(|req: Request<Body>| async move {
             let res = ServeDir::new(DEFAULT_STATIC_DIR)
                 .oneshot(req)

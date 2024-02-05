@@ -23,10 +23,13 @@ pub struct AdminComp {
     game: Option<SavedGame>,
     scores: Vec<SavedScore>,
     timestamps: Vec<Timestamp>,
+    notes: HashMap<PlayerName, String>,
     #[allow(dead_code)]
     ws_score: WsHandler,
     #[allow(dead_code)]
     ws_timestamp: WsHandler,
+    #[allow(dead_code)]
+    ws_note: WsHandler,
     score_input: HashMap<PlayerName, HtmlInputElement>,
     note_input: Option<HtmlInputElement>,
     view: Option<View>,
@@ -49,6 +52,10 @@ pub enum Msg {
 
     SetView(View),
     GetView,
+
+    GetNotes,
+    SetNotes(HashMap<PlayerName, String>),
+    EnableNotes(bool),
 }
 
 impl Component for AdminComp {
@@ -59,14 +66,18 @@ impl Component for AdminComp {
         ctx.link().send_message(Msg::GetScores);
         ctx.link().send_message(Msg::GetTimestamps);
         ctx.link().send_message(Msg::GetView);
+        ctx.link().send_message(Msg::GetNotes);
         Self {
             game: None,
             scores: Vec::new(),
             timestamps: Vec::new(),
+            notes: HashMap::new(),
             ws_score: WsHandler::new(ApiLink::WSScore, 
                 ctx.link().callback(|_| Msg::GetScores)),
             ws_timestamp: WsHandler::new(ApiLink::WSTimestamp, 
                 ctx.link().callback(|_| Msg::GetTimestamps)),
+            ws_note: WsHandler::new(ApiLink::WSNote, 
+                ctx.link().callback(|_| Msg::GetNotes)),
             score_input: HashMap::new(),
             note_input: None,
             view: None,
@@ -111,7 +122,10 @@ impl Component for AdminComp {
                 let check_logo = self.view.as_ref().map(|view| view == &View::Logo).unwrap_or(false);
                 let check_off = self.view.as_ref().map(|view| view == &View::Off).unwrap_or(false);
                 let check_login = self.view.as_ref().map(|view| view == &View::Login).unwrap_or(false);
-                
+
+                let onclick_enable = ctx.link().callback(|_| Msg::EnableNotes(true));
+                let onclick_disable = ctx.link().callback(|_| Msg::EnableNotes(false));
+
                 // let container_style = "display: flex; flex-direction: column; align-items: center;";
                 let overview = html!{
                     <div class="container">
@@ -148,6 +162,22 @@ impl Component for AdminComp {
                             </div>
                             
                             { create_leaderboard(game, &self.scores) } 
+
+                            <div>
+                                <h2 class="title is-4">{"Note Enable"}</h2>
+                                <div class="control" style="background-color: white; padding: 5px">
+                                    <label class="radio">
+                                    <input type="radio" name="note" onclick={onclick_enable} />
+                                    {"Enabled"}
+                                    </label>
+                                    <br/> 
+                                    <label class="radio">
+                                    <input type="radio" name="note" onclick={onclick_disable} />
+                                    {"Disabled"}
+                                    </label>
+                                </div>
+                            </div>
+
                             <div>
                                 <div class="buttons are-medium is-centered">
                                     <button class="button is-bold has-text-weight-bold"
@@ -193,7 +223,24 @@ impl Component for AdminComp {
                                 </table>
                                 </div>
                         </div>
+
                         <div class="content">
+                            <div class="columns">
+                                {
+                                    game.players.iter().map(|player| {  
+
+                                        let note = self.notes.get(&player.name).cloned().unwrap_or("NO NOTE FOUND".to_string());
+
+                                        html!{
+                                            <div class="column">
+                                                <label class="title is-5">{&player.name}</label>
+                                                <textarea class="textarea" readonly={true} value={note}/>
+                                            </div>
+                                        }
+                                    }).collect::<Html>()
+                                }
+                            </div>
+
                             <div class="columns">
                                 {
                                     game.players.iter().map(|player| {  
@@ -219,6 +266,7 @@ impl Component for AdminComp {
                                     }).collect::<Html>()
                                 }
                             </div>
+
                             <div class="columns is-centered">
                                 <div class="column is-half">
                                     <input class="input" type="text" placeholder="Note" oninput={onnote} {onkeyup}/>
@@ -228,6 +276,7 @@ impl Component for AdminComp {
                                 </div>
                             </div>
                         </div>
+
                         <table class="table">
                             <thead>
                                 <tr>
@@ -424,6 +473,30 @@ impl Component for AdminComp {
                     }
                 });
                 false
+            }
+            Msg::GetNotes => {
+                let callback = ctx.link().callback(Msg::SetNotes);
+
+                spawn_local(async move {
+                    match get_notes().await {
+                        Ok(notes) => callback.emit(notes),
+                        Err(err) => error!("GetNotesError: {err}"),
+                    }
+                });
+                false
+            }
+            Msg::EnableNotes(enable) => {
+                spawn_local(async move {
+                    match enable_notes(enable).await {
+                        Ok(_) => (),
+                        Err(err) => error!("EnableNotesError: {err}"),
+                    }
+                });
+                false
+            }
+            Msg::SetNotes(notes) => {
+                self.notes = notes;
+                true
             }
         }
     }
