@@ -1,5 +1,5 @@
 use crate::{
-    element::background::add_background, pages::{buzzer_queue::BuzzerQueueComp, note_view::NotesComp, statistics::Statistics}, prelude::*, ws_handler::WsHandler, UserNote 
+    element::background::add_background, pages::{buzzer_queue::BuzzerQueueComp, note_view::NotesComp, statistics::Statistics}, prelude::*, ws_handler::WsHandler 
 };
 use nq_logic::logic::api_links::*;
 
@@ -27,6 +27,7 @@ impl FromStr for View {
             "Logo" => Ok(Self::Logo),
             "Off" => Ok(Self::Off),
             "Login" => Ok(Self::Login),
+            "Notes" => Ok(Self::Notes),
             _ => Err(format!("{} is not a View", s)),
         }
     }

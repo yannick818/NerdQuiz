@@ -3,19 +3,20 @@ use std::collections::HashMap;
 
 use tokio::sync::RwLock;
 use axum::{Json, response::IntoResponse, http::StatusCode};
-use nq_logic::logic::note::Note;
+use nq_logic::{db_items::SavedPlayer, logic::note::Note};
 use tracing::info;
 use crate::websocket::notify_note;
 use once_cell::sync::Lazy;
 
 
-static NOTES: Lazy<RwLock<HashMap<String, String>>> = Lazy::new(|| RwLock::new(HashMap::new()));
+static NOTES: Lazy<RwLock<HashMap<SavedPlayer, String>>> = Lazy::new(|| RwLock::new(HashMap::new()));
 static IS_ENABLED: Lazy<RwLock<bool>> = Lazy::new(|| RwLock::new(true));
 
 pub async fn get_notes() -> impl IntoResponse {
-    let notes = NOTES.read().await;
-
-    Json(notes.clone())
+    let notes = NOTES.read().await.clone();
+    // Transmitting the HashMap caused some key errors
+    let notes = notes.into_iter().collect::<Vec<_>>();
+    Json(notes)
 }
 
 pub async fn set_enable(Json(enable): Json<bool>) -> impl IntoResponse {
@@ -33,9 +34,10 @@ pub async fn edit_note(Json(note): Json<Note>) -> impl IntoResponse {
     }
 
     let mut notes = NOTES.write().await;
-    let name = &note.player.name; 
+    let player = note.player; 
+    let name = player.name.clone();
 
-    let old_note = notes.insert(name.clone(), note.note.clone());
+    let old_note = notes.insert(player, note.note);
 
     info!("{} old note: {:?}", name, old_note);
     //info!("{} new note: {:?}", name, note.note);

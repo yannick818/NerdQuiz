@@ -24,7 +24,7 @@ pub struct AdminComp {
     game: Option<SavedGame>,
     scores: Vec<SavedScore>,
     timestamps: Vec<Timestamp>,
-    notes: HashMap<PlayerName, String>,
+    notes: Vec<(SavedPlayer, String)>,
     #[allow(dead_code)]
     ws_score: WsHandler,
     #[allow(dead_code)]
@@ -55,7 +55,7 @@ pub enum Msg {
     GetView,
 
     GetNotes,
-    SetNotes(HashMap<PlayerName, String>),
+    SetNotes(Vec<(SavedPlayer, String)>),
     EnableNotes(bool),
 }
 
@@ -72,7 +72,7 @@ impl Component for AdminComp {
             game: None,
             scores: Vec::new(),
             timestamps: Vec::new(),
-            notes: HashMap::new(),
+            notes: Vec::new(),
             ws_score: WsHandler::new(ApiLink::WSScore, 
                 ctx.link().callback(|_| Msg::GetScores)),
             ws_timestamp: WsHandler::new(ApiLink::WSTimestamp, 
@@ -114,6 +114,7 @@ impl Component for AdminComp {
 
                 let onclick_stats = ctx.link().callback(|_| Msg::SetView(View::Statistics));
                 let onclick_queue = ctx.link().callback(|_| Msg::SetView(View::BuzzerQueue));
+                let onclick_note = ctx.link().callback(|_| Msg::SetView(View::Notes));
                 let onclick_logo = ctx.link().callback(|_| Msg::SetView(View::Logo));
                 let onclick_off = ctx.link().callback(|_| Msg::SetView(View::Off));
                 let onclick_login = ctx.link().callback(|_| Msg::SetView(View::Login));
@@ -158,6 +159,11 @@ impl Component for AdminComp {
                                     <label class="radio">
                                     <input type="radio" name="view" onclick={onclick_queue} checked={check_queue}/>
                                     {"Buzzer Queue"}
+                                    </label>
+                                    <br/> 
+                                    <label class="radio">
+                                    <input type="radio" name="view" onclick={onclick_note} checked={check_queue}/>
+                                    {"Notes"}
                                     </label>
                                 </div>
                             </div>
@@ -230,7 +236,7 @@ impl Component for AdminComp {
                                 {
                                     game.players.iter().map(|player| {  
 
-                                        let note = self.notes.get(&player.name).cloned().unwrap_or("NO NOTE FOUND".to_string());
+                                        let note = self.notes.iter().find_map(|(p, note)| if p == player {Some(note.clone())} else {None}).unwrap_or("NO NOTE FOUND".to_string());
 
                                         html!{
                                             <div class="column">

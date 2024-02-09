@@ -159,8 +159,8 @@ async fn get_setup(name: &str) -> Result<(SavedPlayer, String)> {
 
     let old_input = get_notes()
         .await?
-        .get(name)
-        .cloned()
+        .into_iter()
+        .find_map(|(p, note)| if p == player { Some(note) } else { None })
         .unwrap_or_default();
 
     Ok((player, old_input))

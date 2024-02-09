@@ -20,7 +20,7 @@ pub struct BuzzerQueueComp {
 
 pub enum Msg {
     Refresh(Vec<Timestamp>),
-    UpdateTable,
+    UpdateTimestamps,
 }
 
 impl Component for BuzzerQueueComp { 
@@ -28,8 +28,8 @@ impl Component for BuzzerQueueComp {
     type Properties = ();
 
     fn create(ctx: &Context<Self>) -> Self {
-        ctx.link().send_message(Msg::UpdateTable);
-        let ws_callback = ctx.link().callback(|_| Msg::UpdateTable);
+        ctx.link().send_message(Msg::UpdateTimestamps);
+        let ws_callback = ctx.link().callback(|_| Msg::UpdateTimestamps);
 
         Self {  
             timestamps: vec![], 
@@ -43,7 +43,7 @@ impl Component for BuzzerQueueComp {
                 self.timestamps = new_vec;
                 true
             }
-            Msg::UpdateTable => {
+            Msg::UpdateTimestamps => {
 
                 let callback = ctx.link().callback(|new_data| -> Self::Message { 
                     Self::Message::Refresh(new_data)

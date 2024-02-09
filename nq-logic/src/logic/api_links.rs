@@ -1,5 +1,3 @@
-use std::collections::HashMap;
-
 use reqwest::Response;
 use serde::{Serialize, Deserialize};
 use crate::db_items::*;
@@ -311,7 +309,7 @@ pub async fn create_new_game() -> Result<Response> {
     .await
 }
 
-pub async fn get_notes() -> Result<HashMap<String, String>> {
+pub async fn get_notes() -> Result<Vec<(SavedPlayer, String)>> {
 
     reqwest::get(ApiLink::GetNotes.abs_url())
     .await?
