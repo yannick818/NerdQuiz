@@ -11,7 +11,7 @@ pub struct Props {
     pub name: String,
 }
 
-pub struct NoteComp {
+pub struct UserNote {
     name: String,
     player: Option<SavedPlayer>,
     old_input: Option<String>,
@@ -27,7 +27,7 @@ pub enum Msg {
     DeleteOldInput,
 }
 
-impl Component for NoteComp {
+impl Component for UserNote {
     type Message = Msg;
     type Properties = Props;
 

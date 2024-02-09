@@ -18,6 +18,7 @@ use yew::{
 
 // TODO Key shortcuts 4 buzzer clear and points focus
 // TODO significant higlight if queue is not empty
+// TODO better Radio Button State
 
 pub struct AdminComp {
     game: Option<SavedGame>,

@@ -1,7 +1,5 @@
 use crate::{
-    prelude::*,
-    ws_handler::WsHandler,
-    pages::{statistics::Statistics, buzzer_queue::BuzzerQueueComp}, element::background::add_background
+    element::background::add_background, pages::{buzzer_queue::BuzzerQueueComp, note_view::NotesComp, statistics::Statistics}, prelude::*, ws_handler::WsHandler, UserNote 
 };
 use nq_logic::logic::api_links::*;
 
@@ -13,6 +11,7 @@ use yew::{prelude::*, platform::spawn_local};
 pub enum View {
     Statistics,
     BuzzerQueue,
+    Notes,
     Logo,
     Login,
     Off,
@@ -41,6 +40,7 @@ impl ToString for View {
             Self::Logo => "Logo".to_string(),
             Self::Off => "Off".to_string(),
             Self::Login => "Login".to_string(),
+            Self::Notes => "Notes".to_string(),
         }
     }
 }
@@ -78,6 +78,11 @@ impl Component for GuestComp {
             View::BuzzerQueue => {
                 html! {
                     <BuzzerQueueComp />
+                }
+            }
+            View::Notes => {
+                html! {
+                    <NotesComp />
                 }
             }
             View::Logo => {
