@@ -40,6 +40,11 @@ pub fn HomeComp() -> Html {
             hidden: true,
         },
         Selection {
+            path: Link::Notes,
+            name: "User Notes",
+            hidden: true,
+        },
+        Selection {
             path: Link::Statistics,
             name: "Statistics",
             hidden: true,

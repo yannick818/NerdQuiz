@@ -1,4 +1,5 @@
 use pages::game_setup::SetupComp;
+use pages::note_view::NotesComp;
 use yew::prelude::*;
 use yew_router::prelude::*;
 
@@ -20,6 +21,7 @@ fn switch(routes: Link) -> Html {
         }
         Link::PlayerForm => html! { <PlayerForm/> },
         Link::BuzzerQueue => html! { <BuzzerQueueComp/> },
+        Link::Notes => html! { <NotesComp/> },
         Link::AdminBoard => html! { <AdminComp/> },
         Link::Statistics => html! { <Statistics/> },
         Link::GuestView => html! { <GuestComp/> },

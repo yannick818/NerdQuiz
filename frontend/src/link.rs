@@ -15,6 +15,8 @@ pub enum Link {
     PlayerForm,
     #[at("/nerdquiz/timings")]
     BuzzerQueue,
+    #[at("/nerdquiz/notes")]
+    Notes,
     #[at("/nerdquiz/scoreboard")]
     AdminBoard,
     #[at("/nerdquiz/statistics")]
