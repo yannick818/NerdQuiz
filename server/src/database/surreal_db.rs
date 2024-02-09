@@ -161,6 +161,43 @@ impl Database {
         Ok(games)
     }
 
+    pub async fn get_active_game(&self) -> Option<SavedGame> {
+
+        match self.get_games().await {
+            Ok(games) => {
+
+                if games.is_empty() {
+                    error!("No Games");
+                    return None;
+                }
+
+                let games: Vec<SavedGame> = games.into_iter()
+                .filter(|game| game.active)
+                .collect();
+
+                if games.is_empty() {
+                    info!("No active game");
+                    return None;
+                }
+
+                if games.len() > 1 {
+                    error!("More than one active game {:#?}", games);
+                    return None;
+                }
+
+                let mut game = games.into_iter().next().unwrap();
+                game.players.sort();
+
+                Some(game)
+
+            },
+            Err(err) => {
+                error!("Get Game Error: {}",err);
+                None
+            }
+        }
+    }
+
     pub async fn set_active_game(&self, game: SavedGame) -> Result<()> {
 
         let id = thing(&game.id)?;

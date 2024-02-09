@@ -3,7 +3,7 @@ use std::collections::HashMap;
 
 use tokio::sync::RwLock;
 use axum::{Json, response::IntoResponse, http::StatusCode};
-use nq_logic::{db_items::SavedPlayer, logic::note::Note};
+use nq_logic::{db_items::{SavedGame, SavedPlayer}, logic::note::Note};
 use tracing::info;
 use crate::websocket::notify_note;
 use once_cell::sync::Lazy;
@@ -17,6 +17,15 @@ pub async fn get_notes() -> impl IntoResponse {
     // Transmitting the HashMap caused some key errors
     let notes = notes.into_iter().collect::<Vec<_>>();
     Json(notes)
+}
+
+pub async fn reset_notes(active_game: &SavedGame) {
+    let mut notes = NOTES.write().await;
+    notes.clear();
+
+    for player in &active_game.players {
+        notes.insert(player.clone(), "".to_string());
+    }
 }
 
 pub async fn set_enable(Json(enable): Json<bool>) -> impl IntoResponse {
