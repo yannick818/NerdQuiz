@@ -18,13 +18,13 @@ use yew::{
 
 // TODO Key shortcuts 4 buzzer clear and points focus
 // TODO significant higlight if queue is not empty
-// TODO better Radio Button State
 
 pub struct AdminComp {
     game: Option<SavedGame>,
     scores: Vec<SavedScore>,
     timestamps: Vec<Timestamp>,
     notes: Vec<(SavedPlayer, String)>,
+    notes_enable: Option<bool>,
     #[allow(dead_code)]
     ws_score: WsHandler,
     #[allow(dead_code)]
@@ -73,6 +73,7 @@ impl Component for AdminComp {
             scores: Vec::new(),
             timestamps: Vec::new(),
             notes: Vec::new(),
+            notes_enable: None,
             ws_score: WsHandler::new(ApiLink::WSScore, 
                 ctx.link().callback(|_| Msg::GetScores)),
             ws_timestamp: WsHandler::new(ApiLink::WSTimestamp, 
@@ -121,9 +122,13 @@ impl Component for AdminComp {
 
                 let check_stat = self.view.as_ref().map(|view| view == &View::Statistics).unwrap_or(false);
                 let check_queue = self.view.as_ref().map(|view| view == &View::BuzzerQueue).unwrap_or(false);
-                let check_logo = self.view.as_ref().map(|view| view == &View::Logo).unwrap_or(false);
+                let check_logo = self.view.as_ref().map(|view| view == &View::Logo).unwrap_or(true);
                 let check_off = self.view.as_ref().map(|view| view == &View::Off).unwrap_or(false);
                 let check_login = self.view.as_ref().map(|view| view == &View::Login).unwrap_or(false);
+                let check_view = self.view.as_ref().map(|view| view == &View::Notes).unwrap_or(false);
+
+                let check_note_on = self.notes_enable.unwrap_or(true);
+                let check_note_off = !check_note_on;
 
                 let onclick_enable = ctx.link().callback(|_| Msg::EnableNotes(true));
                 let onclick_disable = ctx.link().callback(|_| Msg::EnableNotes(false));
@@ -162,8 +167,8 @@ impl Component for AdminComp {
                                     </label>
                                     <br/> 
                                     <label class="radio">
-                                    <input type="radio" name="view" onclick={onclick_note} checked={check_queue}/>
-                                    {"Notes"}
+                                    <input type="radio" name="view" onclick={onclick_note} checked={check_view}/>
+                                    {"Notes (reveals notes to everyone)"}
                                     </label>
                                 </div>
                             </div>
@@ -174,12 +179,12 @@ impl Component for AdminComp {
                                 <h2 class="title is-4">{"Note Enable"}</h2>
                                 <div class="control" style="background-color: white; padding: 5px">
                                     <label class="radio">
-                                    <input type="radio" name="note" onclick={onclick_enable} />
+                                    <input type="radio" name="note" onclick={onclick_enable} checked={check_note_on}/>
                                     {"Enabled"}
                                     </label>
                                     <br/> 
                                     <label class="radio">
-                                    <input type="radio" name="note" onclick={onclick_disable} />
+                                    <input type="radio" name="note" onclick={onclick_disable} checked={check_note_off}/>
                                     {"Disabled"}
                                     </label>
                                 </div>
@@ -239,9 +244,9 @@ impl Component for AdminComp {
                                         let note = self.notes.iter().find_map(|(p, note)| if p == player {Some(note.clone())} else {None}).unwrap_or("NO NOTE FOUND".to_string());
 
                                         html!{
-                                            <div class="column">
-                                                <label class="title is-5">{&player.name}</label>
-                                                <textarea class="textarea" readonly={true} value={note}/>
+                                            <div class="column" style={"display: flex; flex-direction: column"}>
+                                                <label class="title is-5" style={"margin-bottom: 0"}>{&player.name}</label>
+                                                <textarea class="textarea" readonly={true} style={"flex-grow: 1"} value={note}/>
                                             </div>
                                         }
                                     }).collect::<Html>()
@@ -493,6 +498,7 @@ impl Component for AdminComp {
                 false
             }
             Msg::EnableNotes(enable) => {
+                self.notes_enable = Some(enable);
                 spawn_local(async move {
                     match enable_notes(enable).await {
                         Ok(_) => (),
