@@ -3,6 +3,7 @@ use yew_router::Routable;
 
 use crate::link::Link;
 use crate::element::background::*;
+use crate::pages::set_title;
 
 struct Selection {
     path: Link,
@@ -14,6 +15,8 @@ struct Selection {
 
 #[function_component]
 pub fn HomeComp() -> Html {
+
+    set_title("Nerdquiz");
 
     let links = [
         Selection {

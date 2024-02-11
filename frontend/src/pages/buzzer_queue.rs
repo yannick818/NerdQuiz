@@ -12,6 +12,8 @@ use yew::{
     platform::spawn_local
 };
 
+use super::set_title;
+
 pub struct BuzzerQueueComp {
     timestamps: Vec<Timestamp>,
     #[allow(dead_code)]
@@ -28,6 +30,8 @@ impl Component for BuzzerQueueComp {
     type Properties = ();
 
     fn create(ctx: &Context<Self>) -> Self {
+        set_title("Nerdquiz Buzzer Queue");
+
         ctx.link().send_message(Msg::UpdateTimestamps);
         let ws_callback = ctx.link().callback(|_| Msg::UpdateTimestamps);
 

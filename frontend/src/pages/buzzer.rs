@@ -14,6 +14,8 @@ use nq_logic::{
 use yew::{prelude::*, platform::spawn_local};
 use wasm_bindgen::prelude::*;
 
+use super::set_title;
+
 #[derive(Properties, PartialEq, Clone)]
 pub struct Props {
     pub name: String,
@@ -37,6 +39,8 @@ impl Component for BuzzerComp {
     type Properties = Props;
 
     fn create(ctx: &Context<Self>) -> Self {
+        set_title("Nerdquiz Buzzer");
+
         ctx.link().send_message(Msg::GetPlayer);
         let cb = ctx.link().callback(|_| Msg::GetPlayer);
 

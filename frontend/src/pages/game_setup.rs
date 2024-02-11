@@ -16,6 +16,8 @@ use yew::{
     platform::spawn_local
 };
 
+use super::set_title;
+
 //TODO audio and avatar preview
 
 pub struct SetupComp {
@@ -57,6 +59,8 @@ impl Component for SetupComp {
     type Properties = ();
 
     fn create(ctx: &Context<Self>) -> Self {
+        set_title("Nerdquiz Setup");
+
         ctx.link().send_message(Msg::Refresh);
         Self {
             players: Vec::new(),

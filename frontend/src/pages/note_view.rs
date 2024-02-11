@@ -10,6 +10,8 @@ use yew::{
     platform::spawn_local
 };
 
+use super::set_title;
+
 pub struct NotesComp {
     notes: Vec<(SavedPlayer, String)>,
     #[allow(dead_code)]
@@ -26,6 +28,8 @@ impl Component for NotesComp {
     type Properties = ();
 
     fn create(ctx: &Context<Self>) -> Self {
+        set_title("Nerdquiz Notes");
+
         ctx.link().send_message(Msg::UpdateNotes);
         let ws_callback = ctx.link().callback(|_| Msg::UpdateNotes);
 

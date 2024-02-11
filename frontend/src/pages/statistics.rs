@@ -5,6 +5,8 @@ use yew::{prelude::*, platform::spawn_local};
 use nq_logic::{logic::api_links::*, db_items::*};
 use charming::{component::*, element::*, series::{Line, Bar, Pie}, Chart, WasmRenderer, datatype::DataPointItem};
 
+use super::set_title;
+
 
 //TODO get size from div??? is this possible?
 const WIDTH: u32 = 900;
@@ -32,6 +34,9 @@ impl Component for Statistics {
     type Properties = ();
 
     fn create(ctx: &Context<Self>) -> Self {
+
+        set_title("Nerdquiz Statistics");
+        
         ctx.link().send_message(Msg::Refresh);
         Self {
             ws: WsHandler::new(ApiLink::WSScore, ctx.link().callback(|_| Msg::Refresh)),

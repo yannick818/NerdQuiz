@@ -6,6 +6,8 @@ use nq_logic::{
 use web_sys::HtmlTextAreaElement;
 use yew::{platform::spawn_local, prelude::*};
 
+use super::set_title;
+
 #[derive(Properties, PartialEq, Clone)]
 pub struct Props {
     pub name: String,
@@ -33,6 +35,7 @@ impl Component for UserNote {
 
     fn create(ctx: &Context<Self>) -> Self {
         // info!("NoteComp create");
+        set_title("Nerdquiz Note");
 
         ctx.link().send_message(Msg::GetSetup);
 

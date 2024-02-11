@@ -16,6 +16,8 @@ use yew::{
     platform::spawn_local
 };
 
+use super::set_title;
+
 // TODO Key shortcuts 4 buzzer clear and points focus
 // TODO significant higlight if queue is not empty
 
@@ -64,6 +66,8 @@ impl Component for AdminComp {
     type Properties = ();
 
     fn create(ctx: &Context<Self>) -> Self {
+        set_title("Nerdquiz Admin");
+
         ctx.link().send_message(Msg::GetScores);
         ctx.link().send_message(Msg::GetTimestamps);
         ctx.link().send_message(Msg::GetView);
