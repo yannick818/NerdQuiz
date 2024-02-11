@@ -21,9 +21,6 @@ pub enum Msg {
     UpdateNotes,
 }
 
-//TODO how to reveal answeres?
-//TODO font color black or white depending on background color
-
 impl Component for NotesComp { 
     type Message = Msg;
     type Properties = ();
@@ -76,11 +73,13 @@ impl Component for NotesComp {
 }
 
 fn note_view(player: &SavedPlayer, note: &str) -> Html {
-    let parent_style = format!("background-color: {}; color: white; flex-grow: 1", player.color);
-    let color_style = format!("font-size: 1.5rem; background-color: {}; color: white;", player.color);
+    let text_color = player.cal_font_color();
+    let parent_style = format!("background-color: {}; flex-grow: 1", player.color);
+    let color_style = format!("font-size: 1.5rem; background-color: {}; color: {};", player.color, text_color);
+    let title_style = format!("color: {}", text_color);
     html! {
         <div style={parent_style}>
-            <h2 class="title is-2" style={"color: white"}>
+            <h2 class="title is-2" style={title_style}>
                 {player.name.clone()}
             </h2>
             <pre style={color_style}>

@@ -37,23 +37,6 @@ macro_rules! create_icon {
         }
     };
 
-    // with link
-    ($icon:expr, $name:expr, $link:expr) => {
-        {
-            let link = $link;
-            html! {
-                <a href={link} style="color: white">
-                    <span class="icon-text" style="align-items: center">
-                        <span class="icon is-large">
-                            <img src={$icon}/>
-                        </span>
-                        <span style="font-size: x-large">{$name}</span>
-                    </span>
-                </a>
-            }
-        }
-    };
-
     // with onclick event
     ($icon:expr, $name:expr, None, $onclick:expr) => {
         {
@@ -65,6 +48,24 @@ macro_rules! create_icon {
                     </span>
                     <span style="font-size: x-large">{$name}</span>
                 </span>
+            }
+        }
+    };
+
+    // with link
+    ($icon:expr, $name:expr, $link:expr, $font_color:expr) => {
+        {
+            let link = $link;
+            let style = format!("color: {}", $font_color);
+            html! {
+                <a href={link} {style}>
+                    <span class="icon-text" style="align-items: center">
+                        <span class="icon is-large">
+                            <img src={$icon}/>
+                        </span>
+                        <span style="font-size: x-large">{$name}</span>
+                    </span>
+                </a>
             }
         }
     };
@@ -85,18 +86,19 @@ impl Component for PlayerBar {
     fn view(&self, _ctx: &Context<Self>) -> Html {
         let name = self.player.name.clone();
         let color = self.player.color.clone();
-        let style = format!("display: flex; color: white; flex-direction: row; justify-content: space-around; background-color: {}", color);
+        let font_color = self.player.cal_font_color();
+        let style = format!("display: flex; color: {}; flex-direction: row; justify-content: space-around; background-color: {}", font_color, color);
         let navi = match self.typ {
             Typ::Buzzer => {
                 let link = Link::Note { name: name.clone() }.route();
                 html! {
-                    {create_icon!("icons/pencil.svg", "Note", link)}
+                    {create_icon!("icons/pencil.svg", "Note", link, font_color)}
                 }
             }
             Typ::Note => {
                 let link = Link::Buzzer { name: name.clone() }.route();
                 html! {
-                    {create_icon!("icons/bell.svg", "Buzzer", link)}
+                    {create_icon!("icons/bell.svg", "Buzzer", link, font_color)}
                 }
             }
         };
@@ -104,7 +106,7 @@ impl Component for PlayerBar {
             <div>
                 <div style={style.clone()}>
                     {create_icon!("icons/person.svg", &name)}
-                    {create_icon!("icons/home.svg", "Home", Link::Nerdquiz.route())}
+                    {create_icon!("icons/home.svg", "Home", Link::Nerdquiz.route(), font_color)}
                 </div>
                 <div style={style}>
                     {navi}

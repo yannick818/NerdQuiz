@@ -70,7 +70,8 @@ impl Component for BuzzerComp {
 
                 let player = player.clone();
                 let color = &player.color;
-                let delete_style = format!("display: flex; color: white; flex-direction: row; justify-content: space-around; background-color: {}", color);
+                let font_color = player.cal_font_color();
+                let delete_style = format!("display: flex; color: {}; flex-direction: row; justify-content: space-around; background-color: {}", font_color, color);
                 let buzzer_style = format!("background-color: {}; flex-grow: 1", color);
 
                 let onclick = ctx.link().callback(|_| Msg::DeleteTimestamp);
