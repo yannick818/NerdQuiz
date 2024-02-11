@@ -15,7 +15,9 @@ static IS_ENABLED: Lazy<RwLock<bool>> = Lazy::new(|| RwLock::new(true));
 pub async fn get_notes() -> impl IntoResponse {
     let notes = NOTES.read().await.clone();
     // Transmitting the HashMap caused some key errors
-    let notes = notes.into_iter().collect::<Vec<_>>();
+    let mut notes = notes.into_iter().collect::<Vec<_>>();
+    notes.sort_by(|a, b| a.0.cmp(&b.0));
+    
     Json(notes)
 }
 
