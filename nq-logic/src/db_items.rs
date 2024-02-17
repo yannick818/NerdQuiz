@@ -35,6 +35,21 @@ impl NewPlayer {
     }
 }
 
+impl SavedPlayer {
+    pub fn cal_font_color(&self) -> String {
+        let hex = self.color.trim_start_matches('#');
+        let r = u8::from_str_radix(&hex[0..2], 16).unwrap();
+        let g = u8::from_str_radix(&hex[2..4], 16).unwrap();
+        let b = u8::from_str_radix(&hex[4..6], 16).unwrap();
+        let yiq = ((r as f32 * 299.0) + (g as f32 * 587.0) + (b as f32 * 114.0)) / 1000.0;
+        if yiq >= 128.0 {
+            "#4a4a4a".to_string()
+        } else {
+            "#ffffff".to_string()
+        }
+    }
+}
+
 impl<I: ToString> Player<I> {
     pub fn convert_id(self) -> SavedPlayer {
         Player {

@@ -1,8 +1,9 @@
 use reqwest::Response;
 use serde::{Serialize, Deserialize};
 use crate::db_items::*;
-use super::timestamp::Timestamp;
+use super::{note::Note, timestamp::Timestamp};
 pub use reqwest::Error;
+pub use reqwest::StatusCode;
 
 type Result<T> = std::result::Result<T, Error>;
 
@@ -12,6 +13,8 @@ const URL: &str = "ymac.fritz.box:8080";
 // const URL: &str = "192.168.42.117:8080";
 // const URL: &str = "localhost:8080";
 // const URL: &str = "192.168.16.22:8080";
+
+//TODO catch Response errors? Status code not OK is considered a "good" response
 
 #[derive(Deserialize, Serialize, Debug)]
 pub struct GameSetup {
@@ -51,6 +54,11 @@ pub enum ApiLink {
     WSView,
     SetView,
     GetView,
+
+    GetNotes,
+    SetNote,
+    WSNote,
+    EnableNotes,
 }
 
 impl ApiLink {
@@ -84,6 +92,11 @@ impl ApiLink {
 
             ApiLink::NewPlayer => HTTP,
             ApiLink::NewGame => HTTP,
+
+            ApiLink::GetNotes => HTTP,
+            ApiLink::SetNote => HTTP,
+            ApiLink::WSNote => WS,
+            ApiLink::EnableNotes => HTTP,
         }
     }
 
@@ -116,6 +129,11 @@ impl ApiLink {
             ApiLink::WSView => "/api/ws/view",
             ApiLink::SetView => "/api/view/set",
             ApiLink::GetView => "/api/view/get",
+
+            ApiLink::GetNotes => "/api/note/get",
+            ApiLink::SetNote => "/api/note/set",
+            ApiLink::WSNote => "/api/ws/note",
+            ApiLink::EnableNotes => "/api/note/enable",
         }
     }
 
@@ -287,6 +305,32 @@ pub async fn create_new_game() -> Result<Response> {
 
     reqwest::Client::new()
     .post(ApiLink::NewGame.abs_url())
+    .send()
+    .await
+}
+
+pub async fn get_notes() -> Result<Vec<(SavedPlayer, String)>> {
+
+    reqwest::get(ApiLink::GetNotes.abs_url())
+    .await?
+    .json()
+    .await
+}
+
+pub async fn set_note(note: Note) -> Result<Response> {
+
+    reqwest::Client::new()
+    .post(ApiLink::SetNote.abs_url())
+    .json(&note)
+    .send()
+    .await
+}
+
+pub async fn enable_notes(enable: bool) -> Result<Response> {
+
+    reqwest::Client::new()
+    .post(ApiLink::EnableNotes.abs_url())
+    .json(&enable)
     .send()
     .await
 }

@@ -1,7 +1,5 @@
 use crate::{
-    prelude::*,
-    ws_handler::WsHandler,
-    pages::{statistics::Statistics, buzzer_queue::BuzzerQueueComp}, element::background::add_background
+    element::background::add_background, pages::{buzzer_queue::BuzzerQueueComp, note_view::NotesComp, statistics::Statistics}, prelude::*, ws_handler::WsHandler 
 };
 use nq_logic::logic::api_links::*;
 
@@ -9,10 +7,13 @@ use std::str::FromStr;
 
 use yew::{prelude::*, platform::spawn_local};
 
+use super::set_title;
+
 #[derive(Clone, PartialEq, Eq)]
 pub enum View {
     Statistics,
     BuzzerQueue,
+    Notes,
     Logo,
     Login,
     Off,
@@ -28,6 +29,7 @@ impl FromStr for View {
             "Logo" => Ok(Self::Logo),
             "Off" => Ok(Self::Off),
             "Login" => Ok(Self::Login),
+            "Notes" => Ok(Self::Notes),
             _ => Err(format!("{} is not a View", s)),
         }
     }
@@ -41,6 +43,7 @@ impl ToString for View {
             Self::Logo => "Logo".to_string(),
             Self::Off => "Off".to_string(),
             Self::Login => "Login".to_string(),
+            Self::Notes => "Notes".to_string(),
         }
     }
 }
@@ -61,6 +64,8 @@ impl Component for GuestComp {
     type Properties = ();
 
     fn create(ctx: &Context<Self>) -> Self {
+        set_title("Nerdquiz Guest View");
+
         ctx.link().send_message(Msg::GetView);
         Self {
             ws_quest: WsHandler::new(ApiLink::WSView, ctx.link().callback(Msg::ShowView)),
@@ -80,7 +85,13 @@ impl Component for GuestComp {
                     <BuzzerQueueComp />
                 }
             }
+            View::Notes => {
+                html! {
+                    <NotesComp />
+                }
+            }
             View::Logo => {
+                set_title("Nerdquiz Logo");
                 let nothing = html! {
                     <div>
                     </div>
@@ -88,6 +99,7 @@ impl Component for GuestComp {
                 add_background(nothing, true)
             }
             View::Login => {
+                set_title("Nerdquiz QR-Codes");
                 let logins = html! {
                     <>
                     <div></div>
@@ -110,6 +122,7 @@ impl Component for GuestComp {
                 add_background(logins, true)
             }
             View::Off => {
+                set_title("Nerdquiz Off");
                 html! {
                     <div style={"height: 100vh; background-color: black;"}>
                     </div>

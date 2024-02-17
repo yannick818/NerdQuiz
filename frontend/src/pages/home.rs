@@ -3,6 +3,7 @@ use yew_router::Routable;
 
 use crate::link::Link;
 use crate::element::background::*;
+use crate::pages::set_title;
 
 struct Selection {
     path: Link,
@@ -10,10 +11,12 @@ struct Selection {
     hidden: bool,
 }
 
-//TODO change order of player chooser. first player, then tool
+// TODO Button Icons
 
 #[function_component]
 pub fn HomeComp() -> Html {
+
+    set_title("Nerdquiz");
 
     let links = [
         Selection {
@@ -39,6 +42,11 @@ pub fn HomeComp() -> Html {
         Selection {
             path: Link::BuzzerQueue,
             name: "Buzzer Queue",
+            hidden: true,
+        },
+        Selection {
+            path: Link::Notes,
+            name: "User Notes",
             hidden: true,
         },
         Selection {

@@ -3,6 +3,7 @@ mod server;
 mod websocket;
 mod database;
 mod prelude;
+mod notes;
 
 use crate::prelude::*;
 
@@ -25,6 +26,11 @@ async fn main() -> Result<()> {
     
     let path = "/Users/ysteiner/Documents/workspaces/nerdquiz/database/nq.db";
     let db = Arc::new(Database::new(path).await?);
+
+    // init notes
+    if let Some(active_game) = db.get_active_game().await {
+        notes::reset_notes(&active_game).await;
+    }
 
     start_server(db).await?;
 

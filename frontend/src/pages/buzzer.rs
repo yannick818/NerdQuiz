@@ -1,7 +1,8 @@
 use crate::{
     prelude::*,
     ws_handler::WsHandler,
-    link::Link,
+    create_icon,
+    pages::player_bar::*,
 };
 use nq_logic::{
     logic::{
@@ -13,7 +14,7 @@ use nq_logic::{
 use yew::{prelude::*, platform::spawn_local};
 use wasm_bindgen::prelude::*;
 
-//TODO bigger buttons
+use super::set_title;
 
 #[derive(Properties, PartialEq, Clone)]
 pub struct Props {
@@ -38,6 +39,8 @@ impl Component for BuzzerComp {
     type Properties = Props;
 
     fn create(ctx: &Context<Self>) -> Self {
+        set_title("Nerdquiz Buzzer");
+
         ctx.link().send_message(Msg::GetPlayer);
         let cb = ctx.link().callback(|_| Msg::GetPlayer);
 
@@ -49,61 +52,42 @@ impl Component for BuzzerComp {
     }
 
     fn view(&self, ctx: &Context<Self>) -> Html {
-
+        
         match &self.player {
             Some(player) => {
-                let player = player.clone();
-                let name = player.name.clone();
-                let color = player.color.clone();
+                let timestamp_player = player.clone();
                 let onmousedown = Callback::from(move |_| {
                     let timestamp = js_sys::Date::new_0();
                     let print_ts = timestamp.to_iso_string();
         
-                    let path = format!("audio/{}", player.sound);
+                    let path = format!("audio/{}", &timestamp_player.sound);
                     spawn_local(async move {
                         play_audio(&path);
                     });
         
-                    match send(timestamp, &player) {
+                    match send(timestamp, &timestamp_player) {
                         Ok(_) => info!("Send Timestamp: {print_ts:?}"),
                         Err(err) => error!("Send Timestamp: {err}"),
                     };
         
                 });
 
-        
-                let style = format!("background-color: {}; width: 100%; height: 100vh;", color);
+                let player = player.clone();
+                let color = &player.color;
+                let font_color = player.cal_font_color();
+                let delete_style = format!("display: flex; color: {}; flex-direction: row; justify-content: space-around; background-color: {}", font_color, color);
+                let buzzer_style = format!("background-color: {}; flex-grow: 1; border-radius: 15px", color);
 
-                let onclick = ctx.link().callback(|_| Msg::DeleteTimestamp);
+                let on_delete = ctx.link().callback(|_| Msg::DeleteTimestamp);
         
-                //TODO click animation of delete button? or a message
                 html! {
-                    <div>
-                        <div style="position: absolute; z-index: 1; width: 100%; margin-top: 0.5rem">
-                            <div style="display: flex; color: white; flex-direction: row; justify-content: space-around;">
-                                <span class="icon-text">
-                                    <span class="icon">
-                                        <img src="icons/person.svg"/>
-                                    </span>
-                                    <span>{name}</span>
-                                </span>
-                                <span class="icon-text" {onclick}>
-                                    <span class="icon">
-                                        <img src="icons/delete.svg"/>
-                                    </span>
-                                    <span>{"Delete"}</span>
-                                </span>
-                                <a href={Link::Nerdquiz.route()} style="color: white">
-                                    <span class="icon-text">
-                                        <span class="icon">
-                                            <img src="icons/home.svg"/>
-                                        </span>
-                                        <span>{"Home"}</span>
-                                    </span>
-                                </a>
-                            </div>
+                    <div style="display: flex; flex-direction: column; height: 100vh">
+                        <PlayerBar player={player} typ={Typ::Buzzer} />
+                        //TODO delete feedback maybe with a message
+                        <div style={delete_style}> 
+                            {create_icon!("icons/delete.svg", "Delete", None, on_delete)}
                         </div>
-                        <button {onmousedown} {style}></button>
+                        <button {onmousedown} style={buzzer_style}></button>
                     </div>
                 }
             }

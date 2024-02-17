@@ -14,6 +14,7 @@ type SocketList = Lazy<Mutex<Vec<WebSocket>>>;
 static TIMESTAMP_SOCKETS: SocketList = Lazy::new(|| Mutex::new(Vec::new()));
 static SCORE_SOCKETS: SocketList = Lazy::new(|| Mutex::new(Vec::new()));
 static VIEW_SOCKETS: SocketList = Lazy::new(|| Mutex::new(Vec::new()));
+static NOTE_SOCKETS: SocketList = Lazy::new(|| Mutex::new(Vec::new()));
 
 static LAST_VIEW: Lazy<Mutex<Option<String>>> = Lazy::new(|| Mutex::new(None));
 
@@ -33,7 +34,12 @@ pub async fn ws_handler_view(ws: WebSocketUpgrade) -> impl IntoResponse {
 
     let handle = |socket| handle_socket(&VIEW_SOCKETS, socket);
     ws.on_upgrade(handle)
+}
 
+pub async fn ws_handler_note(ws: WebSocketUpgrade) -> impl IntoResponse {
+
+    let handle = |socket| handle_socket(&NOTE_SOCKETS, socket);
+    ws.on_upgrade(handle)
 }
 
 /// Actual websocket statemachine (one will be spawned per connection)
@@ -56,6 +62,10 @@ pub async fn notify_view(message: String) -> impl IntoResponse {
     tokio::spawn(notify(&VIEW_SOCKETS, message));
 
     StatusCode::OK
+}
+
+pub fn notify_note(message: String) {
+    tokio::spawn(notify(&NOTE_SOCKETS, message));
 }
 
 pub async fn get_view() -> impl IntoResponse {
