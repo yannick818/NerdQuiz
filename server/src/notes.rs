@@ -28,6 +28,37 @@ pub async fn reset_notes(active_game: &SavedGame) {
     for player in &active_game.players {
         notes.insert(player.clone(), "".to_string());
     }
+//         notes.insert(player.clone(), "
+// 1 One punch man
+// 2 One piece
+// 3 Demon slayer
+// 4 Dragon ball
+// 5 Doraemon
+// 6 Rayman 1/2
+// 7 Mein Nachbar totoro
+// 8 Prinzessin mononoke
+// 9 Chihiros Reise ins Zauberland
+// 10 Pokemon
+// 11 Digimon
+// 12 Detective conan
+// 13 Highschool dxd
+// 14 death note
+// 15 perfect blue
+// 16 attack on titan
+// 17 berserk
+// 18 full Alchemist Brother Hood
+// 19 ghost in the Shell
+// 20 akira
+// 21 frieren
+// 22 shinchan
+// 24 Naruto
+// 25 boruto
+// 26 Robin Hood
+// 27 zoro
+// 28 millenium actress
+// 29 tokio godfathers
+// 30 paprika".to_string());
+//    }
 }
 
 pub async fn set_enable(Json(enable): Json<bool>) -> impl IntoResponse {

@@ -78,14 +78,14 @@ impl Component for BuzzerComp {
                 let delete_style = format!("display: flex; color: {}; flex-direction: row; justify-content: space-around; background-color: {}", font_color, color);
                 let buzzer_style = format!("background-color: {}; flex-grow: 1; border-radius: 15px", color);
 
-                let onclick = ctx.link().callback(|_| Msg::DeleteTimestamp);
+                let on_delete = ctx.link().callback(|_| Msg::DeleteTimestamp);
         
                 html! {
                     <div style="display: flex; flex-direction: column; height: 100vh">
                         <PlayerBar player={player} typ={Typ::Buzzer} />
                         //TODO delete feedback maybe with a message
                         <div style={delete_style}> 
-                            {create_icon!("icons/delete.svg", "Delete", None, onclick)}
+                            {create_icon!("icons/delete.svg", "Delete", None, on_delete)}
                         </div>
                         <button {onmousedown} style={buzzer_style}></button>
                     </div>

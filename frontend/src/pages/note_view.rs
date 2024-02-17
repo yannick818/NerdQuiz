@@ -12,6 +12,8 @@ use yew::{
 
 use super::set_title;
 
+//TODO use a pin to keep notes secret. And use a secret in the url.
+
 pub struct NotesComp {
     notes: Vec<(SavedPlayer, String)>,
     #[allow(dead_code)]
