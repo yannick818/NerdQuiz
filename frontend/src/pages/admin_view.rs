@@ -20,6 +20,7 @@ use super::set_title;
 
 // TODO Key shortcuts 4 buzzer clear and points focus
 // TODO significant higlight if queue is not empty
+// TODO Disable notes with only one click
 
 pub struct AdminComp {
     game: Option<SavedGame>,

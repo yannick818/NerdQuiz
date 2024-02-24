@@ -21,6 +21,8 @@ pub struct PlayerBar {
     typ: Typ,
 }
 
+//TODO notification for point change
+
 #[macro_export]
 macro_rules! create_icon {
     // no links
