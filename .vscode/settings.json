@@ -3,5 +3,8 @@
         "frontend/Cargo.toml",
         "server/Cargo.toml",
         "nq-logic/Cargo.toml"
+    ],
+    "cSpell.words": [
+        "Nerdquiz"
     ]
 }

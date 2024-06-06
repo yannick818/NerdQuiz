@@ -66,9 +66,7 @@ impl Component for UserNote {
 
         match &self.player {
             Some(player) => {
-                let color = player.color.clone();
-                let font_color = player.cal_font_color(); 
-                let style = format!("flex-grow: 1; max-height: none; background-color: {}; color: {};", color, font_color);
+                let style = "flex-grow: 1; max-height: none;";
                 let textarea = match &self.old_input {
                     Some(old_input) => {
                         ctx.link().send_message(Msg::DeleteOldInput);

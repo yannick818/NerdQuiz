@@ -19,6 +19,7 @@ use yew::{
 use super::set_title;
 
 //TODO audio and avatar preview
+//TODO connect audio and avatar with player
 
 pub struct SetupComp {
     players: Vec<SavedPlayer>,

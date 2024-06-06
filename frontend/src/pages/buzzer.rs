@@ -1,8 +1,5 @@
 use crate::{
-    prelude::*,
-    ws_handler::WsHandler,
-    create_icon,
-    pages::player_bar::*,
+    create_icon, pages::{play_audio, player_bar::*}, prelude::*, ws_handler::WsHandler
 };
 use nq_logic::{
     logic::{
@@ -155,24 +152,6 @@ fn send(date: js_sys::Date, player: &SavedPlayer) -> Result<()> {
     });
 
     Result::Ok(())
-}
-
-fn play_audio(sound: &str) {
-    let audio = web_sys::HtmlAudioElement::new_with_src(sound).unwrap();
-    let res = audio.play();
-    match res {
-        Ok(promise) => {
-            let on_fulfill = Closure::wrap(Box::new(move |result| {
-                // Log the result of the promise
-                info!("Audio OK: {result:?}");
-            }) as Box<dyn FnMut(JsValue)>);
-        
-            let _ = promise.then(&on_fulfill);
-            on_fulfill.forget();
-
-        },
-        Err(err) => error!("Audio Error: {err:?}"),
-    }
 }
 
 #[allow(dead_code)]

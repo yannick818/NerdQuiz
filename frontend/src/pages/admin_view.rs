@@ -16,7 +16,7 @@ use yew::{
     platform::spawn_local
 };
 
-use super::set_title;
+use super::{play_audio, set_title};
 
 // TODO Key shortcuts 4 buzzer clear and points focus
 // TODO significant higlight if queue is not empty
@@ -60,6 +60,9 @@ pub enum Msg {
     GetNotes,
     SetNotes(Vec<(SavedPlayer, String)>),
     EnableNotes(bool),
+
+    WrongAudio,
+    RightAudio
 }
 
 impl Component for AdminComp {
@@ -135,6 +138,9 @@ impl Component for AdminComp {
                 let check_note_on = self.notes_enable.unwrap_or(true);
                 let check_note_off = !check_note_on;
 
+                let wrong_audio = ctx.link().callback(|_| Msg::WrongAudio);
+                let right_audio = ctx.link().callback(|_| Msg::RightAudio);
+
                 let onclick_enable = ctx.link().callback(|_| Msg::EnableNotes(true));
                 let onclick_disable = ctx.link().callback(|_| Msg::EnableNotes(false));
 
@@ -142,9 +148,14 @@ impl Component for AdminComp {
                 let overview = html!{
                     <div class="container">
                         <h1 class="title is-1">{&game.name}</h1>
+                        
                         <div style={"width: 100%; display: flex; justify-content: space-between; flex-wrap: wrap; flex-direction: row"}>
+                            
+                            { create_leaderboard(game, &self.scores) } 
+
                             <div>
                                 <h2 class="title is-4">{"Guest View"}</h2>
+                                
                                 <div class="control" style="background-color: white; padding: 5px">
                                     <label class="radio">
                                     <input type="radio" name="view" onclick={onclick_off} checked={check_off}/>
@@ -178,8 +189,6 @@ impl Component for AdminComp {
                                 </div>
                             </div>
                             
-                            { create_leaderboard(game, &self.scores) } 
-
                             <div>
                                 <h2 class="title is-4">{"Note Enable"}</h2>
                                 <div class="control" style="background-color: white; padding: 5px">
@@ -194,8 +203,23 @@ impl Component for AdminComp {
                                     </label>
                                 </div>
                             </div>
+                            
+                            <div>
+                                <h2 class="title is-4">{"Answer Sounds"}</h2>
+                                <div class="buttons are-medium is-centered">
+                                    <button class="button is-bold has-text-weight-bold is-success"
+                                        onclick={right_audio}>
+                                        {"Right Answer"}
+                                    </button>
+                                    <button class="button is-bold has-text-weight-bold is-danger"
+                                        onclick={wrong_audio}>
+                                        {"Wrong Answer"}
+                                    </button>
+                                </div>
+                            </div>
 
                             <div>
+                                <h2 class="title is-4">{"Buzzer Timings"}</h2>
                                 <div class="buttons are-medium is-centered">
                                     <button class="button is-bold has-text-weight-bold"
                                         onclick={cb_clear_timestamps}>
@@ -413,7 +437,6 @@ impl Component for AdminComp {
                         false
                     }
                 }
-
             }
             Msg::DelScore(score ) => {
                 spawn_local(async move {
@@ -515,6 +538,18 @@ impl Component for AdminComp {
             Msg::SetNotes(notes) => {
                 self.notes = notes;
                 true
+            }
+            Msg::WrongAudio => {
+                spawn_local(async move {
+                    play_audio("audio/answer/wrong_answer.mp3");
+                });
+                false
+            }
+            Msg::RightAudio => {
+                spawn_local(async move {
+                    play_audio("audio/answer/right_answer.mp3");
+                });
+                false
             }
         }
     }

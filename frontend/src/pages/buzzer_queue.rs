@@ -76,18 +76,19 @@ impl Component for BuzzerQueueComp {
             },
             |ts| {
                 let player = &ts.player;
-                let style = format!("background-color: {}; color: white;", player.color);
+                let style = format!("display: flex; flex-direction: column; justify-content: space-between; background-color: {}; color: white;", player.color);
                 let img = format!("images/avatar/{}",player.avatar);
 
                 html! {
                     <div class="person active" {style}>
-                        <figure class="image" style="max-width: 35%;">
+                        <figure class="image" style="max-height: 80%">
                             <img src={img} alt={player.name.clone()}/>
                         </figure>
                     </div>
                 }
             });
 
+        //TODO improve player layout
         let mut rest = Option::None;
         if self.timestamps.len() > 1 {
             rest = Option::Some(self.timestamps[1..].iter().map(move |ts| {
