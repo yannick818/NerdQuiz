@@ -81,7 +81,7 @@ impl Component for NotesComp {
 fn note_view(player: &SavedPlayer, note: &str) -> Html {
     let text_color = player.cal_font_color();
     let parent_style = format!("background-color: {}; flex-grow: 1", player.color);
-    let color_style = format!("font-size: 1.5rem; background-color: {}; color: {};", player.color, text_color);
+    let color_style = format!("font-size: 2rem; background-color: {}; color: {};", player.color, text_color);
     let title_style = format!("color: {}", text_color);
     html! {
         <div style={parent_style}>

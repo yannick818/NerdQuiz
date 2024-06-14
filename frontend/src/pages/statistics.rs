@@ -1,16 +1,12 @@
 use std::collections::HashMap;
 
 use crate::{prelude::*, ws_handler::WsHandler, element::background::*};
+use web_sys::window;
 use yew::{prelude::*, platform::spawn_local};
 use nq_logic::{logic::api_links::*, db_items::*};
 use charming::{component::*, element::*, series::{Line, Bar, Pie}, Chart, WasmRenderer, datatype::DataPointItem};
 
 use super::set_title;
-
-
-//TODO get size from div??? is this possible?
-const WIDTH: u32 = 900;
-const HEIGHT: u32 = 600; 
 
 const TITLE_SIZE: f64 = 30.0;
 const FONT_SIZE: f64 = 22.0;
@@ -21,6 +17,8 @@ pub struct Statistics {
     ws: WsHandler,
     game: Option<SavedGame>,
     scores: Vec<SavedScore>,
+    height: u32,
+    width: u32,
 }
 
 pub enum Msg {
@@ -36,12 +34,18 @@ impl Component for Statistics {
     fn create(ctx: &Context<Self>) -> Self {
 
         set_title("Nerdquiz Statistics");
+
+        let window = window().expect("should have a Window");
+        let height = (window.inner_height().unwrap().as_f64().unwrap() * 0.85) as u32;
+        let width = (window.inner_width().unwrap().as_f64().unwrap() * 0.85) as u32;
         
         ctx.link().send_message(Msg::Refresh);
         Self {
             ws: WsHandler::new(ApiLink::WSScore, ctx.link().callback(|_| Msg::Refresh)),
             game: None,
             scores: Vec::new(),
+            height,
+            width
         }
     }
 
@@ -184,7 +188,7 @@ impl Statistics {
             )
         );
 
-        let renderer = WasmRenderer::new(600, 400);
+        let renderer = WasmRenderer::new(self.width, self.height);
         renderer.render("pie", &chart)?;   
 
         Ok(())
@@ -225,7 +229,7 @@ impl Statistics {
             )
         );
 
-        let renderer = WasmRenderer::new(WIDTH, HEIGHT);
+        let renderer = WasmRenderer::new(self.width, self.height);
         renderer.render("bar", &chart)?;
 
         Ok(())
@@ -259,7 +263,7 @@ impl Statistics {
             .data(rating_data.rating)
         );
 
-        let renderer = WasmRenderer::new(WIDTH, HEIGHT);
+        let renderer = WasmRenderer::new(self.width, self.height);
         renderer.render("rating", &chart)?;
 
         Ok(())
@@ -309,7 +313,7 @@ impl Statistics {
             )
         });
 
-        let renderer = WasmRenderer::new(WIDTH, HEIGHT);
+        let renderer = WasmRenderer::new(self.width, self.height);
         renderer.render("chart", &chart)?;
 
         Ok(())

@@ -7,6 +7,7 @@ use nq_logic::logic::{
     timestamp::Timestamp,
     api_links::{ApiLink, get_timestamps}
 };
+use web_sys::window;
 use yew::{
     prelude::*, 
     platform::spawn_local
@@ -17,7 +18,8 @@ use super::set_title;
 pub struct BuzzerQueueComp {
     timestamps: Vec<Timestamp>,
     #[allow(dead_code)]
-    ws: WsHandler
+    ws: WsHandler,
+    height: u32,
 }
 
 pub enum Msg {
@@ -35,9 +37,13 @@ impl Component for BuzzerQueueComp {
         ctx.link().send_message(Msg::UpdateTimestamps);
         let ws_callback = ctx.link().callback(|_| Msg::UpdateTimestamps);
 
+        let window = window().expect("should have a Window");
+        let height = (window.inner_height().unwrap().as_f64().unwrap() * 0.90) as u32;
+
         Self {  
             timestamps: vec![], 
-            ws: WsHandler::new(ApiLink::WSTimestamp, ws_callback)
+            ws: WsHandler::new(ApiLink::WSTimestamp, ws_callback),
+            height
         }
     }
 
@@ -78,11 +84,12 @@ impl Component for BuzzerQueueComp {
                 let player = &ts.player;
                 let style = format!("display: flex; flex-direction: column; justify-content: space-between; background-color: {}; color: white;", player.color);
                 let img = format!("images/avatar/{}",player.avatar);
+                let img_style = format!("max-height: {}px; width: auto", self.height);
 
                 html! {
                     <div class="person active" {style}>
-                        <figure class="image" style="max-height: 80%">
-                            <img src={img} alt={player.name.clone()}/>
+                        <figure class="image">
+                            <img src={img} alt={player.name.clone()} style={img_style}/>
                         </figure>
                     </div>
                 }
