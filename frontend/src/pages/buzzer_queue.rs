@@ -82,7 +82,7 @@ impl Component for BuzzerQueueComp {
             },
             |ts| {
                 let player = &ts.player;
-                let style = format!("display: flex; flex-direction: column; justify-content: space-between; background-color: {}; color: white;", player.color);
+                let style = format!("display: flex; flex-direction: column; justify-content: space-between; background-color: {}; color: {};", player.color, player.cal_font_color());
                 let img = format!("images/avatar/{}",player.avatar);
                 let img_style = format!("max-height: {}px; width: auto", self.height);
 
@@ -101,7 +101,7 @@ impl Component for BuzzerQueueComp {
             rest = Option::Some(self.timestamps[1..].iter().map(move |ts| {
                 
                 let player = &ts.player;
-                let style = format!("background-color: {}; color: white;", player.color);
+                let style = format!("background-color: {}; color: {};", player.color, player.cal_font_color());
 
                 html! {
                     <div class="person" {style}>{&player.name}</div>
