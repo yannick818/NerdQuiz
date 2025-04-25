@@ -31,3 +31,10 @@ What I want to learn or get in touch with:
 - Online features / docker
 - ABCD Buzzer
 - Consider native web frameworks like leptos
+
+## What I would change
+
+Recently I had a really good experience with HTMX.
+So I would remove Yew and add a template library to produce HTMX in the backend. In another project I used leptos for that.
+
+The main benefit would be the huge simplification of a _backend only_ application.
