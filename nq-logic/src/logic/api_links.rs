@@ -10,11 +10,11 @@ type Result<T> = std::result::Result<T, Error>;
 const HTTP: &str = "http://";
 const WS: &str = "ws://";
 // const URL: &str = "ymac.fritz.box:8080";
-// const URL: &str = "192.168.42.131:8080";
+const URL: &str = "192.168.42.88:8080";
 // const URL: &str = "localhost:8080";
 // const URL: &str = "192.168.16.22:8080";
 // const URL: &str = "192.168.0.150:8080"; // Dani
-const URL: &str = "192.168.10.38:8080"; // H1
+// const URL: &str = "192.168.10.38:8080"; // H1
 
 //TODO catch Response errors? Status code not OK is considered a "good" response
 
