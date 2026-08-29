@@ -95,7 +95,7 @@ impl Component for GuestComp {
             }
             View::Incognito => {
                 html! {
-                    <incognitoComp />
+                    <IncognitoComp />
                 }
             }
             View::Logo => {

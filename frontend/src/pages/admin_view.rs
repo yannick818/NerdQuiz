@@ -187,6 +187,45 @@ impl Component for AdminComp {
                 let onsave_admin_incognito = ctx.link().callback(|_| Msg::SaveAdminincognito);
                 let incognito_visible_cb = ctx.link().callback(|msg| msg);
 
+                // admin stays leftmost; players keep the fixed game order (same as Notes), shuffle only changes the displayed number
+                let incognito_columns: Html = {
+                    let render_entry = |author: &Option<SavedPlayer>, data: &IncognitoData| {
+                        let author_name = author.clone().map(|p| p.name).unwrap_or_else(|| "Admin".to_string());
+                        let onclick_toggle = {
+                            let author = author.clone();
+                            let visible = data.visible;
+                            let cb = incognito_visible_cb.clone();
+                            Callback::from(move |_| {
+                                cb.emit(Msg::ToggleVisible(author.clone(), !visible));
+                            })
+                        };
+
+                        html! {
+                            <div class="column" style={"display: flex; flex-direction: column"}>
+                                <label class="title is-5" style={"margin-bottom: 0"}>
+                                    {format!("{} #{}", author_name, data.number)}
+                                    <input type="checkbox" style="margin-left: 0.5rem" checked={data.visible} onclick={onclick_toggle}/>
+                                </label>
+                                <textarea class="textarea" readonly={true}
+                                    style={"flex-grow: 1; background-color: black; color: white;"}
+                                    value={data.text.clone()}/>
+                            </div>
+                        }
+                    };
+
+                    let admin_column = self.incognito_entries.iter()
+                        .find(|(author, _)| author.is_none())
+                        .map(|(author, data)| render_entry(author, data));
+
+                    let player_columns = game.players.iter().filter_map(|player| {
+                        self.incognito_entries.iter()
+                            .find(|(author, _)| author.as_ref() == Some(player))
+                            .map(|(author, data)| render_entry(author, data))
+                    });
+
+                    admin_column.into_iter().chain(player_columns).collect::<Html>()
+                };
+
                 // let container_style = "display: flex; flex-direction: column; align-items: center;";
                 let overview = html!{
                     <div class="container">
@@ -227,12 +266,12 @@ impl Component for AdminComp {
                                     <br/> 
                                     <label class="radio">
                                     <input type="radio" name="view" onclick={onclick_note} checked={check_view}/>
-                                    {"Notes (reveals notes to everyone)"}
+                                    {"Notes"}
                                     </label>
                                     <br/> 
                                     <label class="radio">
                                     <input type="radio" name="view" onclick={onclick_incognito_view} checked={check_incognito_view}/>
-                                    {"incognito (reveals incognito texts to everyone)"}
+                                    {"Incognito"}
                                     </label>
                                 </div>
                             </div>
@@ -314,85 +353,6 @@ impl Component for AdminComp {
                         </div>
 
                         <div class="content">
-                            <h2 class="title is-4">{"incognito Texts"}</h2>
-                            <div class="buttons are-medium is-centered">
-                                <button class="button is-bold has-text-weight-bold"
-                                    onclick={shuffle_incognito}>
-                                    {"Shuffle Numbers"}
-                                </button>
-                                <button class="button is-bold has-text-weight-bold"
-                                    onclick={clear_all_texts}>
-                                    {"Clear All Texts"}
-                                </button>
-                            </div>
-                            <table class="table">
-                                <thead>
-                                    <tr>
-                                        <th>{"Visible"}</th>
-                                        <th>{"#"}</th>
-                                        <th>{"Author"}</th>
-                                        <th>{"Text"}</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {
-                                        self.incognito_entries.iter().map(|(author, data)| {
-                                            let author_name = author.clone().map(|p| p.name).unwrap_or_else(|| "Admin (decoy)".to_string());
-                                            let onclick_toggle = {
-                                                let author = author.clone();
-                                                let visible = data.visible;
-                                                let cb = incognito_visible_cb.clone();
-                                                Callback::from(move |_| {
-                                                    cb.emit(Msg::ToggleVisible(author.clone(), !visible));
-                                                })
-                                            };
-
-                                            html! {
-                                                <tr>
-                                                    <td style="text-align: center">
-                                                        <input type="checkbox" checked={data.visible} onclick={onclick_toggle}/>
-                                                    </td>
-                                                    <td>{format!("#{}", data.number)}</td>
-                                                    <td>{author_name}</td>
-                                                    <td>
-                                                        <pre style="background-color: black; color: white; margin: 0">{&data.text}</pre>
-                                                    </td>
-                                                </tr>
-                                            }
-                                        }).collect::<Html>()
-                                    }
-                                </tbody>
-                            </table>
-                            <div class="columns is-centered">
-                                <div class="column is-half">
-                                    <input class="input" type="text" placeholder="Admin incognito Text"
-                                        oninput={on_admin_incognito_input} onkeyup={onkeyup_admin_incognito}/>
-                                </div>
-                                <div class="column is-narrow">
-                                    <button class="button" onclick={onsave_admin_incognito}>{"Save"}</button>
-                                </div>
-                            </div>
-
-                            <h3 class="title is-5">{"Guest Preview"}</h3>
-                            <div style="height: 40vh; overflow-y: auto; border: 1px solid #dbdbdb; display: flex; flex-direction: row; flex-wrap: wrap">
-                                {
-                                    self.incognito_entries.iter()
-                                        .filter(|(_, data)| data.visible)
-                                        .map(|(_, data)| html! {
-                                            <div style="background-color: black; flex-grow: 1">
-                                                <h2 class="title is-4" style="color: white">
-                                                    {format!("#{}", data.number)}
-                                                </h2>
-                                                <pre style="font-size: 1.5rem; background-color: black; color: white;">
-                                                    {&data.text}
-                                                </pre>
-                                            </div>
-                                        }).collect::<Html>()
-                                }
-                            </div>
-                        </div>
-
-                        <div class="content">
                             <div class="columns">
                                 {
                                     game.players.iter().map(|player| {  
@@ -408,7 +368,34 @@ impl Component for AdminComp {
                                     }).collect::<Html>()
                                 }
                             </div>
+                        </div>
 
+                        <div class="content">
+                            <div class="buttons are-medium is-centered" style="display: flex; flex-direction: row">
+                                <button class="button is-bold has-text-weight-bold"
+                                    onclick={shuffle_incognito}>
+                                    {"Shuffle Numbers"}
+                                </button>
+                                <button class="button is-bold has-text-weight-bold"
+                                    onclick={clear_all_texts}>
+                                    {"Clear All Texts"}
+                                </button>
+                            </div>
+                            <div class="columns">
+                                {incognito_columns}
+                            </div>
+                            <div class="columns is-centered">
+                                <div class="column is-half">
+                                    <input class="input" type="text" placeholder="Admin incognito Text"
+                                        oninput={on_admin_incognito_input} onkeyup={onkeyup_admin_incognito}/>
+                                </div>
+                                <div class="column is-narrow">
+                                    <button class="button" onclick={onsave_admin_incognito}>{"Save"}</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="content">
                             <div class="columns">
                                 {
                                     game.players.iter().map(|player| {  
