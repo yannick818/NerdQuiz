@@ -376,6 +376,7 @@ impl Component for AdminComp {
                                     onclick={shuffle_incognito}>
                                     {"Shuffle Numbers"}
                                 </button>
+                                // TODO this does not refresh players view...
                                 <button class="button is-bold has-text-weight-bold"
                                     onclick={clear_all_texts}>
                                     {"Clear All Texts"}
