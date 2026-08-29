@@ -107,13 +107,13 @@ impl Component for GuestComp {
                         <div>
                             <h1 class="title is-1">{"Wifi"}</h1>
                             <figure class="image" style="width: 512px">
-                                <img src="/images/QR_Wifi.png" alt="WifiQR"/>
+                                <img src="/images/QR_WifiH1.png" alt="WifiQR"/>
                             </figure>
                         </div>
                         <div>
                             <h1 class="title is-1">{"Nerdquiz App"}</h1>
                             <figure class="image" style="width: 512px">
-                                <img src="/images/QR_App.png" alt="NQAppQR"/>
+                                <img src="/images/QR_AppH1.png" alt="NQAppQR"/>
                             </figure>
                         </div>
                     </div>
