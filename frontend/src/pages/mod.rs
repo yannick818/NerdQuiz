@@ -7,10 +7,12 @@ pub mod game_setup;
 pub mod guest_view;
 pub mod home;
 pub mod note_view;
+pub mod inkognito_view;
 pub mod player_bar;
 pub mod player_form;
 pub mod statistics;
 pub mod user_note;
+pub mod user_inkognito;
 
 use crate::prelude::*;
 

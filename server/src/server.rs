@@ -22,6 +22,7 @@ use crate::database::surreal_db::*;
 use crate::prelude::*;
 use crate::websocket::*;
 use crate::notes::*;
+use crate::inkognito::*;
 
 const DEFAULT_STATIC_DIR: &str = "dist";
 
@@ -79,6 +80,14 @@ pub async fn start_server(db: Arc<Database>) -> Result<()> {
         .route(ApiLink::SetNote.rel_url(), post(edit_note))
         .route(ApiLink::WSNote.rel_url(), get(ws_handler_note))
         .route(ApiLink::EnableNotes.rel_url(), post(set_enable))
+        .route(ApiLink::GetInkognito.rel_url(), get(get_inkognito))
+        .route(ApiLink::GetInkognitoGuest.rel_url(), get(get_inkognito_guest))
+        .route(ApiLink::SetInkognito.rel_url(), post(edit_inkognito))
+        .route(ApiLink::SetAdminInkognito.rel_url(), post(edit_admin_inkognito))
+        .route(ApiLink::SetInkognitoVisible.rel_url(), post(set_visible))
+        .route(ApiLink::ShuffleInkognito.rel_url(), post(shuffle))
+        .route(ApiLink::WSInkognito.rel_url(), get(ws_handler_inkognito))
+        .route(ApiLink::ClearTexts.rel_url(), post(clear_all_texts))
         .fallback_service(get(|req: Request<Body>| async move {
             let res = ServeDir::new(DEFAULT_STATIC_DIR)
                 .oneshot(req)
@@ -126,5 +135,11 @@ pub async fn start_server(db: Arc<Database>) -> Result<()> {
 
 async fn frontend_log(log: String) -> impl IntoResponse {
     error!("Frontend Error: {}", log);
+    StatusCode::OK
+}
+
+async fn clear_all_texts() -> impl IntoResponse {
+    crate::notes::clear_all().await;
+    crate::inkognito::clear_all().await;
     StatusCode::OK
 }

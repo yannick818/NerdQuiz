@@ -1,7 +1,7 @@
 use reqwest::Response;
 use serde::{Serialize, Deserialize};
 use crate::db_items::*;
-use super::{note::Note, timestamp::Timestamp};
+use super::{note::Note, timestamp::Timestamp, inkognito::{Inkognito, InkognitoData, GuestInkognito, VisibilityUpdate}};
 pub use reqwest::Error;
 pub use reqwest::StatusCode;
 
@@ -61,6 +61,16 @@ pub enum ApiLink {
     SetNote,
     WSNote,
     EnableNotes,
+
+    GetInkognito,
+    GetInkognitoGuest,
+    SetInkognito,
+    SetAdminInkognito,
+    SetInkognitoVisible,
+    ShuffleInkognito,
+    WSInkognito,
+
+    ClearTexts,
 }
 
 impl ApiLink {
@@ -99,6 +109,16 @@ impl ApiLink {
             ApiLink::SetNote => HTTP,
             ApiLink::WSNote => WS,
             ApiLink::EnableNotes => HTTP,
+
+            ApiLink::GetInkognito => HTTP,
+            ApiLink::GetInkognitoGuest => HTTP,
+            ApiLink::SetInkognito => HTTP,
+            ApiLink::SetAdminInkognito => HTTP,
+            ApiLink::SetInkognitoVisible => HTTP,
+            ApiLink::ShuffleInkognito => HTTP,
+            ApiLink::WSInkognito => WS,
+
+            ApiLink::ClearTexts => HTTP,
         }
     }
 
@@ -136,6 +156,16 @@ impl ApiLink {
             ApiLink::SetNote => "/api/note/set",
             ApiLink::WSNote => "/api/ws/note",
             ApiLink::EnableNotes => "/api/note/enable",
+
+            ApiLink::GetInkognito => "/api/inkognito/get",
+            ApiLink::GetInkognitoGuest => "/api/inkognito/get-guest",
+            ApiLink::SetInkognito => "/api/inkognito/set",
+            ApiLink::SetAdminInkognito => "/api/inkognito/set-admin",
+            ApiLink::SetInkognitoVisible => "/api/inkognito/visible",
+            ApiLink::ShuffleInkognito => "/api/inkognito/shuffle",
+            ApiLink::WSInkognito => "/api/ws/inkognito",
+
+            ApiLink::ClearTexts => "/api/text/clear-all",
         }
     }
 
@@ -333,6 +363,65 @@ pub async fn enable_notes(enable: bool) -> Result<Response> {
     reqwest::Client::new()
     .post(ApiLink::EnableNotes.abs_url())
     .json(&enable)
+    .send()
+    .await
+}
+
+pub async fn get_inkognito() -> Result<Vec<(Option<SavedPlayer>, InkognitoData)>> {
+
+    reqwest::get(ApiLink::GetInkognito.abs_url())
+    .await?
+    .json()
+    .await
+}
+
+pub async fn get_inkognito_guest() -> Result<Vec<GuestInkognito>> {
+
+    reqwest::get(ApiLink::GetInkognitoGuest.abs_url())
+    .await?
+    .json()
+    .await
+}
+
+pub async fn set_inkognito(inkognito: Inkognito) -> Result<Response> {
+
+    reqwest::Client::new()
+    .post(ApiLink::SetInkognito.abs_url())
+    .json(&inkognito)
+    .send()
+    .await
+}
+
+pub async fn set_admin_inkognito(text: String) -> Result<Response> {
+
+    reqwest::Client::new()
+    .post(ApiLink::SetAdminInkognito.abs_url())
+    .body(text)
+    .send()
+    .await
+}
+
+pub async fn set_inkognito_visible(update: VisibilityUpdate) -> Result<Response> {
+
+    reqwest::Client::new()
+    .post(ApiLink::SetInkognitoVisible.abs_url())
+    .json(&update)
+    .send()
+    .await
+}
+
+pub async fn shuffle_inkognito() -> Result<Response> {
+
+    reqwest::Client::new()
+    .post(ApiLink::ShuffleInkognito.abs_url())
+    .send()
+    .await
+}
+
+pub async fn clear_all_texts() -> Result<Response> {
+
+    reqwest::Client::new()
+    .post(ApiLink::ClearTexts.abs_url())
     .send()
     .await
 }

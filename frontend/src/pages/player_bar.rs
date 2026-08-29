@@ -8,6 +8,7 @@ pub enum Msg {}
 pub enum Typ {
     Buzzer,
     Note,
+    Inkognito,
 }
 
 #[derive(Properties, PartialEq, Clone)]
@@ -98,6 +99,12 @@ impl Component for PlayerBar {
                 }
             }
             Typ::Note => {
+                let link = Link::Inkognito { name: name.clone() }.route();
+                html! {
+                    {create_icon!("icons/pencil.svg", "Inkognito", link, font_color)}
+                }
+            }
+            Typ::Inkognito => {
                 let link = Link::Buzzer { name: name.clone() }.route();
                 html! {
                     {create_icon!("icons/bell.svg", "Buzzer", link, font_color)}
