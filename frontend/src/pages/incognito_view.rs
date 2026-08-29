@@ -21,7 +21,7 @@ impl Component for IncognitoComp {
     type Properties = ();
 
     fn create(ctx: &Context<Self>) -> Self {
-        set_title("Nerdquiz incognito");
+        set_title("Nerdquiz Incognito");
         ctx.link().send_message(Msg::UpdateEntries);
         let ws_callback = ctx.link().callback(|_| Msg::UpdateEntries);
 
@@ -63,7 +63,7 @@ impl Component for IncognitoComp {
 
 // anonymized: only the shuffled number is shown, never a player name/color
 fn entry_view(entry: &GuestIncognito) -> Html {
-    let parent_style = "background-color: black; flex-grow: 1";
+    let parent_style = "background-color: black; flex-grow: 1; border: 2px solid white; box-sizing: border-box;";
     let text_style = "font-size: 2rem; background-color: black; color: white;";
 
     html! {

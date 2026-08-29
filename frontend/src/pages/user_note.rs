@@ -34,8 +34,6 @@ impl Component for UserNote {
     type Properties = Props;
 
     fn create(ctx: &Context<Self>) -> Self {
-        set_title("Nerdquiz Note");
-
         ctx.link().send_message(Msg::GetSetup);
 
         let cb = ctx.link().callback(|_| Msg::GetSetup);
@@ -49,8 +47,6 @@ impl Component for UserNote {
     }
 
     fn view(&self, ctx: &Context<Self>) -> Html {
-        // info!("NoteComp view");
-
         let oninput = {
             let cb = ctx.link().callback(Msg::NewInput);
             Callback::from(move |event: InputEvent| {
@@ -65,6 +61,8 @@ impl Component for UserNote {
 
         match &self.player {
             Some(player) => {
+                set_title(&format!("{}'s Note", self.name));
+
                 let style = "flex-grow: 1; max-height: none;";
                 let textarea = match &self.old_input {
                     Some(old_input) => {
@@ -95,8 +93,6 @@ impl Component for UserNote {
     }
 
     fn update(&mut self, ctx: &Context<Self>, msg: Self::Message) -> bool {
-        // info!("NoteComp update {:#?}", msg);
-        
         match msg {
             Msg::Refresh(player, old_input) => {
                 self.player = Some(player);

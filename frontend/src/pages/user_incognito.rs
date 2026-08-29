@@ -34,8 +34,6 @@ impl Component for UserIncognito {
     type Properties = Props;
 
     fn create(ctx: &Context<Self>) -> Self {
-        set_title("Nerdquiz Incognito");
-
         ctx.link().send_message(Msg::GetSetup);
 
         let cb = ctx.link().callback(|_| Msg::GetSetup);
@@ -62,6 +60,8 @@ impl Component for UserIncognito {
 
         match &self.player {
             Some(player) => {
+                set_title(&format!("{}'s Incognito", self.name));
+
                 let style = "flex-grow: 1; max-height: none; background-color: black; color: white;";
                 let textarea = match &self.old_input {
                     Some(old_input) => {

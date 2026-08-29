@@ -15,9 +15,9 @@ pub async fn reset_incognito(active_game: &SavedGame) {
     entries.clear();
 
     for (number, player) in active_game.players.iter().enumerate() {
-        entries.insert(Some(player.clone()), IncognitoData { text: "".to_string(), visible: false, number });
+        entries.insert(Some(player.clone()), IncognitoData { text: "".to_string(), visible: true, number });
     }
-    entries.insert(None, IncognitoData { text: "".to_string(), visible: false, number: active_game.players.len() });
+    entries.insert(None, IncognitoData { text: "".to_string(), visible: true, number: active_game.players.len() });
 }
 
 pub async fn get_incognito() -> impl IntoResponse {
@@ -108,7 +108,7 @@ pub async fn clear_all() {
     let mut entries = ENTRIES.write().await;
     for data in entries.values_mut() {
         data.text = "".to_string();
-        data.visible = false;
+        data.visible = true;
     }
 
     notify_incognito("incognito texts cleared".to_string());
