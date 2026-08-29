@@ -1,5 +1,5 @@
 use crate::{
-    element::background::add_background, pages::{buzzer_queue::BuzzerQueueComp, note_view::NotesComp, inkognito_view::InkognitoComp, statistics::Statistics}, prelude::*, ws_handler::WsHandler 
+    element::background::add_background, pages::{buzzer_queue::BuzzerQueueComp, note_view::NotesComp, incognito_view::IncognitoComp, statistics::Statistics}, prelude::*, ws_handler::WsHandler 
 };
 use nq_logic::logic::api_links::*;
 
@@ -14,7 +14,7 @@ pub enum View {
     Statistics,
     BuzzerQueue,
     Notes,
-    Inkognito,
+    Incognito,
     Logo,
     Login,
     Off,
@@ -31,7 +31,7 @@ impl FromStr for View {
             "Off" => Ok(Self::Off),
             "Login" => Ok(Self::Login),
             "Notes" => Ok(Self::Notes),
-            "Inkognito" => Ok(Self::Inkognito),
+            "Incognito" => Ok(Self::Incognito),
             _ => Err(format!("{} is not a View", s)),
         }
     }
@@ -46,7 +46,7 @@ impl ToString for View {
             Self::Off => "Off".to_string(),
             Self::Login => "Login".to_string(),
             Self::Notes => "Notes".to_string(),
-            Self::Inkognito => "Inkognito".to_string(),
+            Self::Incognito => "Incognito".to_string(),
         }
     }
 }
@@ -93,9 +93,9 @@ impl Component for GuestComp {
                     <NotesComp />
                 }
             }
-            View::Inkognito => {
+            View::Incognito => {
                 html! {
-                    <InkognitoComp />
+                    <incognitoComp />
                 }
             }
             View::Logo => {

@@ -22,7 +22,7 @@ use crate::database::surreal_db::*;
 use crate::prelude::*;
 use crate::websocket::*;
 use crate::notes::*;
-use crate::inkognito::*;
+use crate::incognito::*;
 
 const DEFAULT_STATIC_DIR: &str = "dist";
 
@@ -80,13 +80,13 @@ pub async fn start_server(db: Arc<Database>) -> Result<()> {
         .route(ApiLink::SetNote.rel_url(), post(edit_note))
         .route(ApiLink::WSNote.rel_url(), get(ws_handler_note))
         .route(ApiLink::EnableNotes.rel_url(), post(set_enable))
-        .route(ApiLink::GetInkognito.rel_url(), get(get_inkognito))
-        .route(ApiLink::GetInkognitoGuest.rel_url(), get(get_inkognito_guest))
-        .route(ApiLink::SetInkognito.rel_url(), post(edit_inkognito))
-        .route(ApiLink::SetAdminInkognito.rel_url(), post(edit_admin_inkognito))
-        .route(ApiLink::SetInkognitoVisible.rel_url(), post(set_visible))
-        .route(ApiLink::ShuffleInkognito.rel_url(), post(shuffle))
-        .route(ApiLink::WSInkognito.rel_url(), get(ws_handler_inkognito))
+        .route(ApiLink::GetIncognito.rel_url(), get(get_incognito))
+        .route(ApiLink::GetIncognitoGuest.rel_url(), get(get_incognito_guest))
+        .route(ApiLink::SetIncognito.rel_url(), post(edit_incognito))
+        .route(ApiLink::SetAdminIncognito.rel_url(), post(edit_admin_incognito))
+        .route(ApiLink::SetIncognitoVisible.rel_url(), post(set_visible))
+        .route(ApiLink::ShuffleIncognito.rel_url(), post(shuffle))
+        .route(ApiLink::WSIncognito.rel_url(), get(ws_handler_incognito))
         .route(ApiLink::ClearTexts.rel_url(), post(clear_all_texts))
         .fallback_service(get(|req: Request<Body>| async move {
             let res = ServeDir::new(DEFAULT_STATIC_DIR)
@@ -140,6 +140,6 @@ async fn frontend_log(log: String) -> impl IntoResponse {
 
 async fn clear_all_texts() -> impl IntoResponse {
     crate::notes::clear_all().await;
-    crate::inkognito::clear_all().await;
+    crate::incognito::clear_all().await;
     StatusCode::OK
 }

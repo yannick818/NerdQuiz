@@ -15,7 +15,7 @@ static TIMESTAMP_SOCKETS: SocketList = Lazy::new(|| Mutex::new(Vec::new()));
 static SCORE_SOCKETS: SocketList = Lazy::new(|| Mutex::new(Vec::new()));
 static VIEW_SOCKETS: SocketList = Lazy::new(|| Mutex::new(Vec::new()));
 static NOTE_SOCKETS: SocketList = Lazy::new(|| Mutex::new(Vec::new()));
-static INKOGNITO_SOCKETS: SocketList = Lazy::new(|| Mutex::new(Vec::new()));
+static INCOGNITO_SOCKETS: SocketList = Lazy::new(|| Mutex::new(Vec::new()));
 
 static LAST_VIEW: Lazy<Mutex<Option<String>>> = Lazy::new(|| Mutex::new(None));
 
@@ -43,9 +43,9 @@ pub async fn ws_handler_note(ws: WebSocketUpgrade) -> impl IntoResponse {
     ws.on_upgrade(handle)
 }
 
-pub async fn ws_handler_inkognito(ws: WebSocketUpgrade) -> impl IntoResponse {
+pub async fn ws_handler_incognito(ws: WebSocketUpgrade) -> impl IntoResponse {
 
-    let handle = |socket| handle_socket(&INKOGNITO_SOCKETS, socket);
+    let handle = |socket| handle_socket(&INCOGNITO_SOCKETS, socket);
     ws.on_upgrade(handle)
 }
 
@@ -75,8 +75,8 @@ pub fn notify_note(message: String) {
     tokio::spawn(notify(&NOTE_SOCKETS, message));
 }
 
-pub fn notify_inkognito(message: String) {
-    tokio::spawn(notify(&INKOGNITO_SOCKETS, message));
+pub fn notify_incognito(message: String) {
+    tokio::spawn(notify(&INCOGNITO_SOCKETS, message));
 }
 
 pub async fn get_view() -> impl IntoResponse {

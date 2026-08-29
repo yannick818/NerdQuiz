@@ -5,7 +5,7 @@ use crate::{
     pages::guest_view::View,
 };
 use nq_logic::{
-    logic::{api_links::*, timestamp::Timestamp, inkognito::{InkognitoData, VisibilityUpdate}},
+    logic::{api_links::*, timestamp::Timestamp, incognito::{IncognitoData, VisibilityUpdate}},
     db_items::*
 };
 use web_sys::HtmlInputElement;
@@ -28,7 +28,7 @@ pub struct AdminComp {
     timestamps: Vec<Timestamp>,
     notes: Vec<(SavedPlayer, String)>,
     notes_enable: Option<bool>,
-    inkognito_entries: Vec<(Option<SavedPlayer>, InkognitoData)>,
+    incognito_entries: Vec<(Option<SavedPlayer>, IncognitoData)>,
     #[allow(dead_code)]
     ws_score: WsHandler,
     #[allow(dead_code)]
@@ -36,10 +36,10 @@ pub struct AdminComp {
     #[allow(dead_code)]
     ws_note: WsHandler,
     #[allow(dead_code)]
-    ws_inkognito: WsHandler,
+    ws_incognito: WsHandler,
     score_input: HashMap<PlayerName, HtmlInputElement>,
     note_input: Option<HtmlInputElement>,
-    admin_inkognito_input: Option<HtmlInputElement>,
+    admin_incognito_input: Option<HtmlInputElement>,
     view: Option<View>,
 }
 
@@ -65,12 +65,12 @@ pub enum Msg {
     SetNotes(Vec<(SavedPlayer, String)>),
     EnableNotes(bool),
 
-    GetInkognito,
-    SetInkognitoEntries(Vec<(Option<SavedPlayer>, InkognitoData)>),
+    Getincognito,
+    SetincognitoEntries(Vec<(Option<SavedPlayer>, IncognitoData)>),
     ToggleVisible(Option<SavedPlayer>, bool),
-    AdminInkognitoInput(HtmlInputElement),
-    SaveAdminInkognito,
-    ShuffleInkognito,
+    AdminincognitoInput(HtmlInputElement),
+    SaveAdminincognito,
+    Shuffleincognito,
     ClearAllTexts,
 
     WrongAudio,
@@ -88,25 +88,25 @@ impl Component for AdminComp {
         ctx.link().send_message(Msg::GetTimestamps);
         ctx.link().send_message(Msg::GetView);
         ctx.link().send_message(Msg::GetNotes);
-        ctx.link().send_message(Msg::GetInkognito);
+        ctx.link().send_message(Msg::Getincognito);
         Self {
             game: None,
             scores: Vec::new(),
             timestamps: Vec::new(),
             notes: Vec::new(),
             notes_enable: None,
-            inkognito_entries: Vec::new(),
+            incognito_entries: Vec::new(),
             ws_score: WsHandler::new(ApiLink::WSScore, 
                 ctx.link().callback(|_| Msg::GetScores)),
             ws_timestamp: WsHandler::new(ApiLink::WSTimestamp, 
                 ctx.link().callback(|_| Msg::GetTimestamps)),
             ws_note: WsHandler::new(ApiLink::WSNote, 
                 ctx.link().callback(|_| Msg::GetNotes)),
-            ws_inkognito: WsHandler::new(ApiLink::WSInkognito, 
-                ctx.link().callback(|_| Msg::GetInkognito)),
+            ws_incognito: WsHandler::new(ApiLink::WSIncognito, 
+                ctx.link().callback(|_| Msg::Getincognito)),
             score_input: HashMap::new(),
             note_input: None,
-            admin_inkognito_input: None,
+            admin_incognito_input: None,
             view: None,
         }
     }
@@ -141,7 +141,7 @@ impl Component for AdminComp {
                 let onclick_stats = ctx.link().callback(|_| Msg::SetView(View::Statistics));
                 let onclick_queue = ctx.link().callback(|_| Msg::SetView(View::BuzzerQueue));
                 let onclick_note = ctx.link().callback(|_| Msg::SetView(View::Notes));
-                let onclick_inkognito_view = ctx.link().callback(|_| Msg::SetView(View::Inkognito));
+                let onclick_incognito_view = ctx.link().callback(|_| Msg::SetView(View::Incognito));
                 let onclick_logo = ctx.link().callback(|_| Msg::SetView(View::Logo));
                 let onclick_off = ctx.link().callback(|_| Msg::SetView(View::Off));
                 let onclick_login = ctx.link().callback(|_| Msg::SetView(View::Login));
@@ -152,7 +152,7 @@ impl Component for AdminComp {
                 let check_off = self.view.as_ref().map(|view| view == &View::Off).unwrap_or(false);
                 let check_login = self.view.as_ref().map(|view| view == &View::Login).unwrap_or(false);
                 let check_view = self.view.as_ref().map(|view| view == &View::Notes).unwrap_or(false);
-                let check_inkognito_view = self.view.as_ref().map(|view| view == &View::Inkognito).unwrap_or(false);
+                let check_incognito_view = self.view.as_ref().map(|view| view == &View::Incognito).unwrap_or(false);
 
                 let check_note_on = self.notes_enable.unwrap_or(true);
                 let check_note_off = !check_note_on;
@@ -163,29 +163,29 @@ impl Component for AdminComp {
                 let onclick_enable = ctx.link().callback(|_| Msg::EnableNotes(true));
                 let onclick_disable = ctx.link().callback(|_| Msg::EnableNotes(false));
 
-                let shuffle_inkognito = ctx.link().callback(|_| Msg::ShuffleInkognito);
+                let shuffle_incognito = ctx.link().callback(|_| Msg::Shuffleincognito);
                 let clear_all_texts = ctx.link().callback(|_| Msg::ClearAllTexts);
 
-                let on_admin_inkognito_input = {
+                let on_admin_incognito_input = {
                     let cb = ctx.link().callback(|msg| msg);
                     Callback::from(move |event: InputEvent| {
                         if let Some(input) = event.target_dyn_into::<HtmlInputElement>() {
-                            cb.emit(Msg::AdminInkognitoInput(input));
+                            cb.emit(Msg::AdminincognitoInput(input));
                         } else {
-                            error!("Failed Admin Inkognito Input");
+                            error!("Failed Admin incognito Input");
                         }
                     })
                 };
-                let onkeyup_admin_inkognito = {
-                    let cb = ctx.link().callback(|_| Msg::SaveAdminInkognito);
+                let onkeyup_admin_incognito = {
+                    let cb = ctx.link().callback(|_| Msg::SaveAdminincognito);
                     Callback::from(move |event: KeyboardEvent| {
                         if event.key() == "Enter" {
                             cb.emit(());
                         }
                     })
                 };
-                let onsave_admin_inkognito = ctx.link().callback(|_| Msg::SaveAdminInkognito);
-                let inkognito_visible_cb = ctx.link().callback(|msg| msg);
+                let onsave_admin_incognito = ctx.link().callback(|_| Msg::SaveAdminincognito);
+                let incognito_visible_cb = ctx.link().callback(|msg| msg);
 
                 // let container_style = "display: flex; flex-direction: column; align-items: center;";
                 let overview = html!{
@@ -231,14 +231,14 @@ impl Component for AdminComp {
                                     </label>
                                     <br/> 
                                     <label class="radio">
-                                    <input type="radio" name="view" onclick={onclick_inkognito_view} checked={check_inkognito_view}/>
-                                    {"Inkognito (reveals inkognito texts to everyone)"}
+                                    <input type="radio" name="view" onclick={onclick_incognito_view} checked={check_incognito_view}/>
+                                    {"incognito (reveals incognito texts to everyone)"}
                                     </label>
                                 </div>
                             </div>
                             
                             <div>
-                                <h2 class="title is-4">{"Notes / Inkognito Enable"}</h2>
+                                <h2 class="title is-4">{"Notes Enable"}</h2>
                                 <div class="control" style="background-color: white; padding: 5px">
                                     <label class="radio">
                                     <input type="radio" name="note" onclick={onclick_enable} checked={check_note_on}/>
@@ -314,10 +314,10 @@ impl Component for AdminComp {
                         </div>
 
                         <div class="content">
-                            <h2 class="title is-4">{"Inkognito Texts"}</h2>
+                            <h2 class="title is-4">{"incognito Texts"}</h2>
                             <div class="buttons are-medium is-centered">
                                 <button class="button is-bold has-text-weight-bold"
-                                    onclick={shuffle_inkognito}>
+                                    onclick={shuffle_incognito}>
                                     {"Shuffle Numbers"}
                                 </button>
                                 <button class="button is-bold has-text-weight-bold"
@@ -336,12 +336,12 @@ impl Component for AdminComp {
                                 </thead>
                                 <tbody>
                                     {
-                                        self.inkognito_entries.iter().map(|(author, data)| {
+                                        self.incognito_entries.iter().map(|(author, data)| {
                                             let author_name = author.clone().map(|p| p.name).unwrap_or_else(|| "Admin (decoy)".to_string());
                                             let onclick_toggle = {
                                                 let author = author.clone();
                                                 let visible = data.visible;
-                                                let cb = inkognito_visible_cb.clone();
+                                                let cb = incognito_visible_cb.clone();
                                                 Callback::from(move |_| {
                                                     cb.emit(Msg::ToggleVisible(author.clone(), !visible));
                                                 })
@@ -365,18 +365,18 @@ impl Component for AdminComp {
                             </table>
                             <div class="columns is-centered">
                                 <div class="column is-half">
-                                    <input class="input" type="text" placeholder="Admin Inkognito Text"
-                                        oninput={on_admin_inkognito_input} onkeyup={onkeyup_admin_inkognito}/>
+                                    <input class="input" type="text" placeholder="Admin incognito Text"
+                                        oninput={on_admin_incognito_input} onkeyup={onkeyup_admin_incognito}/>
                                 </div>
                                 <div class="column is-narrow">
-                                    <button class="button" onclick={onsave_admin_inkognito}>{"Save"}</button>
+                                    <button class="button" onclick={onsave_admin_incognito}>{"Save"}</button>
                                 </div>
                             </div>
 
                             <h3 class="title is-5">{"Guest Preview"}</h3>
                             <div style="height: 40vh; overflow-y: auto; border: 1px solid #dbdbdb; display: flex; flex-direction: row; flex-wrap: wrap">
                                 {
-                                    self.inkognito_entries.iter()
+                                    self.incognito_entries.iter()
                                         .filter(|(_, data)| data.visible)
                                         .map(|(_, data)| html! {
                                             <div style="background-color: black; flex-grow: 1">
@@ -666,51 +666,51 @@ impl Component for AdminComp {
                 self.notes = notes;
                 true
             }
-            Msg::GetInkognito => {
-                let callback = ctx.link().callback(Msg::SetInkognitoEntries);
+            Msg::Getincognito => {
+                let callback = ctx.link().callback(Msg::SetincognitoEntries);
 
                 spawn_local(async move {
-                    match get_inkognito().await {
+                    match get_incognito().await {
                         Ok(entries) => callback.emit(entries),
-                        Err(err) => error!("GetInkognitoError: {err}"),
+                        Err(err) => error!("GetincognitoError: {err}"),
                     }
                 });
                 false
             }
-            Msg::SetInkognitoEntries(entries) => {
-                self.inkognito_entries = entries;
+            Msg::SetincognitoEntries(entries) => {
+                self.incognito_entries = entries;
                 true
             }
             Msg::ToggleVisible(author, visible) => {
                 spawn_local(async move {
-                    match set_inkognito_visible(VisibilityUpdate::new(author, visible)).await {
+                    match set_incognito_visible(VisibilityUpdate::new(author, visible)).await {
                         Ok(_) => (),
                         Err(err) => error!("ToggleVisibleError: {err}"),
                     }
                 });
                 false
             }
-            Msg::AdminInkognitoInput(input) => {
-                self.admin_inkognito_input = Some(input);
+            Msg::AdminincognitoInput(input) => {
+                self.admin_incognito_input = Some(input);
                 false
             }
-            Msg::SaveAdminInkognito => {
-                if let Some(input) = self.admin_inkognito_input.clone() {
+            Msg::SaveAdminincognito => {
+                if let Some(input) = self.admin_incognito_input.clone() {
                     let text = input.value();
                     spawn_local(async move {
-                        match set_admin_inkognito(text).await {
+                        match set_admin_incognito(text).await {
                             Ok(_) => (),
-                            Err(err) => error!("SaveAdminInkognitoError: {err}"),
+                            Err(err) => error!("SaveAdminincognitoError: {err}"),
                         }
                     });
                 }
                 false
             }
-            Msg::ShuffleInkognito => {
+            Msg::Shuffleincognito => {
                 spawn_local(async move {
-                    match shuffle_inkognito().await {
+                    match shuffle_incognito().await {
                         Ok(_) => (),
-                        Err(err) => error!("ShuffleInkognitoError: {err}"),
+                        Err(err) => error!("ShuffleincognitoError: {err}"),
                     }
                 });
                 false

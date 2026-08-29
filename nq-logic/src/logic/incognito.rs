@@ -3,12 +3,12 @@ use serde::{Deserialize, Serialize};
 use crate::db_items::*;
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
-pub struct Inkognito {
+pub struct Incognito {
     pub player: SavedPlayer,
     pub text: String,
 }
 
-impl Inkognito {
+impl Incognito {
     pub fn new(player: SavedPlayer, text: String) -> Self {
         Self { player, text }
     }
@@ -28,7 +28,7 @@ impl VisibilityUpdate {
 
 // entry state kept per author (None = admin decoy entry)
 #[derive(Debug, Serialize, Deserialize, Clone)]
-pub struct InkognitoData {
+pub struct IncognitoData {
     pub text: String,
     pub visible: bool,
     pub number: usize,
@@ -36,7 +36,7 @@ pub struct InkognitoData {
 
 // guest-facing, anonymized: no author info leaves the server
 #[derive(Debug, Serialize, Deserialize, Clone)]
-pub struct GuestInkognito {
+pub struct GuestIncognito {
     pub number: usize,
     pub text: String,
 }

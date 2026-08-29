@@ -1,7 +1,7 @@
 use crate::{pages::player_bar::*, prelude::*, ws_handler::WsHandler};
 use nq_logic::{
     db_items::*,
-    logic::{api_links::*, inkognito::Inkognito},
+    logic::{api_links::*, incognito::Incognito},
 };
 use web_sys::HtmlTextAreaElement;
 use yew::{platform::spawn_local, prelude::*};
@@ -13,7 +13,7 @@ pub struct Props {
     pub name: String,
 }
 
-pub struct UserInkognito {
+pub struct UserIncognito {
     name: String,
     player: Option<SavedPlayer>,
     old_input: Option<String>,
@@ -29,12 +29,12 @@ pub enum Msg {
     DeleteOldInput,
 }
 
-impl Component for UserInkognito {
+impl Component for UserIncognito {
     type Message = Msg;
     type Properties = Props;
 
     fn create(ctx: &Context<Self>) -> Self {
-        set_title("Nerdquiz Inkognito");
+        set_title("Nerdquiz Incognito");
 
         ctx.link().send_message(Msg::GetSetup);
 
@@ -55,14 +55,14 @@ impl Component for UserInkognito {
                 if let Some(input) = event.target_dyn_into::<HtmlTextAreaElement>() {
                     cb.emit(input.value());
                 } else {
-                    error!("failed player inkognito input");
+                    error!("failed player incognito input");
                 }
             })
         };
 
         match &self.player {
             Some(player) => {
-                let style = "flex-grow: 1; max-height: none;";
+                let style = "flex-grow: 1; max-height: none; background-color: black; color: white;";
                 let textarea = match &self.old_input {
                     Some(old_input) => {
                         ctx.link().send_message(Msg::DeleteOldInput);
@@ -78,7 +78,7 @@ impl Component for UserInkognito {
                 };
                 html! {
                     <div style="display: flex; flex-direction: column; height: 100vh">
-                        <PlayerBar player={player.clone()} typ={Typ::Inkognito}/>
+                        <PlayerBar player={player.clone()} typ={Typ::Incognito}/>
                         {textarea}
                     </div>
                 }
@@ -115,23 +115,23 @@ impl Component for UserInkognito {
             Msg::NewInput(text) => {
                 match self.player {
                     Some(ref player) => {
-                        let inkognito = Inkognito::new(player.clone(), text);
+                        let incognito = Incognito::new(player.clone(), text);
                         let cb = ctx.link().callback(|_| Msg::GetSetup);
                         spawn_local(async move {
-                            match set_inkognito(inkognito).await {
+                            match set_incognito(incognito).await {
                                 Ok(response) => {
                                     match response.status() {
                                         StatusCode::OK => (),
                                         StatusCode::FORBIDDEN => cb.emit(()),
-                                        code => error!("Inkognito set failed: {code}"),
+                                        code => error!("incognito set failed: {code}"),
                                     }
                                 }
-                                Err(err) => error!("Err Edit Inkognito: {err}"),
+                                Err(err) => error!("Err Edit incognito: {err}"),
                             }
                         });
                     }
                     None => {
-                        error!("No player to edit inkognito text for {}", self.name);
+                        error!("No player to edit incognito text for {}", self.name);
                     }
                 }
                 false
@@ -154,7 +154,7 @@ async fn get_setup(name: &str) -> Result<(SavedPlayer, String)> {
         .cloned()
         .ok_or(UIError::General(format!("Player {name} not found")))?;
 
-    let old_input = get_inkognito()
+    let old_input = get_incognito()
         .await?
         .into_iter()
         .find_map(|(author, data)| if author.as_ref() == Some(&player) { Some(data.text) } else { None })

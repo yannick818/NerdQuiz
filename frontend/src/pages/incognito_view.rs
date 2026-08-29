@@ -1,33 +1,33 @@
 use crate::{prelude::*, ws_handler::WsHandler};
-use nq_logic::logic::{api_links::*, inkognito::GuestInkognito};
+use nq_logic::logic::{api_links::*, incognito::GuestIncognito};
 
 use yew::{prelude::*, platform::spawn_local};
 
 use super::set_title;
 
-pub struct InkognitoComp {
-    entries: Vec<GuestInkognito>,
+pub struct IncognitoComp {
+    entries: Vec<GuestIncognito>,
     #[allow(dead_code)]
     ws: WsHandler
 }
 
 pub enum Msg {
-    Refresh(Vec<GuestInkognito>),
+    Refresh(Vec<GuestIncognito>),
     UpdateEntries,
 }
 
-impl Component for InkognitoComp {
+impl Component for IncognitoComp {
     type Message = Msg;
     type Properties = ();
 
     fn create(ctx: &Context<Self>) -> Self {
-        set_title("Nerdquiz Inkognito");
+        set_title("Nerdquiz incognito");
         ctx.link().send_message(Msg::UpdateEntries);
         let ws_callback = ctx.link().callback(|_| Msg::UpdateEntries);
 
         Self {
             entries: Vec::new(),
-            ws: WsHandler::new(ApiLink::WSInkognito, ws_callback)
+            ws: WsHandler::new(ApiLink::WSIncognito, ws_callback)
         }
     }
 
@@ -40,9 +40,9 @@ impl Component for InkognitoComp {
             Msg::UpdateEntries => {
                 let callback = ctx.link().callback(Msg::Refresh);
                 spawn_local(async move {
-                    match get_inkognito_guest().await {
+                    match get_incognito_guest().await {
                         Ok(entries) => callback.emit(entries),
-                        Err(err) => error!("Get Inkognito: {}", err),
+                        Err(err) => error!("Get incognito: {}", err),
                     };
                 });
                 false
@@ -62,7 +62,7 @@ impl Component for InkognitoComp {
 }
 
 // anonymized: only the shuffled number is shown, never a player name/color
-fn entry_view(entry: &GuestInkognito) -> Html {
+fn entry_view(entry: &GuestIncognito) -> Html {
     let parent_style = "background-color: black; flex-grow: 1";
     let text_style = "font-size: 2rem; background-color: black; color: white;";
 

@@ -69,7 +69,7 @@ pub async fn set_enable(Json(enable): Json<bool>) -> impl IntoResponse {
     StatusCode::OK
 }
 
-// shared with inkognito.rs so both features are gated by the same toggle
+// shared with incognito.rs so both features are gated by the same toggle
 pub async fn is_enabled() -> bool {
     *IS_ENABLED.read().await
 }

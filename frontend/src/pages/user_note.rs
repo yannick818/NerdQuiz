@@ -34,7 +34,6 @@ impl Component for UserNote {
     type Properties = Props;
 
     fn create(ctx: &Context<Self>) -> Self {
-        // info!("NoteComp create");
         set_title("Nerdquiz Note");
 
         ctx.link().send_message(Msg::GetSetup);
