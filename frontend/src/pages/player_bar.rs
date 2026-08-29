@@ -8,6 +8,7 @@ pub enum Msg {}
 pub enum Typ {
     Buzzer,
     Note,
+    Incognito,
 }
 
 #[derive(Properties, PartialEq, Clone)]
@@ -92,15 +93,33 @@ impl Component for PlayerBar {
         let style = format!("display: flex; color: {}; flex-direction: row; justify-content: space-around; background-color: {}", font_color, color);
         let navi = match self.typ {
             Typ::Buzzer => {
-                let link = Link::Note { name: name.clone() }.route();
+                let note = Link::Note { name: name.clone() }.route();
+                let incognito = Link::Incognito { name: name.clone() }.route();
                 html! {
-                    {create_icon!("icons/pencil.svg", "Note", link, font_color)}
+                    <>
+                        {create_icon!("icons/pencil.svg", "Note", note, font_color)}
+                        {create_icon!("icons/incognito.svg", "Incognito", incognito, font_color)}
+                    </>
                 }
             }
             Typ::Note => {
-                let link = Link::Buzzer { name: name.clone() }.route();
+                let buzzer = Link::Buzzer { name: name.clone() }.route();
+                let incognito = Link::Incognito { name: name.clone() }.route();
                 html! {
-                    {create_icon!("icons/bell.svg", "Buzzer", link, font_color)}
+                    <>
+                        {create_icon!("icons/bell.svg", "Buzzer", buzzer, font_color)}
+                        {create_icon!("icons/incognito.svg", "Incognito", incognito, font_color)}
+                    </>
+                }
+            }
+            Typ::Incognito => {
+                let buzzer = Link::Buzzer { name: name.clone() }.route();
+                let note = Link::Note { name: name.clone() }.route();
+                html! {
+                    <>
+                        {create_icon!("icons/bell.svg", "Buzzer", buzzer, font_color)}
+                        {create_icon!("icons/pencil.svg", "Note", note, font_color)}
+                    </>
                 }
             }
         };

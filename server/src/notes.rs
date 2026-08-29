@@ -69,6 +69,20 @@ pub async fn set_enable(Json(enable): Json<bool>) -> impl IntoResponse {
     StatusCode::OK
 }
 
+// shared with incognito.rs so both features are gated by the same toggle
+pub async fn is_enabled() -> bool {
+    *IS_ENABLED.read().await
+}
+
+pub async fn clear_all() {
+    let mut notes = NOTES.write().await;
+    for value in notes.values_mut() {
+        *value = "".to_string();
+    }
+
+    notify_note("Notes cleared".to_string());
+}
+
 pub async fn edit_note(Json(note): Json<Note>) -> impl IntoResponse {
     let is_enabled = IS_ENABLED.read().await;
     if !*is_enabled {

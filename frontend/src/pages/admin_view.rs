@@ -5,7 +5,7 @@ use crate::{
     pages::guest_view::View,
 };
 use nq_logic::{
-    logic::{api_links::*, timestamp::Timestamp},
+    logic::{api_links::*, timestamp::Timestamp, incognito::{IncognitoData, VisibilityUpdate}},
     db_items::*
 };
 use web_sys::HtmlInputElement;
@@ -28,14 +28,18 @@ pub struct AdminComp {
     timestamps: Vec<Timestamp>,
     notes: Vec<(SavedPlayer, String)>,
     notes_enable: Option<bool>,
+    incognito_entries: Vec<(Option<SavedPlayer>, IncognitoData)>,
     #[allow(dead_code)]
     ws_score: WsHandler,
     #[allow(dead_code)]
     ws_timestamp: WsHandler,
     #[allow(dead_code)]
     ws_note: WsHandler,
+    #[allow(dead_code)]
+    ws_incognito: WsHandler,
     score_input: HashMap<PlayerName, HtmlInputElement>,
     note_input: Option<HtmlInputElement>,
+    admin_incognito_input: Option<HtmlInputElement>,
     view: Option<View>,
 }
 
@@ -61,6 +65,14 @@ pub enum Msg {
     SetNotes(Vec<(SavedPlayer, String)>),
     EnableNotes(bool),
 
+    Getincognito,
+    SetincognitoEntries(Vec<(Option<SavedPlayer>, IncognitoData)>),
+    ToggleVisible(Option<SavedPlayer>, bool),
+    AdminincognitoInput(HtmlInputElement),
+    SaveAdminincognito,
+    Shuffleincognito,
+    ClearAllTexts,
+
     WrongAudio,
     RightAudio
 }
@@ -76,20 +88,25 @@ impl Component for AdminComp {
         ctx.link().send_message(Msg::GetTimestamps);
         ctx.link().send_message(Msg::GetView);
         ctx.link().send_message(Msg::GetNotes);
+        ctx.link().send_message(Msg::Getincognito);
         Self {
             game: None,
             scores: Vec::new(),
             timestamps: Vec::new(),
             notes: Vec::new(),
             notes_enable: None,
+            incognito_entries: Vec::new(),
             ws_score: WsHandler::new(ApiLink::WSScore, 
                 ctx.link().callback(|_| Msg::GetScores)),
             ws_timestamp: WsHandler::new(ApiLink::WSTimestamp, 
                 ctx.link().callback(|_| Msg::GetTimestamps)),
             ws_note: WsHandler::new(ApiLink::WSNote, 
                 ctx.link().callback(|_| Msg::GetNotes)),
+            ws_incognito: WsHandler::new(ApiLink::WSIncognito, 
+                ctx.link().callback(|_| Msg::Getincognito)),
             score_input: HashMap::new(),
             note_input: None,
+            admin_incognito_input: None,
             view: None,
         }
     }
@@ -124,6 +141,7 @@ impl Component for AdminComp {
                 let onclick_stats = ctx.link().callback(|_| Msg::SetView(View::Statistics));
                 let onclick_queue = ctx.link().callback(|_| Msg::SetView(View::BuzzerQueue));
                 let onclick_note = ctx.link().callback(|_| Msg::SetView(View::Notes));
+                let onclick_incognito_view = ctx.link().callback(|_| Msg::SetView(View::Incognito));
                 let onclick_logo = ctx.link().callback(|_| Msg::SetView(View::Logo));
                 let onclick_off = ctx.link().callback(|_| Msg::SetView(View::Off));
                 let onclick_login = ctx.link().callback(|_| Msg::SetView(View::Login));
@@ -134,6 +152,7 @@ impl Component for AdminComp {
                 let check_off = self.view.as_ref().map(|view| view == &View::Off).unwrap_or(false);
                 let check_login = self.view.as_ref().map(|view| view == &View::Login).unwrap_or(false);
                 let check_view = self.view.as_ref().map(|view| view == &View::Notes).unwrap_or(false);
+                let check_incognito_view = self.view.as_ref().map(|view| view == &View::Incognito).unwrap_or(false);
 
                 let check_note_on = self.notes_enable.unwrap_or(true);
                 let check_note_off = !check_note_on;
@@ -143,6 +162,69 @@ impl Component for AdminComp {
 
                 let onclick_enable = ctx.link().callback(|_| Msg::EnableNotes(true));
                 let onclick_disable = ctx.link().callback(|_| Msg::EnableNotes(false));
+
+                let shuffle_incognito = ctx.link().callback(|_| Msg::Shuffleincognito);
+                let clear_all_texts = ctx.link().callback(|_| Msg::ClearAllTexts);
+
+                let on_admin_incognito_input = {
+                    let cb = ctx.link().callback(|msg| msg);
+                    Callback::from(move |event: InputEvent| {
+                        if let Some(input) = event.target_dyn_into::<HtmlInputElement>() {
+                            cb.emit(Msg::AdminincognitoInput(input));
+                        } else {
+                            error!("Failed Admin incognito Input");
+                        }
+                    })
+                };
+                let onkeyup_admin_incognito = {
+                    let cb = ctx.link().callback(|_| Msg::SaveAdminincognito);
+                    Callback::from(move |event: KeyboardEvent| {
+                        if event.key() == "Enter" {
+                            cb.emit(());
+                        }
+                    })
+                };
+                let onsave_admin_incognito = ctx.link().callback(|_| Msg::SaveAdminincognito);
+                let incognito_visible_cb = ctx.link().callback(|msg| msg);
+
+                // admin stays leftmost; players keep the fixed game order (same as Notes), shuffle only changes the displayed number
+                let incognito_columns: Html = {
+                    let render_entry = |author: &Option<SavedPlayer>, data: &IncognitoData| {
+                        let author_name = author.clone().map(|p| p.name).unwrap_or_else(|| "Admin".to_string());
+                        let onclick_toggle = {
+                            let author = author.clone();
+                            let visible = data.visible;
+                            let cb = incognito_visible_cb.clone();
+                            Callback::from(move |_| {
+                                cb.emit(Msg::ToggleVisible(author.clone(), !visible));
+                            })
+                        };
+
+                        html! {
+                            <div class="column" style={"display: flex; flex-direction: column"}>
+                                <label class="title is-5" style={"margin-bottom: 0"}>
+                                    {format!("{} #{}", author_name, data.number)}
+                                    <input type="checkbox" style="margin-left: 0.5rem" checked={data.visible} onclick={onclick_toggle}/>
+                                </label>
+                                <textarea class="textarea" readonly={true}
+                                    style={"flex-grow: 1; background-color: black; color: white;"}
+                                    value={data.text.clone()}/>
+                            </div>
+                        }
+                    };
+
+                    let admin_column = self.incognito_entries.iter()
+                        .find(|(author, _)| author.is_none())
+                        .map(|(author, data)| render_entry(author, data));
+
+                    let player_columns = game.players.iter().filter_map(|player| {
+                        self.incognito_entries.iter()
+                            .find(|(author, _)| author.as_ref() == Some(player))
+                            .map(|(author, data)| render_entry(author, data))
+                    });
+
+                    admin_column.into_iter().chain(player_columns).collect::<Html>()
+                };
 
                 // let container_style = "display: flex; flex-direction: column; align-items: center;";
                 let overview = html!{
@@ -184,13 +266,18 @@ impl Component for AdminComp {
                                     <br/> 
                                     <label class="radio">
                                     <input type="radio" name="view" onclick={onclick_note} checked={check_view}/>
-                                    {"Notes (reveals notes to everyone)"}
+                                    {"Notes"}
+                                    </label>
+                                    <br/> 
+                                    <label class="radio">
+                                    <input type="radio" name="view" onclick={onclick_incognito_view} checked={check_incognito_view}/>
+                                    {"Incognito"}
                                     </label>
                                 </div>
                             </div>
                             
                             <div>
-                                <h2 class="title is-4">{"Note Enable"}</h2>
+                                <h2 class="title is-4">{"Notes Enable"}</h2>
                                 <div class="control" style="background-color: white; padding: 5px">
                                     <label class="radio">
                                     <input type="radio" name="note" onclick={onclick_enable} checked={check_note_on}/>
@@ -281,7 +368,35 @@ impl Component for AdminComp {
                                     }).collect::<Html>()
                                 }
                             </div>
+                        </div>
 
+                        <div class="content">
+                            <div class="buttons are-medium is-centered" style="display: flex; flex-direction: row">
+                                <button class="button is-bold has-text-weight-bold"
+                                    onclick={shuffle_incognito}>
+                                    {"Shuffle Numbers"}
+                                </button>
+                                // TODO this does not refresh players view...
+                                <button class="button is-bold has-text-weight-bold"
+                                    onclick={clear_all_texts}>
+                                    {"Clear All Texts"}
+                                </button>
+                            </div>
+                            <div class="columns">
+                                {incognito_columns}
+                            </div>
+                            <div class="columns is-centered">
+                                <div class="column is-half">
+                                    <input class="input" type="text" placeholder="Admin incognito Text"
+                                        oninput={on_admin_incognito_input} onkeyup={onkeyup_admin_incognito}/>
+                                </div>
+                                <div class="column is-narrow">
+                                    <button class="button" onclick={onsave_admin_incognito}>{"Save"}</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="content">
                             <div class="columns">
                                 {
                                     game.players.iter().map(|player| {  
@@ -538,6 +653,64 @@ impl Component for AdminComp {
             Msg::SetNotes(notes) => {
                 self.notes = notes;
                 true
+            }
+            Msg::Getincognito => {
+                let callback = ctx.link().callback(Msg::SetincognitoEntries);
+
+                spawn_local(async move {
+                    match get_incognito().await {
+                        Ok(entries) => callback.emit(entries),
+                        Err(err) => error!("GetincognitoError: {err}"),
+                    }
+                });
+                false
+            }
+            Msg::SetincognitoEntries(entries) => {
+                self.incognito_entries = entries;
+                true
+            }
+            Msg::ToggleVisible(author, visible) => {
+                spawn_local(async move {
+                    match set_incognito_visible(VisibilityUpdate::new(author, visible)).await {
+                        Ok(_) => (),
+                        Err(err) => error!("ToggleVisibleError: {err}"),
+                    }
+                });
+                false
+            }
+            Msg::AdminincognitoInput(input) => {
+                self.admin_incognito_input = Some(input);
+                false
+            }
+            Msg::SaveAdminincognito => {
+                if let Some(input) = self.admin_incognito_input.clone() {
+                    let text = input.value();
+                    spawn_local(async move {
+                        match set_admin_incognito(text).await {
+                            Ok(_) => (),
+                            Err(err) => error!("SaveAdminincognitoError: {err}"),
+                        }
+                    });
+                }
+                false
+            }
+            Msg::Shuffleincognito => {
+                spawn_local(async move {
+                    match shuffle_incognito().await {
+                        Ok(_) => (),
+                        Err(err) => error!("ShuffleincognitoError: {err}"),
+                    }
+                });
+                false
+            }
+            Msg::ClearAllTexts => {
+                spawn_local(async move {
+                    match clear_all_texts().await {
+                        Ok(_) => (),
+                        Err(err) => error!("ClearAllTextsError: {err}"),
+                    }
+                });
+                false
             }
             Msg::WrongAudio => {
                 spawn_local(async move {

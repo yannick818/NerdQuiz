@@ -1,7 +1,7 @@
 use reqwest::Response;
 use serde::{Serialize, Deserialize};
 use crate::db_items::*;
-use super::{note::Note, timestamp::Timestamp};
+use super::{note::Note, timestamp::Timestamp, incognito::{Incognito, IncognitoData, GuestIncognito, VisibilityUpdate}};
 pub use reqwest::Error;
 pub use reqwest::StatusCode;
 
@@ -10,11 +10,11 @@ type Result<T> = std::result::Result<T, Error>;
 const HTTP: &str = "http://";
 const WS: &str = "ws://";
 // const URL: &str = "ymac.fritz.box:8080";
-// const URL: &str = "192.168.42.131:8080";
+const URL: &str = "192.168.42.88:8080";
 // const URL: &str = "localhost:8080";
 // const URL: &str = "192.168.16.22:8080";
 // const URL: &str = "192.168.0.150:8080"; // Dani
-const URL: &str = "192.168.10.38:8080"; // H1
+// const URL: &str = "192.168.10.38:8080"; // H1
 
 //TODO catch Response errors? Status code not OK is considered a "good" response
 
@@ -61,6 +61,16 @@ pub enum ApiLink {
     SetNote,
     WSNote,
     EnableNotes,
+
+    GetIncognito,
+    GetIncognitoGuest,
+    SetIncognito,
+    SetAdminIncognito,
+    SetIncognitoVisible,
+    ShuffleIncognito,
+    WSIncognito,
+
+    ClearTexts,
 }
 
 impl ApiLink {
@@ -99,6 +109,16 @@ impl ApiLink {
             ApiLink::SetNote => HTTP,
             ApiLink::WSNote => WS,
             ApiLink::EnableNotes => HTTP,
+
+            ApiLink::GetIncognito => HTTP,
+            ApiLink::GetIncognitoGuest => HTTP,
+            ApiLink::SetIncognito => HTTP,
+            ApiLink::SetAdminIncognito => HTTP,
+            ApiLink::SetIncognitoVisible => HTTP,
+            ApiLink::ShuffleIncognito => HTTP,
+            ApiLink::WSIncognito => WS,
+
+            ApiLink::ClearTexts => HTTP,
         }
     }
 
@@ -136,6 +156,16 @@ impl ApiLink {
             ApiLink::SetNote => "/api/note/set",
             ApiLink::WSNote => "/api/ws/note",
             ApiLink::EnableNotes => "/api/note/enable",
+
+            ApiLink::GetIncognito => "/api/incognito/get",
+            ApiLink::GetIncognitoGuest => "/api/incognito/get-guest",
+            ApiLink::SetIncognito => "/api/incognito/set",
+            ApiLink::SetAdminIncognito => "/api/incognito/set-admin",
+            ApiLink::SetIncognitoVisible => "/api/incognito/visible",
+            ApiLink::ShuffleIncognito => "/api/incognito/shuffle",
+            ApiLink::WSIncognito => "/api/ws/incognito",
+
+            ApiLink::ClearTexts => "/api/text/clear-all",
         }
     }
 
@@ -333,6 +363,65 @@ pub async fn enable_notes(enable: bool) -> Result<Response> {
     reqwest::Client::new()
     .post(ApiLink::EnableNotes.abs_url())
     .json(&enable)
+    .send()
+    .await
+}
+
+pub async fn get_incognito() -> Result<Vec<(Option<SavedPlayer>, IncognitoData)>> {
+
+    reqwest::get(ApiLink::GetIncognito.abs_url())
+    .await?
+    .json()
+    .await
+}
+
+pub async fn get_incognito_guest() -> Result<Vec<GuestIncognito>> {
+
+    reqwest::get(ApiLink::GetIncognitoGuest.abs_url())
+    .await?
+    .json()
+    .await
+}
+
+pub async fn set_incognito(incognito: Incognito) -> Result<Response> {
+
+    reqwest::Client::new()
+    .post(ApiLink::SetIncognito.abs_url())
+    .json(&incognito)
+    .send()
+    .await
+}
+
+pub async fn set_admin_incognito(text: String) -> Result<Response> {
+
+    reqwest::Client::new()
+    .post(ApiLink::SetAdminIncognito.abs_url())
+    .body(text)
+    .send()
+    .await
+}
+
+pub async fn set_incognito_visible(update: VisibilityUpdate) -> Result<Response> {
+
+    reqwest::Client::new()
+    .post(ApiLink::SetIncognitoVisible.abs_url())
+    .json(&update)
+    .send()
+    .await
+}
+
+pub async fn shuffle_incognito() -> Result<Response> {
+
+    reqwest::Client::new()
+    .post(ApiLink::ShuffleIncognito.abs_url())
+    .send()
+    .await
+}
+
+pub async fn clear_all_texts() -> Result<Response> {
+
+    reqwest::Client::new()
+    .post(ApiLink::ClearTexts.abs_url())
     .send()
     .await
 }

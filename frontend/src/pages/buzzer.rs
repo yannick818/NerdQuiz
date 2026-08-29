@@ -36,8 +36,6 @@ impl Component for BuzzerComp {
     type Properties = Props;
 
     fn create(ctx: &Context<Self>) -> Self {
-        set_title("Nerdquiz Buzzer");
-
         ctx.link().send_message(Msg::GetPlayer);
         let cb = ctx.link().callback(|_| Msg::GetPlayer);
 
@@ -52,6 +50,8 @@ impl Component for BuzzerComp {
         
         match &self.player {
             Some(player) => {
+                set_title(&format!("{}'s Buzzer", self.name));
+
                 let timestamp_player = player.clone();
                 let onmousedown = Callback::from(move |_| {
                     let timestamp = js_sys::Date::new_0();

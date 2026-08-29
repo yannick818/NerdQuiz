@@ -4,6 +4,7 @@ mod websocket;
 mod database;
 mod prelude;
 mod notes;
+mod incognito;
 
 use crate::prelude::*;
 
@@ -30,6 +31,7 @@ async fn main() -> Result<()> {
     // init notes
     if let Some(active_game) = db.get_active_game().await {
         notes::reset_notes(&active_game).await;
+        incognito::reset_incognito(&active_game).await;
     }
 
     start_server(db).await?;

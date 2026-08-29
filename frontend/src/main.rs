@@ -7,7 +7,7 @@ mod prelude;
 mod link;
 use crate::link::Link;
 mod pages;
-use crate::pages::{buzzer::*, user_note::*, home::*, player_form::*, buzzer_queue::*, admin_view::*, statistics::*, guest_view::*};
+use crate::pages::{buzzer::*, user_note::*, user_incognito::*, home::*, player_form::*, buzzer_queue::*, admin_view::*, statistics::*, guest_view::*};
 mod ws_handler;
 mod element;
 
@@ -18,6 +18,9 @@ fn switch(routes: Link) -> Html {
         }
         Link::Note { name } => {
             html! { <UserNote name={name}/> }
+        }
+        Link::Incognito { name } => {
+            html! { <UserIncognito name={name}/> }
         }
         Link::PlayerForm => html! { <PlayerForm/> },
         Link::BuzzerQueue => html! { <BuzzerQueueComp/> },

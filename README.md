@@ -35,6 +35,6 @@ What I want to learn or get in touch with:
 ## What I would change
 
 Recently I had a really good experience with HTMX.
-So I would remove Yew and add a template library to produce HTMX in the backend. In another project I used leptos for that.
+So I would remove Yew and add a template library to produce HTMX in the backend. In another project I used leptos for that. Maybe Askama would be the way to go.
 
 The main benefit would be the huge simplification of a _backend only_ application.
