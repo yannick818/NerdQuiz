@@ -6,7 +6,8 @@ pub fn add_background(child: Html, show_img: bool) -> Html {
     let img = if show_img {
         html! {
             <figure class="image" style="max-width: 60%;">
-                <img src="/images/NqLogo.png" alt="NqLogo"/>
+                <img src="/images/TTLogo.png" alt="NqLogo"/>
+                // <img src="/images/NqLogo.png" alt="NqLogo"/>
             </figure>
         }
     } else {
