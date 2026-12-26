@@ -7,10 +7,12 @@ $darkyellow: #ffe100;
 $lightback: #66dafe;
 $darkback: #1cbefe;
 // logo
-$orangetext: #6bceff;
-$orangetextlight: #94dbff;
+$orangetext: #bbbbbb;
+$orangetextlight: #bbbbbb;
 $blackback: #060701;
 $whitetext: #ffffff;
+// title shadow
+$titleshadow: black;
 
 
 // Import the rest of Bulma
@@ -58,10 +60,10 @@ body {
 
 .button {
     background-color: $orangetextlight;
-    border-color: $blackback;
-    color: $blackback;
+    border-color: $whitetext;
+    color: $whitetext;
     border-radius: 15px;
-    border-width: 4px;
+    border-width: 0px;
 }
 
 .queue {
@@ -105,33 +107,32 @@ body {
     color: $orangetextlight;
     // text-shadow: 2px 2px 2px black;
     text-shadow: 
-    3px 3px 0px black, 3px 0px 0px black, 3px -3px 0px black,
-    0px 3px 0px black, 0px 0px 0px black, 0px -3px 0px black,
-    -3px 3px 0px black, -3px 0px 0px black, -3px -3px 0px black;
+    3px 3px 0px $titleshadow, 3px 0px 0px $titleshadow, 3px -3px 0px $titleshadow,
+    0px 3px 0px $titleshadow, 0px 0px 0px $titleshadow, 0px -3px 0px $titleshadow,
+    -3px 3px 0px $titleshadow, -3px 0px 0px $titleshadow, -3px -3px 0px $titleshadow;
 }
 
 .title.is-4 {
     color: $orangetextlight;
     // text-shadow: 2px 2px 2px black;
     text-shadow: 
-    1px 1px 0px black, 1px 0px 0px black, 1px -1px 0px black,
-    0px 1px 0px black, 0px 0px 0px black, 0px -1px 0px black,
-    -1px 1px 0px black, -1px 0px 0px black, -1px -1px 0px black;
-
+    1px 1px 0px $titleshadow, 1px 0px 0px $titleshadow, 1px -1px 0px $titleshadow,
+    0px 1px 0px $titleshadow, 0px 0px 0px $titleshadow, 0px -1px 0px $titleshadow,
+    -1px 1px 0px $titleshadow, -1px 0px 0px $titleshadow, -1px -1px 0px $titleshadow;
 }
 
 .title.is-5 {
     color: $orangetextlight;
     // text-shadow: 2px 2px 2px black;
     text-shadow: 
-    1px 1px 0px black, 1px 0px 0px black, 1px -1px 0px black,
-    0px 1px 0px black, 0px 0px 0px black, 0px -1px 0px black,
-    -1px 1px 0px black, -1px 0px 0px black, -1px -1px 0px black;
+    1px 1px 0px $titleshadow, 1px 0px 0px $titleshadow, 1px -1px 0px $titleshadow,
+    0px 1px 0px $titleshadow, 0px 0px 0px $titleshadow, 0px -1px 0px $titleshadow,
+    -1px 1px 0px $titleshadow, -1px 0px 0px $titleshadow, -1px -1px 0px $titleshadow;
 
 }
 
 .table thead th {
-    color: $blackback;
+    color: $whitetext;
     background-color: $orangetextlight;
 }
 
