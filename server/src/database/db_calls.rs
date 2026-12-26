@@ -64,11 +64,12 @@ async fn get_setup(db: &Database) -> Result<GameSetup> {
         Some(file_name)
     }).collect();
 
-    let avatars = std::fs::read_dir("dist/images/avatar")?
+    let mut avatars: Vec<_> = std::fs::read_dir("dist/images/avatar")?
     .filter_map(|entry| {
         let file_name = entry.ok()?.file_name().into_string().ok()?;
         Some(file_name)
     }).collect();
+    avatars.sort();
 
     Ok(GameSetup { games, active_game, players, sounds, avatars})
 }
