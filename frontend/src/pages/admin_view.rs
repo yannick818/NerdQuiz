@@ -704,13 +704,15 @@ impl Component for AdminComp {
                 false
             }
             Msg::ClearAllTexts => {
+                ctx.link().send_message(Msg::SetView(View::Statistics));
+                ctx.link().send_message(Msg::EnableNotes(false));
                 spawn_local(async move {
                     match clear_all_texts().await {
                         Ok(_) => (),
                         Err(err) => error!("ClearAllTextsError: {err}"),
                     }
                 });
-                false
+                true
             }
             Msg::WrongAudio => {
                 spawn_local(async move {
