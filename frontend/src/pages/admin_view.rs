@@ -705,7 +705,7 @@ impl Component for AdminComp {
             }
             Msg::ClearAllTexts => {
                 ctx.link().send_message(Msg::SetView(View::Statistics));
-                ctx.link().send_message(Msg::EnableNotes(false));
+                ctx.link().send_message(Msg::EnableNotes(true));
                 spawn_local(async move {
                     match clear_all_texts().await {
                         Ok(_) => (),
